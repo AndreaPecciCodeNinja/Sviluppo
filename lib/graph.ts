@@ -1,6 +1,6 @@
 import { graphConfig, knownEmail, type GraphConfig } from "./accounts";
 import { ProviderError } from "./errors";
-import { driveSearchUrl, mailListUrl, type MailFolder } from "./queries";
+import { driveSearchUrl, mailListUrl, nextMailSkip, type MailFolder } from "./queries";
 import { formatRome, romeLocalToIso } from "./rome-time";
 import { safeHref } from "./safe-url";
 import type { AccountKey, CalendarEvent, DriveHit, MailMessage } from "./types";
@@ -183,14 +183,14 @@ export async function listMessages(
   folder: MailFolder,
   search: string,
   skip: number,
-): Promise<{ messages: MailMessage[]; nextSkip: number | null }> {
+): Promise<{ messages: MailMessage[]; nextSkip: number | null; capped: boolean }> {
   const headers: Record<string, string> = {};
   if (search) headers.ConsistencyLevel = "eventual";
   const data = (await graphGet(account, mailListUrl(folder, search, skip), headers)) as {
     value?: GraphMessage[];
   };
   const messages = (data.value ?? []).map(asMessage).filter((item): item is MailMessage => item !== null);
-  return { messages, nextSkip: search || messages.length < 25 ? null : skip + 25 };
+  return { messages, ...nextMailSkip(skip, messages.length, Boolean(search)) };
 }
 
 export async function getMessage(account: AccountKey, id: string): Promise<GraphMessage & { text: string }> {

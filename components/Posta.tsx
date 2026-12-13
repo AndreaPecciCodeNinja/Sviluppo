@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatRome } from "../lib/rome-time";
 import type { AccountKey, MailDetailResponse, MailListResponse, MailMessage, Slot } from "../lib/types";
 import { MAIL_FOLDERS, folderLabel, type MailFolder } from "../lib/queries";
@@ -18,8 +18,17 @@ export function Posta({ slots }: { slots: Record<AccountKey, Slot> }) {
   const [missing, setMissing] = useState<string[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [detail, setDetail] = useState<MailDetailResponse["message"]>(null);
+  const [capped, setCapped] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const view = useRef({ account, folder, query });
+  const openSeq = useRef(0);
+  const moreSeq = useRef(0);
+  view.current = { account, folder, query };
+
+  function sameView(at: { account: AccountKey; folder: MailFolder; query: string }) {
+    return view.current.account === at.account && view.current.folder === at.folder && view.current.query === at.query;
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -28,6 +37,7 @@ export function Posta({ slots }: { slots: Record<AccountKey, Slot> }) {
       setError(null);
       setConnected(null);
       setMessages([]);
+      setCapped(false);
       setSelected(null);
       setDetail(null);
       try {
@@ -39,6 +49,7 @@ export function Posta({ slots }: { slots: Record<AccountKey, Slot> }) {
         setMissing(data.missing);
         setMessages(data.messages);
         setNextSkip(data.nextSkip);
+        setCapped(data.capped);
       } catch (caught) {
         if (!cancelled) setError(caught instanceof Error ? caught.message : "Errore.");
       } finally {
@@ -53,17 +64,27 @@ export function Posta({ slots }: { slots: Record<AccountKey, Slot> }) {
 
   async function more() {
     if (nextSkip == null) return;
+    const at = view.current;
+    const skip = nextSkip;
+    const seq = ++moreSeq.current;
     const data = await getJson<MailListResponse>(
-      `/api/mail?account=${account}&folder=${folder}&q=${encodeURIComponent(query)}&skip=${nextSkip}`,
+      `/api/mail?account=${at.account}&folder=${at.folder}&q=${encodeURIComponent(at.query)}&skip=${skip}`,
     );
+    if (seq !== moreSeq.current || !sameView(at)) return;
     setMessages((current) => [...current, ...data.messages]);
     setNextSkip(data.nextSkip);
+    setCapped(data.capped);
   }
 
   async function open(id: string) {
+    const at = view.current;
+    const seq = ++openSeq.current;
     setSelected(id);
     setDetail(null);
-    const data = await getJson<MailDetailResponse>(`/api/mail/message?account=${account}&id=${encodeURIComponent(id)}`);
+    const data = await getJson<MailDetailResponse>(
+      `/api/mail/message?account=${at.account}&id=${encodeURIComponent(id)}`,
+    );
+    if (seq !== openSeq.current || !sameView(at)) return;
     setDetail(data.message);
   }
 
@@ -156,6 +177,7 @@ export function Posta({ slots }: { slots: Record<AccountKey, Slot> }) {
                 Carica altri
               </button>
             )}
+            {capped && <p className="meta">Questi sono i messaggi più recenti che il cruscotto carica in una volta.</p>}
           </div>
           <article className="reader">
             {!detail && <p>Apri un messaggio per leggerlo. Il testo resta in questa pagina, senza mischiarlo con l’altra casella.</p>}

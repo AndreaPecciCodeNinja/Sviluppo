@@ -43,6 +43,7 @@ export type MailListResponse = {
   missing: string[];
   messages: MailMessage[];
   nextSkip: number | null;
+  capped: boolean;
 };
 
 export type MailDetailResponse = {
@@ -125,6 +126,7 @@ export type DocItem = {
   url: string;
   updated: string | null;
   pages: DocPage[];
+  pagesOmitted: boolean;
 };
 
 export type DocsResponse = {

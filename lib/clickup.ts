@@ -1,4 +1,5 @@
 import { CLICKUP_TOKEN_SECRET, clickupToken } from "./accounts";
+import { blankJsonStrings } from "./json-strip";
 import { ProviderError } from "./errors";
 import { groupForAssignees, resolveAndreaIds } from "./group-tasks";
 import { safeHref } from "./safe-url";
@@ -245,6 +246,7 @@ export async function listDocuments(): Promise<{
     .sort((a, b) => Number(b.date_updated ?? 0) - Number(a.date_updated ?? 0));
   const withPages = sorted.slice(0, 20);
   const pagesByDoc = await mapPool(withPages, 4, async (doc) => {
+    const empty = { pages: [] as DocPage[], omitted: false };
     try {
       const url = new URL(`https://api.clickup.com/api/v3/workspaces/${workspaceId}/docs/${doc.id}/pages`);
       url.searchParams.set("max_page_depth", "1");
@@ -254,19 +256,19 @@ export async function listDocuments(): Promise<{
         signal: AbortSignal.timeout(15_000),
         cache: "no-store",
       });
-      if (!response.ok) return [] as DocPage[];
+      if (!response.ok) return empty;
       const text = await response.text();
-      if (text.length > 400_000) return [] as DocPage[];
-      const data = JSON.parse(text) as { pages?: RawPage[] } | RawPage[];
+      if (text.length > 12_000_000) return { pages: [], omitted: true };
+      const data = JSON.parse(blankJsonStrings(text, "content")) as { pages?: RawPage[] } | RawPage[];
       const pages = Array.isArray(data) ? data : (data.pages ?? []);
       const out: DocPage[] = [];
       flattenPages(pages, workspaceId, String(doc.id), out, 0);
-      return out;
+      return { pages: out, omitted: false };
     } catch {
-      return [] as DocPage[];
+      return { pages: [], omitted: true };
     }
   });
-  const pageMap = new Map(withPages.map((doc, index) => [doc.id, pagesByDoc[index] ?? []]));
+  const pageMap = new Map(withPages.map((doc, index) => [doc.id, pagesByDoc[index] ?? { pages: [], omitted: false }]));
   return {
     workspace: context.workspace,
     truncated,
@@ -275,7 +277,8 @@ export async function listDocuments(): Promise<{
       name: doc.name?.trim() || "Documento",
       url: `https://app.clickup.com/${workspaceId}/docs/${doc.id}`,
       updated: stamp(doc.date_updated),
-      pages: pageMap.get(doc.id) ?? [],
+      pages: pageMap.get(doc.id)?.pages ?? [],
+      pagesOmitted: pageMap.get(doc.id)?.omitted ?? false,
     })),
   };
 }

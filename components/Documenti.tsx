@@ -71,6 +71,9 @@ export function Documenti() {
               {doc.name}
             </a>
             <p className="meta">{formatRome(doc.updated)}</p>
+            {doc.pagesOmitted && (
+              <p className="meta">Pagine non elencate: il documento è troppo grande. Aprilo su ClickUp.</p>
+            )}
             {doc.pages.length > 0 && (
               <ul className="pages">
                 {doc.pages.map((page) => (

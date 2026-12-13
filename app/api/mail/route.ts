@@ -2,7 +2,7 @@ import { accountLabel, graphConfig, knownEmail, missingGraphSecrets, parseAccoun
 import { failure, ProviderError } from "../../../lib/errors";
 import { gate, json } from "../../../lib/guard";
 import { listMessages } from "../../../lib/graph";
-import { parseFolder, sanitizeMailSearch } from "../../../lib/queries";
+import { MAIL_MAX_SKIP, parseFolder, sanitizeMailSearch } from "../../../lib/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +13,7 @@ export async function GET(request: Request) {
   const account = parseAccount(params.get("account"));
   const folder = parseFolder(params.get("folder"));
   const skip = Number(params.get("skip") ?? "0");
-  if (!account || !folder || !Number.isInteger(skip) || skip < 0 || skip > 500) {
+  if (!account || !folder || !Number.isInteger(skip) || skip < 0 || skip > MAIL_MAX_SKIP) {
     return json({ error: "Richiesta non valida." }, 400);
   }
   const search = sanitizeMailSearch(params.get("q") ?? "");
@@ -26,6 +26,7 @@ export async function GET(request: Request) {
       missing: missingGraphSecrets(account),
       messages: [],
       nextSkip: null,
+      capped: false,
     });
   }
   try {
@@ -49,6 +50,7 @@ export async function GET(request: Request) {
         missing: missingGraphSecrets(account),
         messages: [],
         nextSkip: null,
+        capped: false,
       });
     }
     return json({ error: result.message }, result.status);

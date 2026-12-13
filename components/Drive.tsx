@@ -1,10 +1,24 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { formatRome } from "../lib/rome-time";
 import type { AccountKey, DriveResponse, Slot } from "../lib/types";
 import { getJson } from "./api";
 import { Missing } from "./Missing";
+
+function driveIntro(account: AccountKey, slot: Slot): string {
+  if (slot.connected) return `OneDrive ${slot.label}, account ${slot.email}. La ricerca interroga questo drive.`;
+  switch (account) {
+    case "go2tec":
+      return `OneDrive Go2Tec (${slot.email}) non è collegato. La ricerca in questo riquadro non parte e non elenca file dell’altro account.`;
+    case "codeninja":
+      return `OneDrive CodeNinja è l’account ${slot.email}. Senza token la ricerca non interroga il drive e non mostra un elenco fisso.`;
+    default: {
+      const unexpected: never = account;
+      return unexpected;
+    }
+  }
+}
 
 function sizeLabel(bytes: number | null): string {
   if (bytes == null) return "";
@@ -18,27 +32,26 @@ function DriveSlot({ account, slot }: { account: AccountKey; slot: Slot }) {
   const [data, setData] = useState<DriveResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const searchSeq = useRef(0);
 
   async function search(event: FormEvent) {
     event.preventDefault();
+    const seq = ++searchSeq.current;
     setLoading(true);
     setError(null);
     try {
       const next = await getJson<DriveResponse>(`/api/drive?account=${account}&q=${encodeURIComponent(draft)}`);
+      if (seq !== searchSeq.current) return;
       setData(next);
     } catch (caught) {
+      if (seq !== searchSeq.current) return;
       setError(caught instanceof Error ? caught.message : "Errore.");
     } finally {
-      setLoading(false);
+      if (seq === searchSeq.current) setLoading(false);
     }
   }
 
-  const intro =
-    account === "go2tec"
-      ? `OneDrive Go2Tec (${slot.email}) non è collegato. La ricerca in questo riquadro non parte e non elenca file dell’altro account.`
-      : slot.connected
-        ? `OneDrive CodeNinja, account ${slot.email}. La ricerca interroga questo drive.`
-        : `OneDrive CodeNinja è l’account ${slot.email}. Senza token la ricerca non interroga il drive e non mostra un elenco fisso.`;
+  const intro = driveIntro(account, slot);
 
   return (
     <section className="drive-card" data-account={account} aria-label={`OneDrive ${slot.label}`}>
