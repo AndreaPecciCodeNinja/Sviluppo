@@ -120,13 +120,15 @@ export type DocPage = {
   url: string;
 };
 
+export type PageListOutcome = "listed" | "oversized" | "unavailable";
+
 export type DocItem = {
   id: string;
   name: string;
   url: string;
   updated: string | null;
   pages: DocPage[];
-  pagesOmitted: boolean;
+  pagesStatus: PageListOutcome;
 };
 
 export type DocsResponse = {

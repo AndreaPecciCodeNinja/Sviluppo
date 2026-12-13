@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { formatRome } from "../lib/rome-time";
+import { pageListNote } from "../lib/doc-pages";
 import type { DocsResponse } from "../lib/types";
 import { getJson } from "./api";
 import { Missing } from "./Missing";
@@ -65,15 +66,15 @@ export function Documenti() {
       {data?.truncated && <p className="note">Ci sono altri documenti oltre questa pagina.</p>}
       {data?.connected && docs.length === 0 && !loading && <p className="note">Nessun documento con questo filtro.</p>}
       <div className="list">
-        {docs.map((doc) => (
+        {docs.map((doc) => {
+          const pagesNote = pageListNote(doc.pagesStatus);
+          return (
           <article key={doc.id} className="doc">
             <a href={doc.url} target="_blank" rel="noopener noreferrer">
               {doc.name}
             </a>
             <p className="meta">{formatRome(doc.updated)}</p>
-            {doc.pagesOmitted && (
-              <p className="meta">Pagine non elencate: il documento è troppo grande. Aprilo su ClickUp.</p>
-            )}
+            {pagesNote && <p className="meta">{pagesNote}</p>}
             {doc.pages.length > 0 && (
               <ul className="pages">
                 {doc.pages.map((page) => (
@@ -86,7 +87,8 @@ export function Documenti() {
               </ul>
             )}
           </article>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

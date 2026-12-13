@@ -1,9 +1,10 @@
 import { CLICKUP_TOKEN_SECRET, clickupToken } from "./accounts";
+import { MAX_PAGE_BODY, classifyPageLoad } from "./doc-pages";
 import { blankJsonStrings } from "./json-strip";
 import { ProviderError } from "./errors";
 import { groupForAssignees, resolveAndreaIds } from "./group-tasks";
 import { safeHref } from "./safe-url";
-import type { DocItem, DocPage, TaskItem } from "./types";
+import type { DocItem, DocPage, PageListOutcome, TaskItem } from "./types";
 
 type ClickUser = { id: number; email: string; username: string };
 
@@ -246,7 +247,7 @@ export async function listDocuments(): Promise<{
     .sort((a, b) => Number(b.date_updated ?? 0) - Number(a.date_updated ?? 0));
   const withPages = sorted.slice(0, 20);
   const pagesByDoc = await mapPool(withPages, 4, async (doc) => {
-    const empty = { pages: [] as DocPage[], omitted: false };
+    const failed = { pages: [] as DocPage[], status: classifyPageLoad("failed") };
     try {
       const url = new URL(`https://api.clickup.com/api/v3/workspaces/${workspaceId}/docs/${doc.id}/pages`);
       url.searchParams.set("max_page_depth", "1");
@@ -256,19 +257,26 @@ export async function listDocuments(): Promise<{
         signal: AbortSignal.timeout(15_000),
         cache: "no-store",
       });
-      if (!response.ok) return empty;
+      if (!response.ok) return failed;
       const text = await response.text();
-      if (text.length > 12_000_000) return { pages: [], omitted: true };
-      const data = JSON.parse(blankJsonStrings(text, "content")) as { pages?: RawPage[] } | RawPage[];
+      if (text.length > MAX_PAGE_BODY) return { pages: [], status: classifyPageLoad("oversize") };
+      let data: { pages?: RawPage[] } | RawPage[];
+      try {
+        data = JSON.parse(blankJsonStrings(text, "content")) as { pages?: RawPage[] } | RawPage[];
+      } catch {
+        return failed;
+      }
       const pages = Array.isArray(data) ? data : (data.pages ?? []);
       const out: DocPage[] = [];
       flattenPages(pages, workspaceId, String(doc.id), out, 0);
-      return { pages: out, omitted: false };
+      return { pages: out, status: classifyPageLoad("ok") };
     } catch {
-      return { pages: [], omitted: true };
+      return failed;
     }
   });
-  const pageMap = new Map(withPages.map((doc, index) => [doc.id, pagesByDoc[index] ?? { pages: [], omitted: false }]));
+  const pageMap = new Map<string, { pages: DocPage[]; status: PageListOutcome }>(
+    withPages.map((doc, index) => [String(doc.id), pagesByDoc[index] ?? { pages: [], status: "listed" }]),
+  );
   return {
     workspace: context.workspace,
     truncated,
@@ -277,8 +285,8 @@ export async function listDocuments(): Promise<{
       name: doc.name?.trim() || "Documento",
       url: `https://app.clickup.com/${workspaceId}/docs/${doc.id}`,
       updated: stamp(doc.date_updated),
-      pages: pageMap.get(doc.id)?.pages ?? [],
-      pagesOmitted: pageMap.get(doc.id)?.omitted ?? false,
+      pages: pageMap.get(String(doc.id))?.pages ?? [],
+      pagesStatus: pageMap.get(String(doc.id))?.status ?? "listed",
     })),
   };
 }
