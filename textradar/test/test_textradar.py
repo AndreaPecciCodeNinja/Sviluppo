@@ -659,6 +659,7 @@ const m = require(radice + "/web/motore.js")({ambiente: L("ambiente"), oggetti: 
     {testo: "", chiamate: [{id: "1", nome: "conta_messaggi", argomenti: null}], grezzo: {}}, [], "Quanti urgenti?", {});
   console.log(JSON.stringify({risposte: f, modello, senza, citati: a.citati("[messaggio 1042] e [messaggio 99999]"), sbagliato: await prova("conta_messaggi", {cliente: "Inesistente"}),
     giorno: await prova("conta_messaggi", {giorno: "2026-12-10"}), gruppi: (await prova("conta_messaggi", {per: "cliente"})).gruppi, incrocio: await prova("conta_messaggi", {per: "priorita", e_per: "categoria"}), betoniere: (await prova("conta_messaggi", {tipo: "betoniere"})).problemi, istruzioni: a.istruzioni(), data: await prova("conta_messaggi", {giorno: "ieri"}), per: await prova("conta_messaggi", {per: "colore"}), solo: (await prova("conta_messaggi", {per: "null", e_per: "cliente"})).per, vuoto: (await prova("conta_messaggi", {per: "cliente", e_per: "none"})).per,
+    parole: await prova("conta_messaggi", {parole: "piattaforma a forbice"}), forbici: (await prova("conta_messaggi", {tipo: "piattaforme a forbice"})).problemi, canale: "canale" in s.conta_messaggi.inputSchema.properties,
     breve: a.tendenza(a.applica({dal: "2026-12-20"}), {dal: "2026-12-20"}), lunga: a.tendenza(a.applica({}), {})}));
 })();"""
 
@@ -717,6 +718,8 @@ const m = require(radice + "/web/motore.js")({ambiente: L("ambiente"), oggetti: 
         self.assertIn(str(sum(map(alta, tutti))), f["modello"])
         self.assertEqual(f["citati"], [1042])
         self.assertIn("argomenti non validi", f["senza"])
+        self.assertIn("altri nomi", f["parole"]["avviso"])
+        self.assertEqual((f["forbici"], f["canale"]), (10, False))
         self.assertIn("Errore: ", f["sbagliato"])
         self.assertIn("Errore: ", f["data"])
         self.assertIn("Errore: ", f["per"])
