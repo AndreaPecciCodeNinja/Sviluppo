@@ -1,8 +1,8 @@
 # TextRadar
 
-TextRadar riceve messaggi di testo, li cataloga e ne costruisce un second brain aziendale: note collegate, indici di ricerca, embedding e un grafo di clienti, macchine e componenti.
+TextRadar riceve messaggi di testo, li cataloga e ne costruisce un second brain aziendale: note collegate, indici di ricerca, embedding e un grafo di agenti commerciali, clienti, macchine e problemi segnalati.
 
-Il primo ambiente è un archivio di prova per Imer International SpA, con 100 messaggi WhatsApp simulati.
+Il primo ambiente è un archivio di prova per Imer International SpA, con 200 messaggi WhatsApp simulati: 100 di clienti e 100 segnalazioni di malfunzionamenti inviate da 7 agenti commerciali.
 
 **I dati di prova sono inventati.** Clienti, persone, numeri di telefono, matricole e problemi non sono reali. Sono reali solo i nomi delle macchine, letti da imergroup.com il 26 dicembre 2026 (150 voci, 29 categorie). L'app non è collegata a WhatsApp.
 
@@ -20,10 +20,10 @@ Il browser si apre su http://127.0.0.1:8765. L'app risponde solo al computer su 
 ## Cosa contiene
 
 - **Messaggi**: conversazioni, filtri, catalogazione da correggere a mano, messaggi simili. Puoi scrivere un messaggio come se arrivasse da un contatto.
-- **Problemi**: problemi ricorrenti (stessa macchina, stesso componente) e conteggi per macchina, cliente e componente.
+- **Problemi**: segnalazioni degli agenti commerciali (agente, cliente, tipo di macchina, macchina, problema segnalato), problemi ricorrenti (stessa macchina, stesso componente) e conteggi.
 - **Cerca**: ricerca per parole e per somiglianza, in messaggi e note.
-- **Grafo**: collegamenti tra clienti, macchine, componenti e, se vuoi, singoli messaggi.
-- **Note**: una nota Markdown per ogni cliente, macchina, componente e problema ricorrente. La cartella si apre anche con Obsidian. La parte sotto `## Appunti` è tua e non viene mai riscritta.
+- **Grafo**: collegamenti tra agenti commerciali, clienti, tipi di macchina e problemi segnalati. Con le caselle aggiungi macchine, componenti e singoli messaggi. Se scegli un nodo si accende tutto quello che compare nei suoi messaggi.
+- **Note**: una nota Markdown per ogni agente, cliente, tipo di macchina, macchina, problema segnalato, componente e problema ricorrente. La cartella si apre anche con Obsidian. La parte sotto `## Appunti` è tua e non viene mai riscritta.
 - **Simula ricezione**: fa arrivare i messaggi uno alla volta. Per ripartire usa Impostazioni, Ricomincia la simulazione da zero.
 
 ## Analisi in locale o in cloud
@@ -51,15 +51,17 @@ La pagina contiene tutto l'archivio dell'ambiente: chi può aprirla può leggerl
 
 ## Precisione
 
-`python3 app.py --valuta` confronta le regole con la catalogazione scritta a mano: categoria 99 su 100, priorità 98, macchine 99. Messaggi e regole hanno però lo stesso autore, quindi il risultato su messaggi veri sarà più basso. Per misurarlo serve un campione di messaggi reali catalogati da voi.
+`python3 app.py --valuta` confronta le regole con la catalogazione scritta a mano: categoria 198 su 200, priorità 197, macchine 198, cliente citato dagli agenti 99 su 100.
+
+Sono numeri ottimistici, perché le regole sono state scritte guardando questi stessi messaggi. Quando i 100 messaggi degli agenti erano nuovi per le regole, la categoria giusta era circa 30 su 100, la priorità circa 25 e la macchina circa 95. Su messaggi veri aspettatevi un risultato simile a questo secondo, finché le regole non vengono adattate. Il problema segnalato non ha una risposta scritta a mano con cui confrontarlo. Per una misura vera serve un campione di messaggi reali catalogati da voi.
 
 ## Aggiungere un ambiente
 
 Crea `ambienti/<nome>/` con quattro file, prendendo `ambienti/imer/` come modello, e avvia con `--ambiente <nome>`:
 
-- `ambiente.json`: categorie, parole chiave, componenti, come si chiama l'oggetto (macchina, stanza, contratto)
+- `ambiente.json`: categorie, parole chiave, componenti, come si chiama l'oggetto (macchina, stanza, contratto). Facoltativi: `sintomi`, l'elenco dei problemi da riconoscere (vale il primo che corrisponde), `categoria_sintomi`, `tipo_oggetto` e `segnalatore`
 - `oggetti.json`: l'elenco da riconoscere nei testi
-- `clienti.json`: clienti e contatti
+- `clienti.json`: clienti e contatti. Con `segnala_per_altri` i contatti scrivono per conto di altri clienti, riconosciuti nel testo con i loro `alias`
 - `messaggi.json`: i messaggi da far arrivare
 
 Il codice non va modificato.

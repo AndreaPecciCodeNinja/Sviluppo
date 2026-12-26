@@ -64,11 +64,42 @@ class Base(unittest.TestCase):
 
 
 class ArchivioImer(Base):
-    def test_cento_messaggi_e_precisione_minima(self):
-        n, esito, _ = valuta()
-        self.assertEqual(n, 100)
-        for campo, giusti in esito.items():
-            self.assertGreaterEqual(giusti, 95, campo)
+    def test_duecento_messaggi_e_precisione_minima(self):
+        esito, _ = valuta()
+        self.assertEqual({k: v[1] for k, v in esito.items()}, {"categoria": 200, "priorita": 200, "oggetti": 200, "cliente": 100})
+        for campo, (giusti, totale) in esito.items():
+            self.assertGreaterEqual(giusti / totale, 0.97, campo)
+
+    def test_agente_cliente_tipo_e_problema(self):
+        a, c = self.apri()
+        m = {x["id"]: x for x in a.messaggi()}
+        c.aggiorna()
+        letti = {x["id"]: (x["segnalatore"], x["cliente"], x["tipi"], x["sintomo"]) for x in c.messaggi}
+        self.assertEqual(letti[1026], ("Ettore Pancaldi", "Edil Valdarbia Srl", ["Intonacatrici - pompe a vite eccentrica"],
+                                       "Intasamento del materiale"))
+        self.assertEqual(letti[1][0], None)
+        # Il messaggio dopo non nomina il cliente: resta quello di prima, anche dopo una correzione a mano.
+        self.assertEqual(m[1035]["cliente_id"], m[1034]["cliente_id"])
+        a.correggi(1035, "sicurezza", "alta", m[1035]["oggetti"], "Pezzo rotto o consumato")
+        dopo = next(x for x in a.messaggi() if x["id"] == 1035)
+        self.assertEqual((dopo["cliente_id"], dopo["sintomo"]), (m[1034]["cliente_id"], "Pezzo rotto o consumato"))
+        problemi = [x for x in m.values() if x["id"] > 1000]
+        self.assertGreaterEqual(sum(bool(x["sintomo"]) for x in problemi), 97)
+
+    def test_apre_un_database_di_prima(self):
+        a, _ = self.apri(tutti=False)
+        with a.db:
+            a.db.execute("DELETE FROM messaggi WHERE id > 1000")
+            a.db.execute("DELETE FROM contatti WHERE id > 22")
+            a.db.execute("DELETE FROM clienti WHERE id > 17")
+        a.ricevi_tutti()
+        prima = {m["id"]: m["sintomo"] for m in a.messaggi() if not m["oggetto_dal_contesto"]}
+        a.db.execute("ALTER TABLE catalogazioni DROP COLUMN sintomo")
+        a.db.commit()
+        a.db.close()
+        b, _ = self.apri(tutti=False)
+        self.assertEqual((len(b.messaggi()), b.in_coda()), (100, 100))
+        self.assertEqual(prima, {m["id"]: m["sintomo"] for m in b.messaggi() if not m["oggetto_dal_contesto"]})
 
     def test_contesto_correzione_e_ricomincia(self):
         a, _ = self.apri()
@@ -85,8 +116,8 @@ class ArchivioImer(Base):
         mio = a.scrivi(1, "Koine 4 non parte")
         a.ricomincia()
         self.assertEqual([m["id"] for m in a.messaggi()], [mio])
-        self.assertEqual(a.in_coda(), 100)
-        self.assertEqual(a.ricevi_tutti(), 100)
+        self.assertEqual(a.in_coda(), 200)
+        self.assertEqual(a.ricevi_tutti(), 200)
 
     def test_il_componente_segue_la_correzione(self):
         a, c = self.apri(tutti=False)
@@ -141,7 +172,7 @@ class SecondBrain(Base):
         a, c = self.apri()
         g = c.grafo()
         ids = {n["id"] for n in g["nodi"]}
-        self.assertEqual(sum(n["tipo"] == "messaggio" for n in g["nodi"]), 100)
+        self.assertEqual(sum(n["tipo"] == "messaggio" for n in g["nodi"]), 200)
         for l in g["legami"]:
             self.assertTrue({l["da"], l["a"]} <= ids)
             self.assertEqual(l["peso"], len(l["messaggi"]))
@@ -196,7 +227,7 @@ class Motori(Base):
         self.addCleanup(s.shutdown)
         self.url = f"http://127.0.0.1:{s.server_port}"
         ServizioFinto.ricevute = []
-        ServizioFinto.risposta = {"categoria": "guasto", "priorita": "alta", "componente": "nessuno",
+        ServizioFinto.risposta = {"categoria": "guasto", "priorita": "alta", "componente": "nessuno", "sintomo": "Allarme o errore",
                                   "oggetti": ["Koine 4 Evo", "Macchina inventata"], "matricole": ["AB-1", "ZZ-9"]}
 
     def _controlla(self, motore):
@@ -204,8 +235,8 @@ class Motori(Base):
         a.imposta("analisi", motore)
         i = a.scrivi(1, "La Koine 4 Evo AB-1 è ferma")
         m = next(m for m in a.messaggi() if m["id"] == i)
-        self.assertEqual((m["categoria"], m["priorita"], m["componente"], m["matricole"], m["motore"]),
-                         ("guasto", "alta", None, "AB-1", motore))
+        self.assertEqual((m["categoria"], m["priorita"], m["componente"], m["sintomo"], m["matricole"], m["motore"]),
+                         ("guasto", "alta", None, "Allarme o errore", "AB-1", motore))
         self.assertEqual(self.nomi(a, m), ["Koine 4 Evo"])
         return a
 
@@ -225,7 +256,7 @@ class Motori(Base):
         with mock.patch.object(motori, "URL_OLLAMA", "http://127.0.0.1:9"):
             with self.assertRaises(motori.ErroreMotore):
                 a.ricevi_prossimo()
-        self.assertEqual((a.in_coda(), a.messaggi()), (100, []))
+        self.assertEqual((a.in_coda(), a.messaggi()), (200, []))
 
     def test_risposta_non_valida(self):
         a, _ = self.apri(tutti=False)
@@ -268,7 +299,7 @@ class Motori(Base):
         c._riprova = 0
         c.aggiorna()
         self.assertIsNone(c.avviso)
-        self.assertIn(("messaggio", "101"), c.vettori)
+        self.assertIn(("messaggio", "1101"), c.vettori)
 
 
 class Server(Base):
@@ -304,6 +335,7 @@ class Server(Base):
             (400, ("/api/messaggi", b"non json")), (400, ("/api/messaggi", {"contatto_id": 1, "testo": " "})),
             (400, ("/api/messaggi", {"contatto_id": 999, "testo": "ciao"})),
             (400, ("/api/catalogazione", {"id": 1, "categoria": "boh", "priorita": "alta", "oggetti": []})),
+            (400, ("/api/catalogazione", {"id": 1, "categoria": "guasto", "priorita": "alta", "oggetti": [], "sintomo": "boh"})),
             (404, ("/api/catalogazione", {"id": 9999, "categoria": "altro", "priorita": "alta", "oggetti": []})),
             (400, ("/api/impostazioni", {"chiave": "analisi", "valore": "boh"})),
             (404, ("/api/appunti", {"id": "../../x", "testo": "a"})),
@@ -339,6 +371,10 @@ let salvato = null; const memoria = {leggi: () => salvato, scrivi: t => salvato 
   await m2("/api/simula/ricomincia", {}); f.coda = (await m2("/api/stato")).in_coda;
   salvato = '{"manuali":[],"schede":[[1,{"categoria":"rotta"}]]}';
   f.guasto = (await creaMotore(dati, memoria)("/api/stato")).messaggi.length;
+  salvato = '{"manuali":[],"schede":[[1,{"categoria":"altro","priorita":"bassa","oggetti":[],"corretta_a_mano":true}],' +
+    '[2,{"categoria":"altro","priorita":"bassa","oggetti":[],"corretta_a_mano":false}]]}';
+  const v = (await creaMotore(dati, memoria)("/api/stato")).messaggi, uno = v.find(x => x.id === 1);
+  f.vecchio = [v.length, uno.categoria, uno.sintomo];
   console.log(JSON.stringify(f));
 })();"""
 
@@ -349,7 +385,8 @@ let salvato = null; const memoria = {leggi: () => salvato, scrivi: t => salvato 
             a = Archivio(":memory:")
             a.ricevi_tutti()
             c = Cervello(a, Path(t) / "note")
-            campi = ("id", "categoria", "priorita", "componente", "matricole", "confidenza", "oggetti", "oggetto_dal_contesto")
+            campi = ("id", "categoria", "priorita", "componente", "matricole", "confidenza", "oggetti", "oggetto_dal_contesto",
+                     "sintomo", "cliente_id", "segnalatore_id")
             riassunto = lambda l: [[m[k] for k in campi] for m in l]
             self.assertEqual(riassunto(a.messaggi()), riassunto(f["stato"]["messaggi"]))
             chiave = lambda l: sorted(json.dumps(x, sort_keys=True) for x in l)
@@ -359,14 +396,14 @@ let salvato = null; const memoria = {leggi: () => salvato, scrivi: t => salvato 
             web = {n["id"]: righe(n) for n in f["note"]}
             self.assertEqual({n["id"]: righe(n) for n in c.note()}, web)
         self.assertTrue(f["cerca"])
-        self.assertEqual(f["nuovo"], 101)
+        self.assertEqual(f["nuovo"], 1101)
         self.assertIn("\"'=1+1; la mover", f["csv"])
         self.assertIn(";+39 000 000 0001;", f["csv"])
         self.assertEqual([m["componente"] for m in f["dopo"] if m["id"] == 1], [None])
-        self.assertEqual(len(f["dopo"]), 101)
+        self.assertEqual(len(f["dopo"]), 201)
         self.assertTrue(f["dopo"][0]["corretta_a_mano"])
         self.assertEqual(f["appunti"], "nota mia")
-        self.assertEqual((f["coda"], f["guasto"]), (100, 100))
+        self.assertEqual((f["coda"], f["guasto"], f["vecchio"]), (200, 200, [200, "altro", None]))
 
 if __name__ == "__main__":
     unittest.main()

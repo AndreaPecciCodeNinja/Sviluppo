@@ -3,7 +3,7 @@
    eseguite nel browser. Risponde alle stesse richieste di app.py, così l'interfaccia è una sola.
    dati: { ambiente, oggetti, clienti, messaggi }   memoria: { leggi(), scrivi(testo) } */
 function creaMotore(dati, memoria) {
-  const A = dati.ambiente, DIM = 512, SOGLIA_PROBLEMA = 2, SOGLIA_SIMILI = 0.35;
+  const A = dati.ambiente, DIM = 512, ORE_SEGUITO = 2, SOGLIA_PROBLEMA = 2, SOGLIA_SIMILI = 0.35;
   const PRIORITA = ["alta", "media", "bassa"];
   const VUOTE = new Set(("il lo la i gli le un uno una di a da in con su per tra fra e o ma che non si mi ci vi ne " +
     "col del della dei delle al alla ai alle dal dalla nel nella sul sulla ho ha abbiamo avete sono " +
@@ -21,17 +21,26 @@ function creaMotore(dati, memoria) {
     id: p.id, nome: p.nome, ruolo: p.ruolo, telefono: "+39 000 000 " + String(p.id).padStart(4, "0"),
     cliente_id: c.id, cliente: c.ragione_sociale, tipo: c.tipo, citta: c.citta, paese: c.paese })));
   const contatto = new Map(contatti.map(c => [c.id, c]));
+  const clienti = dati.clienti.map(({ id, ragione_sociale, tipo, citta, paese }) => ({ id, ragione_sociale, tipo, citta, paese }));
+  const cliente = new Map(clienti.map(c => [c.id, c]));
+  // I contatti di questi clienti (per esempio gli agenti di vendita) scrivono per conto di altri.
+  const segnalatori = new Set(dati.clienti.filter(c => c.segnala_per_altri).flatMap(c => c.contatti.map(p => p.id)));
+  const ogg1 = A.oggetto.singolare, nomi = {
+    tipo: A.tipo_oggetto || { singolare: `tipo di ${ogg1}`, plurale: `tipi di ${ogg1}` },
+    segnalatore: A.segnalatore || { singolare: "segnalatore", plurale: "segnalatori" } };
 
   /* --- catalogatore ---------------------------------------------------- */
   const regole = Object.entries(A.categorie).map(([c, v]) => [c, v.regole.map(r => [r.peso, new RegExp(r.parole)])]);
   const componenti = A.componenti.map(c => [c.nome, new RegExp(c.parole)]);
+  const sintomi = (A.sintomi || []).map(s => [s.nome, new RegExp(s.parole)]);
   const urgenza = new RegExp(A.urgenza);
+  const regexAlias = a => new RegExp("(?<![a-z0-9])" + normalizza(a).match(/[a-z]+|\d+/g).join("[\\s\\-./']*") + "(?![a-z0-9])", "g");
   const alias = oggetti.flatMap(o => {
     const nome = normalizza(o.nome), corto = nome.replace(/^serie | neo$/g, ""), voci = new Set(A.alias[o.nome] || []);
     if (!A.nomi_ambigui.includes(corto)) voci.add(nome).add(corto);
     return [...voci].map(a => [a, o.id]);
-  }).sort((a, b) => b[0].length - a[0].length).map(([a, id]) => [
-    new RegExp("(?<![a-z0-9])" + normalizza(a).match(/[a-z]+|\d+/g).join("[\\s\\-./']*") + "(?![a-z0-9])", "g"), id]);
+  }).sort((a, b) => b[0].length - a[0].length).map(([a, id]) => [regexAlias(a), id]);
+  const aliasClienti = dati.clienti.flatMap(c => (c.alias || []).map(a => [regexAlias(a), c.id]));
 
   function trovaOggetti(testo) {
     let t = normalizza(testo); const trovati = [];
@@ -39,24 +48,41 @@ function creaMotore(dati, memoria) {
     return [...new Set(trovati.sort((a, b) => a[0] - b[0]).map(x => x[1]))];
   }
 
+  // Il primo cliente nominato nel testo: serve quando chi scrive segnala per conto di altri.
+  function clienteCitato(testo) {
+    const t = normalizza(testo), trovati = aliasClienti.map(([rx, id]) => [t.search(rx), id]).filter(x => x[0] >= 0);
+    return trovati.sort((a, b) => a[0] - b[0] || a[1] - b[1])[0]?.[1] ?? null;
+  }
+  const trovaSintomo = (testo, categoria) =>
+    A.categorie[categoria].problema ? sintomi.find(([, rx]) => rx.test(normalizza(testo)))?.[0] ?? null : null;
+  const siToccano = (a, b) => a.some(x => b.includes(x));
+
   const trovaComponente = (testo, categoria) =>
     A.categorie[categoria].usa_componente ? componenti.find(([, rx]) => rx.test(normalizza(testo)))?.[0] ?? null : null;
 
   function cataloga(testo, prima) {
     const t = normalizza(testo), punti = new Map(regole.map(([c, l]) => [c, somma(l, ([p, rx]) => rx.test(t) ? p : 0)]));
+    const cs = A.categoria_sintomi;
+    if (cs && sintomi.some(([, rx]) => rx.test(t))) punti.set(cs, Math.max(punti.get(cs), 3));
     let categoria = [...punti].reduce((a, b) => b[1] > a[1] ? b : a)[0];
     if (punti.get(A.categoria_prevalente)) categoria = A.categoria_prevalente;
     const trovata = punti.get(categoria) > 0;
-    if (!trovata) categoria = A.categoria_predefinita;
+    let ogg = trovaOggetti(testo), contesto = false;
+    // Un testo che da solo non dice niente, subito dopo un problema, ne continua il racconto.
+    const continua = !trovata && prima && prima.ore <= ORE_SEGUITO && A.categorie[prima.categoria].problema &&
+      (!ogg.length || siToccano(ogg, prima.oggetti));
+    if (continua) categoria = prima.categoria; else if (!trovata) categoria = A.categoria_predefinita;
     const tipo = A.categorie[categoria];
     const distacco = punti.get(categoria) - Math.max(0, ...[...punti].filter(([c]) => c !== categoria).map(x => x[1]));
-    let ogg = trovaOggetti(testo), contesto = false;
-    if (!ogg.length && prima && trovata && tipo.usa_contesto) { ogg = [...prima.oggetti]; contesto = true; }
+    if (!ogg.length && prima && (trovata || continua) && tipo.usa_contesto) { ogg = [...prima.oggetti]; contesto = true; }
     let priorita = tipo.priorita;
-    if (tipo.urgenza_possibile && ((prima && prima.priorita === "alta" && prima.ore <= 2) || urgenza.test(t))) priorita = "alta";
+    // L'urgenza si eredita solo se si parla ancora della stessa cosa.
+    const seguito = prima && prima.priorita === "alta" && prima.ore <= ORE_SEGUITO && siToccano(ogg, prima.oggetti);
+    if (tipo.urgenza_possibile && (seguito || urgenza.test(t))) priorita = "alta";
     return {
       categoria, priorita, oggetti: ogg, oggetto_dal_contesto: contesto,
       componente: trovaComponente(testo, categoria),
+      sintomo: trovaSintomo(testo, categoria) || (contesto && tipo.problema ? prima.sintomo : null),
       matricole: [...new Set(testo.match(new RegExp(A.matricola, "g")) || [])].sort().join(", ") || null,
       confidenza: trovata ? Math.round(Math.min(.95, Math.max(.4, .5 + .1 * distacco)) * 100) / 100 : .3,
       motore: "regole", corretta_a_mano: false };
@@ -69,16 +95,29 @@ function creaMotore(dati, memoria) {
 
   const tutti = () => [...prova, ...manuali];
   const inCoda = () => tutti().filter(m => !schede.has(m.id)).sort(ordine);
-  const ricevuti = () => tutti().filter(m => schede.has(m.id)).sort(ordine)
-    .map(m => { const s = schede.get(m.id); return { ...m, ...s, oggetti: [...s.oggetti] }; });
+  const ore = (da, a) => (new Date(a) - new Date(da)) / 36e5;
+  // Se chi scrive segnala per altri, cliente_id è il cliente citato nel testo, o quello del messaggio che sta continuando.
+  function ricevuti() {
+    const ultimo = new Map();
+    return tutti().filter(m => schede.has(m.id)).sort(ordine).map(m => {
+      const s = schede.get(m.id), r = { ...m, ...s, oggetti: [...s.oggetti], segnalatore_id: null, cliente_id: contatto.get(m.contatto_id).cliente_id };
+      if (!segnalatori.has(m.contatto_id)) return r;
+      r.segnalatore_id = m.contatto_id;
+      let citato = clienteCitato(m.testo); const p = ultimo.get(m.contatto_id);
+      if (!citato && p && siToccano(r.oggetti, p.oggetti) && (r.oggetto_dal_contesto || ore(p.ricevuto_il, r.ricevuto_il) <= ORE_SEGUITO)) citato = p.cliente_id;
+      r.cliente_id = citato || r.cliente_id;
+      if (r.oggetti.length) ultimo.set(m.contatto_id, r);
+      return r;
+    });
+  }
   const salva = () => { versione++; memoria.scrivi(JSON.stringify({ manuali, schede: [...schede], appunti })); };
 
   function precedente(m) {
     const p = tutti().filter(x => x.contatto_id === m.contatto_id && x.id !== m.id && x.ricevuto_il <= m.ricevuto_il && schede.get(x.id)?.oggetti.length)
       .sort(ordine).at(-1);
     if (!p) return null;
-    const ore = (new Date(m.ricevuto_il) - new Date(p.ricevuto_il)) / 36e5, s = schede.get(p.id);
-    return ore > A.giorni_contesto * 24 ? null : { oggetti: s.oggetti, priorita: s.priorita, ore };
+    const passate = ore(p.ricevuto_il, m.ricevuto_il), { oggetti, priorita, categoria, sintomo } = schede.get(p.id);
+    return passate > A.giorni_contesto * 24 ? null : { oggetti, priorita, categoria, sintomo, ore: passate };
   }
   const ricevi = m => schede.set(m.id, cataloga(m.testo, precedente(m)));
   const riceviTutti = () => { const coda = inCoda(); coda.forEach(ricevi); return coda.length; };
@@ -90,6 +129,11 @@ function creaMotore(dati, memoria) {
         s.schede.every(([id, c]) => noti.has(id) && A.categorie[c.categoria] && PRIORITA.includes(c.priorita) && c.oggetti.every(o => nomeOggetto.has(o)));
       if (!buoni) return false;
       manuali = s.manuali; schede = new Map(s.schede); appunti = s.appunti || {};
+      // Le schede salvate prima che esistesse il problema segnalato si rifanno; quelle corrette a mano si completano.
+      const vecchie = s.schede.filter(([, c]) => c.sintomo === undefined);
+      for (const [id, c] of vecchie)
+        if (c.corretta_a_mano) c.sintomo = trovaSintomo(tutti().find(m => m.id === id).testo, c.categoria); else schede.delete(id);
+      if (vecchie.length) riceviTutti();
       return true;
     } catch { return false; }
   }
@@ -100,39 +144,48 @@ function creaMotore(dati, memoria) {
   const inLinea = t => t.replace(/\s+/g, " ").replaceAll("[[", "[ [").trim();
   const giorno = iso => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
   const link = t => `[[${nomeFile(t)}]]`;
-  const plurale = A.oggetto.plurale[0].toUpperCase() + A.oggetto.plurale.slice(1);
+  const cap = s => s[0].toUpperCase() + s.slice(1).toLowerCase();
+  const plurale = cap(A.oggetto.plurale), tipiN = cap(nomi.tipo.plurale), segnalatoriN = cap(nomi.segnalatore.plurale);
   let fatto = null;
 
   function cervello() {
     if (fatto?.versione === versione) return fatto;
     const messaggi = ricevuti().map(m => {
-      const c = contatto.get(m.contatto_id), cliente = c.cliente || "Numero sconosciuto";
-      return { ...m, cliente_id: c.cliente_id, cliente, problema: A.categorie[m.categoria].problema,
-        file: `${m.ricevuto_il.slice(0, 10)} n${m.id} ${nomeFile(cliente)}` };
+      const nome = cliente.get(m.cliente_id).ragione_sociale || "Numero sconosciuto";
+      return { ...m, cliente: nome, problema: A.categorie[m.categoria].problema,
+        segnalatore: m.segnalatore_id && contatto.get(m.segnalatore_id).nome, tipi: [...new Set(m.oggetti.map(o => oggetti[o - 1].categoria))],
+        file: `${m.ricevuto_il.slice(0, 10)} n${m.id} ${nomeFile(nome)}` };
     });
     const note = scriviNote(messaggi);
     return fatto = { versione, messaggi, note, indice: indicizza(note, messaggi) };
   }
 
   function scriviNote(messaggi) {
-    const perOggetto = gruppi(), perCliente = gruppi(), perComp = gruppi(), coppie = gruppi(), note = [];
+    const perOggetto = gruppi(), perCliente = gruppi(), perComp = gruppi(), coppie = gruppi(), perSegn = gruppi(), perTipo = gruppi(), perSint = gruppi(), note = [];
     for (const m of messaggi) {
       const comp = m.problema && m.componente;
       perCliente.metti(m.cliente_id, m);
+      if (m.segnalatore_id) perSegn.metti(m.segnalatore_id, m);
+      for (const t of m.tipi) perTipo.metti(t, m);
+      if (m.problema && m.sintomo) perSint.metti(m.sintomo, m);
       for (const o of m.oggetti) { perOggetto.metti(o, m); if (comp) coppie.metti(`${o}|${comp}`, m); }
       if (comp) perComp.metti(comp, m);
     }
     const ricorrenti = [...coppie].filter(([, l]) => l.length >= SOGLIA_PROBLEMA).map(([k, l]) => {
       const [o, comp] = k.split("|"); return { k, o: +o, comp, l, titolo: `${nomeOggetto.get(+o)} - ${comp}` }; });
     const elenco = l => [...l].sort((a, b) => a.ricevuto_il < b.ricevuto_il ? 1 : a.ricevuto_il > b.ricevuto_il ? -1 : 0).map(m =>
-      `- ${giorno(m.ricevuto_il)}, ${link(m.cliente)}, ${A.categorie[m.categoria].nome.toLowerCase()}${m.priorita === "alta" ? ", priorità alta" : ""}: ` +
+      `- ${giorno(m.ricevuto_il)}, ${link(m.cliente)}${m.segnalatore ? ", segnalato da " + link(m.segnalatore) : ""}, ${A.categorie[m.categoria].nome.toLowerCase()}` +
+      `${m.problema && m.sintomo ? ", " + link(m.sintomo) : ""}${m.priorita === "alta" ? ", priorità alta" : ""}: ` +
       `${inLinea(m.testo)} ([[${m.file}|messaggio ${m.id}]])`).join("\n");
     const conta = v => { const n = new Map(); v.forEach(x => n.set(x, (n.get(x) || 0) + 1));
       return [...n].sort((a, b) => b[1] - a[1]).map(([x, q]) => `${link(x)} (${q})`).join(", ") || "nessuno"; };
     const numeri = l => { const p = l.filter(m => m.problema);
       return `Messaggi: ${l.length}. Problemi segnalati: ${p.length}, di cui ${p.filter(m => m.priorita === "alta").length} con priorità alta.`; };
-    const nomi = l => l.flatMap(m => m.oggetti.map(o => nomeOggetto.get(o)));
-    const cartelle = { oggetto: plurale, cliente: "Clienti", componente: "Componenti", problema: "Problemi ricorrenti", indice: "" };
+    const macchine = l => conta(l.flatMap(m => m.oggetti.map(o => nomeOggetto.get(o)))), diClienti = l => conta(l.map(m => m.cliente));
+    const tipiDi = l => conta(l.flatMap(m => m.tipi)), sintomiDi = l => conta(l.filter(m => m.problema && m.sintomo).map(m => m.sintomo));
+    const chi = l => l.some(m => m.segnalatore) ? `\n${segnalatoriN}: ${conta(l.filter(m => m.segnalatore).map(m => m.segnalatore))}` : "";
+    const cartelle = { oggetto: plurale, cliente: "Clienti", componente: "Componenti", problema: "Problemi ricorrenti",
+      sintomo: "Problemi segnalati", tipo: tipiN, segnalatore: segnalatoriN, indice: "" };
     const nota = (tipo, rif, titolo, righe) => {
       const id = `${tipo}:${rif}`;
       note.push({ id, tipo, titolo, file: [cartelle[tipo], nomeFile(titolo) + ".md"].filter(Boolean).join("/"),
@@ -140,29 +193,39 @@ function creaMotore(dati, memoria) {
 
     for (const [o, l] of perOggetto) {
       const x = oggetti[o - 1], p = l.filter(m => m.problema && m.componente);
-      nota("oggetto", o, x.nome, [x.descrizione || "", `${x.gruppo}, ${x.categoria}. [Scheda sul sito](${x.url})`, numeri(l),
-        `Clienti: ${conta(l.map(m => m.cliente))}\nComponenti: ${conta(p.map(m => m.componente))}\n` +
+      nota("oggetto", o, x.nome, [x.descrizione || "", `${x.gruppo}, ${link(x.categoria)}. [Scheda sul sito](${x.url})`, numeri(l),
+        `Clienti: ${diClienti(l)}${chi(l)}\nProblemi segnalati: ${sintomiDi(l)}\nComponenti: ${conta(p.map(m => m.componente))}\n` +
         `Problemi ricorrenti: ${ricorrenti.filter(r => r.o === o).map(r => link(r.titolo)).join(", ") || "nessuno"}`, "## Messaggi", elenco(l)]);
     }
     for (const [cid, l] of perCliente) {
-      const persone = contatti.filter(p => p.cliente_id === cid), c = persone[0];
-      const chi = persone.filter(p => p.nome).map(p => `${p.nome} (${p.ruolo})`).join(", ");
-      nota("cliente", cid, l[0].cliente, [`${c.tipo}${c.citta ? ", " + c.citta : ""}${chi ? ". Contatti: " + chi : ""}`, numeri(l),
-        `${plurale}: ${conta(nomi(l))}`, "## Messaggi", elenco(l)]);
+      const c = cliente.get(cid), persone = contatti.filter(p => p.cliente_id === cid && p.nome).map(p => `${p.nome} (${p.ruolo})`).join(", ");
+      nota("cliente", cid, l[0].cliente, [`${c.tipo}${c.citta ? ", " + c.citta : ""}${persone ? ". Contatti: " + persone : ""}`, numeri(l),
+        `${plurale}: ${macchine(l)}\nProblemi segnalati: ${sintomiDi(l)}${chi(l)}`, "## Messaggi", elenco(l)]);
     }
+    for (const [s, l] of perSegn) {
+      const p = contatto.get(s);
+      nota("segnalatore", s, p.nome, [`${p.ruolo}, ${p.cliente}`, numeri(l), `Clienti: ${diClienti(l)}\n${tipiN}: ${tipiDi(l)}\n` +
+        `${plurale}: ${macchine(l)}\nProblemi segnalati: ${sintomiDi(l)}`, "## Messaggi", elenco(l)]);
+    }
+    for (const [t, l] of perTipo)
+      nota("tipo", t, t, [numeri(l), `${plurale}: ${conta(l.flatMap(m => m.oggetti.filter(o => oggetti[o - 1].categoria === t).map(o => nomeOggetto.get(o))))}\n` +
+        `Problemi segnalati: ${sintomiDi(l)}\nClienti: ${diClienti(l)}${chi(l)}`, "## Messaggi", elenco(l)]);
+    for (const [s, l] of perSint)
+      nota("sintomo", s, s, [numeri(l), `${tipiN}: ${tipiDi(l)}\n${plurale}: ${macchine(l)}\nClienti: ${diClienti(l)}${chi(l)}`, "## Messaggi", elenco(l)]);
     for (const [comp, l] of perComp)
-      nota("componente", comp, comp, [numeri(l), `${plurale}: ${conta(nomi(l))}\nClienti: ${conta(l.map(m => m.cliente))}`, "## Messaggi", elenco(l)]);
+      nota("componente", comp, comp, [numeri(l), `${plurale}: ${macchine(l)}\nClienti: ${diClienti(l)}`, "## Messaggi", elenco(l)]);
     for (const { k, o, comp, l, titolo } of ricorrenti) {
       const matricole = [...new Set(l.flatMap(m => m.matricole ? m.matricole.split(", ") : []))].sort(), date = l.map(m => m.ricevuto_il).sort();
       const nClienti = new Set(l.map(m => m.cliente_id)).size;
       nota("problema", k, titolo, [
         `${link(nomeOggetto.get(o))} ha ${l.length} segnalazioni su ${link(comp)}, da ${nClienti} ${nClienti === 1 ? "cliente" : "clienti"}, tra il ${giorno(date[0])} e il ${giorno(date.at(-1))}.`,
-        `Clienti: ${conta(l.map(m => m.cliente))}${matricole.length ? "\nMatricole: " + matricole.join(", ") : ""}`, "## Messaggi", elenco(l)]);
+        `Clienti: ${diClienti(l)}${matricole.length ? "\nMatricole: " + matricole.join(", ") : ""}`, "## Messaggi", elenco(l)]);
     }
     const sezione = (tipo, titolo) => { const voci = note.filter(n => n.tipo === tipo).sort((a, b) => a.titolo.localeCompare(b.titolo, "it"));
       return `## ${titolo}\n\n${voci.map(n => "- " + link(n.titolo)).join("\n") || "Nessuna nota."}`; };
     nota("indice", "indice", "Indice", [`Second brain di ${A.nome}, costruito da ${messaggi.length} messaggi ${A.canale}.`,
-      sezione("problema", "Problemi ricorrenti"), sezione("oggetto", plurale), sezione("cliente", "Clienti"), sezione("componente", "Componenti")]);
+      sezione("problema", "Problemi ricorrenti"), sezione("sintomo", "Problemi segnalati"), ...(perSegn.size ? [sezione("segnalatore", segnalatoriN)] : []),
+      sezione("cliente", "Clienti"), sezione("tipo", tipiN), sezione("oggetto", plurale), sezione("componente", "Componenti")]);
     return note.sort((a, b) => a.titolo.localeCompare(b.titolo, "it"));
   }
 
@@ -183,7 +246,7 @@ function creaMotore(dati, memoria) {
   const scalare = (a, b) => { let s = 0; for (let i = 0; i < DIM; i++) s += a[i] * b[i]; return s; };
   function indicizza(note, messaggi) {
     return [...note.filter(n => n.tipo !== "indice").map(n => ["nota", n.id, n.titolo, n.corpo.split("## Messaggi")[0] + "\n" + n.appunti]),
-      ...messaggi.map(m => ["messaggio", String(m.id), [m.cliente, ...m.oggetti.map(o => nomeOggetto.get(o))].join(" "), m.testo])]
+      ...messaggi.map(m => ["messaggio", String(m.id), [m.cliente, m.segnalatore, ...m.oggetti.map(o => nomeOggetto.get(o)), ...m.tipi].filter(Boolean).join(" "), m.testo])]
       .map(([tipo, rif, titolo, testo]) => { const t = (titolo + "\n" + testo).replaceAll("[[", "").replaceAll("]]", "");
         return { tipo, rif, titolo, parole: paroleDi(t), vettore: vettore(t) }; });
   }
@@ -225,9 +288,13 @@ function creaMotore(dati, memoria) {
     const lega = (da, a, m) => { const k = da + "\n" + a; if (!legami.has(k)) legami.set(k, { da, a, ids: new Set() }); legami.get(k).ids.add(m.id); };
     for (const m of cervello().messaggi) {
       const c = nodo("cliente", m.cliente_id, m.cliente, m), capi = [c];
-      const comp = m.problema && m.componente ? nodo("componente", m.componente, m.componente, m) : null;
-      for (const o of m.oggetti) { const x = nodo("oggetto", o, nomeOggetto.get(o), m); capi.push(x); lega(c, x, m); if (comp) lega(x, comp, m); }
-      if (comp) { capi.push(comp); if (!m.oggetti.length) lega(c, comp, m); }
+      if (m.segnalatore_id) { const s = nodo("segnalatore", m.segnalatore_id, m.segnalatore, m); capi.push(s); lega(s, c, m); }
+      const tipi = new Map(m.tipi.map(t => [t, nodo("tipo", t, t, m)]));
+      const problemi = ["sintomo", "componente"].filter(t => m.problema && m[t]).map(t => nodo(t, m[t], m[t], m));
+      for (const o of m.oggetti) { const x = nodo("oggetto", o, nomeOggetto.get(o), m); capi.push(x); lega(c, x, m);
+        lega(x, tipi.get(oggetti[o - 1].categoria), m); for (const p of problemi) lega(x, p, m); }
+      capi.push(...tipi.values(), ...problemi);
+      if (!m.oggetti.length) for (const p of problemi) lega(c, p, m);
       const mid = nodo("messaggio", m.id, "Messaggio " + m.id, m);
       for (const x of capi) lega(x, mid, m);
     }
@@ -236,9 +303,9 @@ function creaMotore(dati, memoria) {
 
   function csv() {
     const cella = v => { v = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(v) && !/^\+[\d ]+$/.test(v)) v = "'" + v; return /[;"\n\r]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v; };
-    return [["id", "ricevuto_il", "cliente", "contatto", "telefono", "testo", "categoria", "priorita", "componente", A.oggetto.plurale, "matricole", "motore", "corretta_a_mano"],
-      ...ricevuti().map(m => { const c = contatto.get(m.contatto_id); return [m.id, m.ricevuto_il, c.cliente, c.nome, c.telefono, m.testo, A.categorie[m.categoria].nome,
-        m.priorita, m.componente, m.oggetti.map(o => nomeOggetto.get(o)).join(", "), m.matricole, m.motore, m.corretta_a_mano ? "sì" : "no"]; })]
+    return [["id", "ricevuto_il", nomi.segnalatore.singolare, "cliente", "contatto", "telefono", "testo", "categoria", "priorita", nomi.tipo.singolare, "problema segnalato", "componente", A.oggetto.plurale, "matricole", "motore", "corretta_a_mano"],
+      ...ricevuti().map(m => { const c = contatto.get(m.contatto_id); return [m.id, m.ricevuto_il, m.segnalatore_id && c.nome, cliente.get(m.cliente_id).ragione_sociale, c.nome, c.telefono, m.testo, A.categorie[m.categoria].nome,
+        m.priorita, [...new Set(m.oggetti.map(o => oggetti[o - 1].categoria))].join(", "), m.sintomo, m.componente, m.oggetti.map(o => nomeOggetto.get(o)).join(", "), m.matricole, m.motore, m.corretta_a_mano ? "sì" : "no"]; })]
       .map(r => r.map(cella).join(";")).join("\r\n");
   }
 
@@ -248,7 +315,8 @@ function creaMotore(dati, memoria) {
       web: true, ambiente: { nome: A.nome, canale: A.canale, oggetto: A.oggetto },
       categorie: Object.fromEntries(Object.entries(A.categorie).map(([k, v]) => [k, { nome: v.nome, problema: v.problema }])),
       motori: { analisi: { regole: { nome: "Regole dell'ambiente", dove: "locale", nota: "" } }, embedding: { parole: { nome: "Somiglianza di parole", dove: "locale", nota: "" } } },
-      impostazioni: { analisi: "regole", embedding: "parole" }, messaggi: ricevuti(), in_coda: inCoda().length, oggetti, contatti }),
+      impostazioni: { analisi: "regole", embedding: "parole" }, messaggi: ricevuti(), in_coda: inCoda().length, oggetti, contatti,
+      clienti, nomi, sintomi: sintomi.map(s => s[0]) }),
     "/api/grafo": grafo,
     "/api/note": () => ({ note: cervello().note }),
     "/api/cerca": q => ({ risultati: cerca((q.get("q") || "").slice(0, 300)) }),
@@ -268,10 +336,13 @@ function creaMotore(dati, memoria) {
       manuali.push(m); ricevi(m); return { id: m.id }; },
     "/api/catalogazione": d => {
       const s = schede.get(d.id); if (!s) errore("Messaggio non trovato.");
-      if (!A.categorie[d.categoria] || !PRIORITA.includes(d.priorita) || !d.oggetti.every(o => nomeOggetto.has(o))) errore("Catalogazione non valida.");
+      if (!A.categorie[d.categoria] || !PRIORITA.includes(d.priorita) || !d.oggetti.every(o => nomeOggetto.has(o)) ||
+        (d.sintomo && !sintomi.some(x => x[0] === d.sintomo))) errore("Catalogazione non valida.");
       const testo = tutti().find(m => m.id === d.id).testo;
       const componente = A.categorie[d.categoria].usa_componente ? s.componente || trovaComponente(testo, d.categoria) : null;
-      schede.set(d.id, { ...s, componente, categoria: d.categoria, priorita: d.priorita, oggetti: [...new Set(d.oggetti)], corretta_a_mano: true, oggetto_dal_contesto: false }); return {}; },
+      // sintomo: se manca si ricava dal testo, "" vuol dire da precisare.
+      const sintomo = A.categorie[d.categoria].problema ? (d.sintomo ?? trovaSintomo(testo, d.categoria)) || null : null;
+      schede.set(d.id, { ...s, componente, sintomo, categoria: d.categoria, priorita: d.priorita, oggetti: [...new Set(d.oggetti)], corretta_a_mano: true, oggetto_dal_contesto: false }); return {}; },
     "/api/rianalizza": d => { const m = tutti().sort((a, b) => a.id - b.id).find(x => x.id > d.dopo && schede.has(x.id) && !schede.get(x.id).corretta_a_mano);
       if (m) ricevi(m); return { id: m?.id ?? null }; },
     "/api/appunti": d => { if (!cervello().note.some(n => n.id === d.id)) errore("Nota non trovata."); appunti[d.id] = d.testo.trim(); return {}; },

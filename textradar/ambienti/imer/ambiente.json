@@ -5,6 +5,14 @@
   "singolare": "macchina",
   "plurale": "macchine"
  },
+ "tipo_oggetto": {
+  "singolare": "tipo di macchina",
+  "plurale": "tipi di macchina"
+ },
+ "segnalatore": {
+  "singolare": "agente commerciale",
+  "plurale": "agenti commerciali"
+ },
  "categorie": {
   "guasto": {
    "nome": "Guasto",
@@ -67,6 +75,10 @@
     {
      "peso": 5,
      "parole": "(microinterruttore|carter di protezione|dispositivo di sicurezza)"
+    },
+    {
+     "peso": 6,
+     "parole": "(freno\\b.{0,40}non tiene|discesa di emergenza|emergency (stop|lowering)|safety issue|fune sfilacciata)"
     }
    ]
   },
@@ -160,7 +172,7 @@
    "regole": [
     {
      "peso": 5,
-     "parole": "\\b(consegn\\w+|ddt|spedizione|tracking|seguimiento|livraison|delivery|arrivat[aei]|doveva arrivare|ritiriamo|no ha llegado)\\b"
+     "parole": "\\b((?<!appena )consegn\\w+|ddt|spedizione|tracking|seguimiento|livraison|delivery|arrivat[aei]|doveva arrivare|ritiriamo|no ha llegado)\\b"
     },
     {
      "peso": 2,
@@ -217,7 +229,7 @@
  },
  "categoria_prevalente": "sicurezza",
  "categoria_predefinita": "altro",
- "urgenza": "\\b(urgente|subito|asap|sfilacciata|siamo fermi|cantiere bloccato|produzione bloccata|in attesa|gente sotto|non puo aspettare|bloccat[oa] durante|in autostrada|lo spengo)\\b",
+ "urgenza": "\\b(urgente|subito|asap|sfilacciata|siamo fermi|cantiere bloccato|produzione bloccata|in attesa|gente sotto|non puo aspettare|bloccat[oa] durante|in autostrada|lo spengo|urgent|in fila|squadra ferma|ferm[oa] da stamattina|fermo per la terza volta|e bloccato con|mandate qualcuno oggi)\\b",
  "componenti": [
   {
    "nome": "Rotore / statore",
@@ -266,6 +278,69 @@
   {
    "nome": "Struttura e protezioni",
    "parole": "\\b(parapetto|carter|carrello|braccio)\\b"
+  }
+ ],
+ "categoria_sintomi": "guasto",
+ "sintomi": [
+  {
+   "nome": "Freno o discesa non sicuri",
+   "parole": "\\b(freno\\b.{0,40}non tiene|sces[oa] da sol[oa]|discesa di emergenza|emergency (stop|lowering)|sfilacciat\\w*|si inclina .{0,20}da solo|creeps down|stuck at height)"
+  },
+  {
+   "nome": "Scossa o protezione difettosa",
+   "parole": "\\b(scossa|carter di protezione|protezione .{0,20}si apre)\\b"
+  },
+  {
+   "nome": "Perdita di olio o acqua",
+   "parole": "\\b(perde (olio|acqua|materiale)|perso olio|cola olio|butta olio|gocciola|leaking|leaks?|fuit|fuite|pierde (aceite|agua))\\b"
+  },
+  {
+   "nome": "Allarme o errore",
+   "parole": "\\b(allarme|errore|codice sul display|e14|fault|defaut|voyant rouge|stays red|timeout|sovraccarico)\\b"
+  },
+  {
+   "nome": "Non tiene la carica o soffre il freddo",
+   "parole": "\\b(non tengono la carica|non tiene la carica|won'?t charge|out of charge|non completano la ricarica|scarica le batterie|batterie .{0,30}(vanno in blocco|failed)|autonomi[ae]|col freddo|con il freddo|sotto zero|zero gradi|gradi, macchina morta|brina|il gele|load test)\\b"
+  },
+  {
+   "nome": "Intasamento del materiale",
+   "parole": "\\b(intasa\\w*|se bouche|bouche|se atasca|tappa in curva|singhiozzo|si blocca con i tubi)\\b"
+  },
+  {
+   "nome": "Non parte o non si accende",
+   "parole": "\\bnon (\\w+ )?(parte|partono|si avvia|si accende)\\b|\\bnon dava segni\\b|\\bwon'?t start\\b|\\bne demarre\\b|\\bno arranca\\b|\\bronza ma\\b|\\bera morto\\b"
+  },
+  {
+   "nome": "Rumore o vibrazioni",
+   "parole": "\\b(rumore|ruido|vibra|vibrano|vibrazioni|vibra meno|trema|fischia|colpo secco|sbatte|gratta)\\b"
+  },
+  {
+   "nome": "Surriscaldamento o bruciato",
+   "parole": "\\b(surriscald\\w*|scalda|scaldano|chauffe|brule|bruciat[oa]|puzza|quemado|temperatura .{0,20}alta|fuma nero)\\b"
+  },
+  {
+   "nome": "Acqua, pressione o impasto irregolari",
+   "parole": "\\b(non (prende|aspira|arriva) .{0,8}acqua|non aspira|impasto (esce|viene)|esce poca|spruzza a colpi|flussimetro|caudalimetro|mortero (sale )?seco|no mezcla|pressione cala|non va in pressione|compressore attacca|pression monte|s'arrete .{0,20}bars|esce a singhiozzo)\\b"
+  },
+  {
+   "nome": "Si ferma o si spegne durante il lavoro",
+   "parole": "\\b(si (e )?(ferma|fermata|fermano|spegne|spegnere|arresta|blocca|pianta|chiude da solo)|s'arrete|a l'arret|se apaga|muore|perde velocita|saltare la corrente|fermo in mezzo|ferm[oai] (da|un'altra|per la)|sono fermi|squadra ferma)\\b"
+  },
+  {
+   "nome": "Pezzo rotto o consumato",
+   "parole": "\\b(rott[oaie]|spaccat[oaie]|scoppiat[oaie]|consumat[oaie]|rovinat[oaie]|mangiato|rigat[oaie]|piegat[oaie]|salta i denti|ha gioco|allentati|is wearing|corona dentata)\\b"
+  },
+  {
+   "nome": "Movimento o comandi irregolari",
+   "parole": "\\b(non (si muov\\w+|ruota|gira|scende|sale|avanza|trasla|risponde|va in retromarcia|si spegne|si stabilizza|chiude|si apre)|il consenso|indietro niente|cingolo .{0,50}(saltare|esce)|esce sempre|tira a destra|pulls left|ritardo|al contrario|a scatti|strattona|a tirones|resta (premuto|agganciat\\w+|inclinat\\w+)|joystick)\\b"
+  },
+  {
+   "nome": "Elettronica, misure o software",
+   "parole": "\\b(non (stampa|pesa)|umidita .{0,40}zero|\\d+ volt|cade la tensione|perde il segnale|pantalla)\\b"
+  },
+  {
+   "nome": "Lavorazione fuori misura",
+   "parole": "\\b(taglia (storto|fuori)|ondulato|bordi sbriciolati|pareti irregolari|non estrae|non spinge)\\b"
   }
  ],
  "matricola": "\\b[A-Z]{2,4}\\d{0,3}-\\d{3,5}\\b",
@@ -397,6 +472,21 @@
    "oruday 110 b",
    "oruday 125 b",
    "oruday 130 b"
+  ],
+  "Expert": [
+   "gruppo elettrogeno expert"
+  ],
+  "Access": [
+   "gruppo elettrogeno access"
+  ],
+  "Explorer": [
+   "gruppo elettrogeno explorer"
+  ],
+  "Leader": [
+   "gruppo elettrogeno leader"
+  ],
+  "Master": [
+   "gruppo elettrogeno master"
   ]
  },
  "nomi_ambigui": [

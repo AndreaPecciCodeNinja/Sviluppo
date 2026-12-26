@@ -5,7 +5,7 @@ from datetime import datetime
 from pathlib import Path
 
 import motori
-from catalogatore import Catalogatore
+from catalogatore import ORE_SEGUITO, Catalogatore
 
 QUI = Path(__file__).parent
 AMBIENTI = QUI / "ambienti"
@@ -29,7 +29,7 @@ CREATE TABLE catalogazioni (
   messaggio_id INTEGER PRIMARY KEY REFERENCES messaggi(id) ON DELETE CASCADE,
   categoria TEXT NOT NULL, priorita TEXT NOT NULL, componente TEXT, matricole TEXT,
   confidenza REAL, motore TEXT NOT NULL, oggetto_dal_contesto INTEGER NOT NULL DEFAULT 0,
-  corretta_a_mano INTEGER NOT NULL DEFAULT 0);
+  corretta_a_mano INTEGER NOT NULL DEFAULT 0, sintomo TEXT);
 CREATE TABLE messaggio_oggetti (
   messaggio_id INTEGER NOT NULL REFERENCES messaggi(id) ON DELETE CASCADE,
   oggetto_id INTEGER NOT NULL REFERENCES oggetti(id),
@@ -51,6 +51,10 @@ def _json(cartella, nome):
     return json.loads((Path(cartella) / nome).read_text(encoding="utf-8"))
 
 
+def _ore(da, a):
+    return (datetime.fromisoformat(a) - datetime.fromisoformat(da)).total_seconds() / 3600
+
+
 class Archivio:
     def __init__(self, percorso, cartella=AMBIENTI / "imer"):
         self.cartella = cartella
@@ -58,10 +62,23 @@ class Archivio:
         self.db = sqlite3.connect(percorso, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA foreign_keys = ON")
+        vecchio = False
         if not self.db.execute("SELECT 1 FROM sqlite_master WHERE name='messaggi'").fetchone():
-            self._crea()
+            self.db.executescript(SCHEMA)
+        elif "sintomo" not in {r["name"] for r in self.db.execute("PRAGMA table_info(catalogazioni)")}:
+            self.db.execute("ALTER TABLE catalogazioni ADD COLUMN sintomo TEXT")
+            vecchio = True
+        self._carica()
         self._elenco_oggetti = self._righe("SELECT id, nome FROM oggetti WHERE accessorio = 0")
-        self.catalogatore = Catalogatore(self.ambiente, self._righe("SELECT id, nome FROM oggetti"))
+        clienti = _json(cartella, "clienti.json")["clienti"]
+        self.catalogatore = Catalogatore(self.ambiente, self._righe("SELECT id, nome FROM oggetti"), clienti)
+        if vecchio:
+            with self.db:
+                for r in self._righe("SELECT id, testo, categoria FROM messaggi JOIN catalogazioni ON messaggio_id = id"):
+                    self.db.execute("UPDATE catalogazioni SET sintomo=? WHERE messaggio_id=?",
+                                    (self.catalogatore.sintomo(r["testo"], r["categoria"]), r["id"]))
+        # I contatti di questi clienti (per esempio gli agenti di vendita) scrivono per conto di altri.
+        self.segnalatori = {p["id"] for c in clienti if c.get("segnala_per_altri") for p in c["contatti"]}
         self.versione = 0  # cresce a ogni modifica: dice al second brain quando rifarsi
 
     # --- impostazioni ----------------------------------------------------
@@ -80,40 +97,40 @@ class Archivio:
     def _righe(self, sql, *args):
         return [dict(r) for r in self.db.execute(sql, args)]
 
-    def _crea(self):
+    def _carica(self):
+        """Carica l'archivio di prova. In un database già pieno aggiunge solo quello che manca."""
         with self.db:
-            self.db.executescript(SCHEMA)
             for m in _json(self.cartella, "oggetti.json")["oggetti"]:
                 self.db.execute(
-                    "INSERT INTO oggetti (gruppo,categoria,nome,descrizione,url,accessorio) VALUES (?,?,?,?,?,?)",
+                    "INSERT OR IGNORE INTO oggetti (gruppo,categoria,nome,descrizione,url,accessorio) VALUES (?,?,?,?,?,?)",
                     (m["gruppo"], m["categoria"], m["nome"], m["descrizione"], m["url"], m["accessorio"]))
             for c in _json(self.cartella, "clienti.json")["clienti"]:
-                self.db.execute("INSERT INTO clienti VALUES (?,?,?,?,?)",
+                self.db.execute("INSERT OR IGNORE INTO clienti VALUES (?,?,?,?,?)",
                                 (c["id"], c["ragione_sociale"], c["tipo"], c["citta"], c["paese"]))
                 for p in c["contatti"]:
-                    self.db.execute("INSERT INTO contatti VALUES (?,?,?,?,?)",
+                    self.db.execute("INSERT OR IGNORE INTO contatti VALUES (?,?,?,?,?)",
                                     (p["id"], c["id"], p["nome"], p["ruolo"], f"+39 000 000 {p['id']:04d}"))
             for m in _json(self.cartella, "messaggi.json")["messaggi"]:
-                self.db.execute("INSERT INTO messaggi VALUES (?,?,?,?,'archivio','in_coda')",
+                self.db.execute("INSERT OR IGNORE INTO messaggi VALUES (?,?,?,?,'archivio','in_coda')",
                                 (m["id"], m["contatto_id"], m["testo"], m["ricevuto_il"]))
 
     # --- ricezione -------------------------------------------------------
 
     def _precedente(self, contatto_id, messaggio_id, quando):
         r = self.db.execute(
-            """SELECT m.id, m.testo, m.ricevuto_il, c.categoria, c.priorita FROM messaggi m
+            """SELECT m.id, m.testo, m.ricevuto_il, c.categoria, c.priorita, c.sintomo FROM messaggi m
                JOIN catalogazioni c ON c.messaggio_id = m.id
                WHERE m.contatto_id = ? AND m.id <> ? AND m.ricevuto_il <= ?
                  AND EXISTS (SELECT 1 FROM messaggio_oggetti x WHERE x.messaggio_id = m.id)
                ORDER BY m.ricevuto_il DESC LIMIT 1""", (contatto_id, messaggio_id, quando)).fetchone()
         if not r:
             return None
-        ore = (datetime.fromisoformat(quando) - datetime.fromisoformat(r["ricevuto_il"])).total_seconds() / 3600
+        ore = _ore(r["ricevuto_il"], quando)
         if ore > self.ambiente["giorni_contesto"] * 24:
             return None
         oggetti = [x["oggetto_id"] for x in self._righe(
             "SELECT oggetto_id FROM messaggio_oggetti WHERE messaggio_id = ?", r["id"])]
-        return {"oggetti": oggetti, "testo": r["testo"],
+        return {"oggetti": oggetti, "testo": r["testo"], "sintomo": r["sintomo"],
                 "categoria": r["categoria"], "priorita": r["priorita"], "ore": ore}
 
     def _analizza(self, messaggio_id):
@@ -127,9 +144,9 @@ class Archivio:
             c = motori.analizza_con_modello(motore, self.ambiente, self._elenco_oggetti,
                                             self.catalogatore.oggetti, m["testo"], prima)
         self.db.execute(
-            "INSERT OR REPLACE INTO catalogazioni VALUES (?,?,?,?,?,?,?,?,0)",
+            "INSERT OR REPLACE INTO catalogazioni VALUES (?,?,?,?,?,?,?,?,0,?)",
             (messaggio_id, c["categoria"], c["priorita"], c["componente"],
-             ", ".join(c["matricole"]) or None, c["confidenza"], motore, c["dal_contesto"]))
+             ", ".join(c["matricole"]) or None, c["confidenza"], motore, c["dal_contesto"], c["sintomo"]))
         self._collega(messaggio_id, c["oggetti"])
         self.versione += 1
 
@@ -186,7 +203,8 @@ class Archivio:
             self._ricevi(cur.lastrowid)
             return cur.lastrowid
 
-    def correggi(self, messaggio_id, categoria, priorita, oggetti):
+    def correggi(self, messaggio_id, categoria, priorita, oggetti, sintomo=None):
+        """sintomo: None lo ricava dal testo, "" vuol dire da precisare."""
         r = self.db.execute("""SELECT m.testo, c.componente FROM messaggi m JOIN catalogazioni c
                                ON c.messaggio_id = m.id WHERE m.id=?""", (messaggio_id,)).fetchone()
         if not r:
@@ -194,26 +212,45 @@ class Archivio:
         # Il componente segue la nuova categoria: si toglie se non serve, si cerca nel testo se manca.
         usa = self.ambiente["categorie"][categoria]["usa_componente"]
         componente = (r["componente"] or self.catalogatore.componente(r["testo"], categoria)) if usa else None
+        if sintomo is None:
+            sintomo = self.catalogatore.sintomo(r["testo"], categoria)
+        if not self.ambiente["categorie"][categoria]["problema"]:
+            sintomo = None
         with self.db:
             self.db.execute(
-                """UPDATE catalogazioni SET categoria=?, priorita=?, componente=?, corretta_a_mano=1,
-                   oggetto_dal_contesto=0 WHERE messaggio_id=?""", (categoria, priorita, componente, messaggio_id))
+                """UPDATE catalogazioni SET categoria=?, priorita=?, componente=?, sintomo=?, corretta_a_mano=1,
+                   oggetto_dal_contesto=0 WHERE messaggio_id=?""",
+                (categoria, priorita, componente, sintomo or None, messaggio_id))
             self._collega(messaggio_id, oggetti)
         self.versione += 1
 
     # --- lettura ---------------------------------------------------------
 
     def messaggi(self):
+        """Messaggi ricevuti e catalogati. Se chi scrive segnala per altri, segnalatore_id è il suo contatto
+        e cliente_id è il cliente citato nel testo, o quello del messaggio che sta continuando."""
         legami = {}
         for r in self._righe("SELECT * FROM messaggio_oggetti ORDER BY rowid"):
             legami.setdefault(r["messaggio_id"], []).append(r["oggetto_id"])
         righe = self._righe(
             """SELECT m.id, m.contatto_id, m.testo, m.ricevuto_il, m.origine, c.categoria, c.priorita,
-                      c.componente, c.matricole, c.confidenza, c.motore, c.oggetto_dal_contesto, c.corretta_a_mano
-               FROM messaggi m JOIN catalogazioni c ON c.messaggio_id = m.id
+                      c.componente, c.matricole, c.confidenza, c.motore, c.oggetto_dal_contesto, c.corretta_a_mano,
+                      c.sintomo, p.cliente_id
+               FROM messaggi m JOIN catalogazioni c ON c.messaggio_id = m.id JOIN contatti p ON p.id = m.contatto_id
                WHERE m.stato='ricevuto' ORDER BY m.ricevuto_il, m.id""")
+        ultimo = {}
         for r in righe:
-            r["oggetti"] = legami.get(r["id"], [])
+            r["oggetti"], r["segnalatore_id"] = legami.get(r["id"], []), None
+            if r["contatto_id"] in self.segnalatori:
+                r["segnalatore_id"] = r["contatto_id"]
+                citato = self.catalogatore.cliente_citato(r["testo"])
+                p = ultimo.get(r["contatto_id"])
+                if not citato and p and set(r["oggetti"]) & set(p["oggetti"]) and (
+                        r["oggetto_dal_contesto"] or _ore(p["ricevuto_il"], r["ricevuto_il"]) <= ORE_SEGUITO):
+                    citato = p["cliente_id"]
+                r["cliente_id"] = citato or r["cliente_id"]
+                if r["oggetti"]:
+                    ultimo[r["contatto_id"]] = r
         return righe
 
     def in_coda(self):
@@ -222,6 +259,7 @@ class Archivio:
     def anagrafica(self):
         return {
             "oggetti": self._righe("SELECT * FROM oggetti ORDER BY id"),
+            "clienti": self._righe("SELECT * FROM clienti ORDER BY id"),
             "contatti": self._righe(
                 """SELECT p.id, p.nome, p.ruolo, p.telefono, p.cliente_id, c.ragione_sociale AS cliente,
                           c.tipo, c.citta, c.paese FROM contatti p JOIN clienti c ON c.id = p.cliente_id"""),
@@ -229,19 +267,21 @@ class Archivio:
 
 
 def valuta(cartella=AMBIENTI / "imer"):
-    """Confronta la catalogazione automatica con quella scritta a mano nell'archivio."""
+    """Confronta la catalogazione automatica con quella scritta a mano nell'archivio.
+    Ritorna {campo: (giusti, totale)} e l'elenco degli errori."""
     a = Archivio(":memory:", cartella)
     a.ricevi_tutti()
-    nomi = {m["id"]: m["nome"] for m in a.anagrafica()["oggetti"]}
+    an = a.anagrafica()
+    nomi = {o["id"]: o["nome"] for o in an["oggetti"]}
+    clienti = {c["id"]: c["ragione_sociale"] for c in an["clienti"]}
     attesi = {m["id"]: m["atteso"] for m in _json(cartella, "messaggi.json")["messaggi"]}
-    esito, errori = {"categoria": 0, "priorita": 0, "oggetti": 0}, []
+    esito, errori = {}, []
     for m in a.messaggi():
-        trovato = {"categoria": m["categoria"], "priorita": m["priorita"],
-                   "oggetti": sorted(nomi[x] for x in m["oggetti"])}
-        atteso = dict(attesi[m["id"]], oggetti=sorted(attesi[m["id"]]["oggetti"]))
-        for campo in esito:
-            if trovato[campo] == atteso[campo]:
-                esito[campo] += 1
-            else:
-                errori.append((m["id"], campo, atteso[campo], trovato[campo], m["testo"]))
-    return len(attesi), esito, errori
+        trovato = {**m, "oggetti": sorted(nomi[x] for x in m["oggetti"]), "cliente": clienti[m["cliente_id"]]}
+        for campo, atteso in attesi[m["id"]].items():
+            atteso = sorted(atteso) if campo == "oggetti" else atteso
+            giusti, totale = esito.get(campo, (0, 0))
+            esito[campo] = (giusti + (trovato[campo] == atteso), totale + 1)
+            if trovato[campo] != atteso:
+                errori.append((m["id"], campo, atteso, trovato[campo], m["testo"]))
+    return esito, errori

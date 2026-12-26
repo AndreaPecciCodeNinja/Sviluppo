@@ -11,8 +11,8 @@ from pathlib import Path
 
 QUI = Path(__file__).parent
 RADICE = QUI.parent
-DESCRIZIONE = ("Demo di TextRadar: cataloga messaggi WhatsApp simulati, trova i problemi ricorrenti per macchina, "
-               "cliente e componente e li collega in note e in un grafo. Clienti e messaggi sono inventati. "
+DESCRIZIONE = ("Demo di TextRadar: cataloga messaggi WhatsApp simulati, riconosce agente commerciale, cliente, tipo di "
+               "macchina e problema segnalato, e li collega in note e in un grafo. Clienti e messaggi sono inventati. "
                "Non è collegata a WhatsApp.")
 
 

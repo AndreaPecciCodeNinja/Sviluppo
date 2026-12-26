@@ -39,6 +39,7 @@ class App:
     def stato(self):
         return {
             "ambiente": {k: self.a.ambiente[k] for k in ("nome", "canale", "oggetto")},
+            "nomi": motori.nomi(self.a.ambiente), "sintomi": [s["nome"] for s in self.a.ambiente.get("sintomi", [])],
             "categorie": {k: {"nome": v["nome"], "problema": v["problema"]} for k, v in self.a.ambiente["categorie"].items()},
             "motori": {"analisi": motori.ANALISI, "embedding": motori.EMBEDDING},
             "impostazioni": {k: self.a.impostazione(k) for k in ("analisi", "embedding")},
@@ -79,10 +80,11 @@ class App:
             oggetti = d.get("oggetti")
             validi = {o["id"] for o in self.a.anagrafica()["oggetti"]}
             if (d.get("categoria") not in self.a.ambiente["categorie"] or d.get("priorita") not in PRIORITA
+                    or d.get("sintomo") not in {None, "", *(s["nome"] for s in self.a.ambiente.get("sintomi", []))}
                     or not isinstance(oggetti, list) or not all(isinstance(o, int) and o in validi for o in oggetti)):
                 raise Errore(400, "Catalogazione non valida.")
             try:
-                self.a.correggi(self._intero(d.get("id")), d["categoria"], d["priorita"], oggetti)
+                self.a.correggi(self._intero(d.get("id")), d["categoria"], d["priorita"], oggetti, d.get("sintomo"))
             except KeyError:
                 raise Errore(404, "Messaggio non trovato.") from None
             return {}
@@ -121,16 +123,18 @@ class App:
     def csv(self):
         an = self.a.anagrafica()
         contatti = {c["id"]: c for c in an["contatti"]}
-        nomi = {o["id"]: o["nome"] for o in an["oggetti"]}
+        clienti = {c["id"]: c["ragione_sociale"] for c in an["clienti"]}
+        ogg, voci = {o["id"]: o for o in an["oggetti"]}, motori.nomi(self.a.ambiente)
         f = io.StringIO()
         w = csv.writer(f, delimiter=";")
-        w.writerow(["id", "ricevuto_il", "cliente", "contatto", "telefono", "testo", "categoria", "priorita",
-                    "componente", self.a.ambiente["oggetto"]["plurale"], "matricole", "motore", "corretta_a_mano"])
+        w.writerow(["id", "ricevuto_il", voci["segnalatore"]["singolare"], "cliente", "contatto", "telefono", "testo",
+                    "categoria", "priorita", voci["tipo"]["singolare"], "problema segnalato", "componente", self.a.ambiente["oggetto"]["plurale"], "matricole", "motore", "corretta_a_mano"])
         for m in self.a.messaggi():
             c = contatti[m["contatto_id"]]
-            riga = [m["id"], m["ricevuto_il"], c["cliente"], c["nome"], c["telefono"], m["testo"],
-                    self.a.ambiente["categorie"][m["categoria"]]["nome"], m["priorita"], m["componente"],
-                    ", ".join(nomi[o] for o in m["oggetti"]), m["matricole"], m["motore"],
+            riga = [m["id"], m["ricevuto_il"], c["nome"] if m["segnalatore_id"] else None, clienti[m["cliente_id"]],
+                    c["nome"], c["telefono"], m["testo"], self.a.ambiente["categorie"][m["categoria"]]["nome"],
+                    m["priorita"], ", ".join(dict.fromkeys(ogg[o]["categoria"] for o in m["oggetti"])), m["sintomo"],
+                    m["componente"], ", ".join(ogg[o]["nome"] for o in m["oggetti"]), m["matricole"], m["motore"],
                     "sì" if m["corretta_a_mano"] else "no"]
             w.writerow([self._cella(v) for v in riga])
         return "\ufeff" + f.getvalue()
@@ -207,9 +211,9 @@ def main():
     p.add_argument("--senza-browser", action="store_true")
     o = p.parse_args()
     if o.valuta:
-        n, esito, errori = valuta(AMBIENTI / o.ambiente)
-        for campo, giusti in esito.items():
-            print(f"{campo}: {giusti} su {n}")
+        esito, errori = valuta(AMBIENTI / o.ambiente)
+        for campo, (giusti, totale) in esito.items():
+            print(f"{campo}: {giusti} su {totale}")
         for mid, campo, atteso, trovato, testo in errori:
             print(f"  messaggio {mid}, {campo}: atteso {atteso}, trovato {trovato}. {testo[:80]}")
         return

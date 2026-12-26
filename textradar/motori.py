@@ -32,6 +32,13 @@ EMBEDDING = {
 }
 
 
+def nomi(ambiente):
+    """Come si chiamano, in questo ambiente, il tipo di oggetto e chi segnala per conto di altri."""
+    ogg = ambiente["oggetto"]["singolare"]
+    return {"tipo": ambiente.get("tipo_oggetto") or {"singolare": f"tipo di {ogg}", "plurale": f"tipi di {ogg}"},
+            "segnalatore": ambiente.get("segnalatore") or {"singolare": "segnalatore", "plurale": "segnalatori"}}
+
+
 class ErroreMotore(Exception):
     """Messaggio già pronto per l'utente."""
 
@@ -52,10 +59,11 @@ def _schema(ambiente):
             "categoria": {"type": "string", "enum": list(ambiente["categorie"])},
             "priorita": {"type": "string", "enum": list(PRIORITA)},
             "componente": {"type": "string", "enum": [c["nome"] for c in ambiente["componenti"]] + ["nessuno"]},
+            "sintomo": {"type": "string", "enum": [s["nome"] for s in ambiente.get("sintomi", [])] + ["nessuno"]},
             "oggetti": {"type": "array", "items": {"type": "string"}},
             "matricole": {"type": "array", "items": {"type": "string"}},
         },
-        "required": ["categoria", "priorita", "componente", "oggetti", "matricole"],
+        "required": ["categoria", "priorita", "componente", "sintomo", "oggetti", "matricole"],
         "additionalProperties": False,
     }
 
@@ -71,6 +79,7 @@ def _istruzioni(ambiente, nomi):
         "Priorità: alta se c'è pericolo per le persone o il lavoro è fermo; media per un problema "
         "che non blocca il lavoro; bassa per il resto.\n"
         "Componente: la parte che ha il problema, oppure 'nessuno'.\n"
+        "Sintomo: il problema segnalato, scelto tra quelli ammessi, oppure 'nessuno'.\n"
         "Matricole: solo quelle scritte nel messaggio.\n"
         f"Oggetti: i nomi di {ogg['singolare']} citati, copiati esattamente da questo elenco. "
         f"Se il messaggio continua il discorso precedente senza nominarli, usa quelli del messaggio "
@@ -136,12 +145,15 @@ def analizza_con_modello(motore, ambiente, oggetti, trova_oggetti, testo, preced
             esatto = per_nome.get(normalizza(nome))
             ids += [esatto] if esatto else trova_oggetti(nome)
         componente = r["componente"] if r["componente"] in {c["nome"] for c in ambiente["componenti"]} else None
+        sintomo = r["sintomo"] if (r["sintomo"] in {s["nome"] for s in ambiente.get("sintomi", [])}
+                                   and ambiente["categorie"][r["categoria"]]["problema"]) else None
         matricole = [str(m) for m in r["matricole"] if str(m) in testo]
     except (ValueError, KeyError, TypeError) as e:
         raise ErroreMotore("Il modello ha dato una risposta non valida. Riprova o cambia motore.") from e
     ids = list(dict.fromkeys(ids))
     return {
-        "categoria": r["categoria"], "priorita": r["priorita"], "componente": componente, "oggetti": ids,
+        "categoria": r["categoria"], "priorita": r["priorita"], "componente": componente, "sintomo": sintomo,
+        "oggetti": ids,
         "dal_contesto": bool(ids and precedente and not trova_oggetti(testo)),
         "matricole": matricole, "confidenza": None,
     }
