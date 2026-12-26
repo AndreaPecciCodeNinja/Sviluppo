@@ -371,6 +371,16 @@ class Motori(Base):
             m = self._dialogo("vllm")
         self.assertEqual([x["role"] for x in m], ["system", "user", "assistant", "user", "assistant", "tool"])
 
+    def test_argomenti_sbagliati(self):
+        for testo in ('{"priorita": ', '["alta"]', "null"):
+            self.assertIsNone(motori._argomenti(testo))
+        self.assertEqual([motori._argomenti(x) for x in (None, "", "{}")], [{}, {}, {}])
+        m = {"content": None, "tool_calls": [{"id": "1", "type": "function", "function": {"name": "conta_messaggi", "arguments": '{"priorita": '}}]}
+        with mock.patch.object(motori, "_vllm", return_value=m):
+            r = motori.turno_agente("vllm", "Istruzioni", [], [{"ruolo": "utente", "testo": "Quanti urgenti?"}])
+        self.assertIsNone(r["chiamate"][0]["argomenti"])
+        self.assertEqual(r["grezzo"]["tool_calls"][0]["function"]["arguments"], "{}")
+
     def test_scelta_automatica(self):
         a, _ = self.apri()
         a.imposta("analisi", "automatico")
@@ -645,7 +655,9 @@ const m = require(radice + "/web/motore.js")({ambiente: L("ambiente"), oggetti: 
   const s = Object.fromEntries(a.strumenti().map(x => [x.name, x])), prova = async (n, i) => { try { return await s[n].execute(i); } catch (e) { return "Errore: " + e.message; } };
   let passi = 0; const modello = await a.conModello(async c => passi++ ? {testo: c.turni.at(-1).risultati[0].testo, chiamate: [], grezzo: {}} :
     {testo: "", chiamate: [{id: "1", nome: "conta_messaggi", argomenti: {priorita: "alta"}}], grezzo: {}}, [], "Quanti urgenti?", {});
-  console.log(JSON.stringify({risposte: f, modello, citati: a.citati("[messaggio 1042] e [messaggio 99999]"), sbagliato: await prova("conta_messaggi", {cliente: "Inesistente"}),
+  let giri = 0; const senza = await a.conModello(async c => giri++ ? {testo: c.turni.at(-1).risultati[0].testo, chiamate: [], grezzo: {}} :
+    {testo: "", chiamate: [{id: "1", nome: "conta_messaggi", argomenti: null}], grezzo: {}}, [], "Quanti urgenti?", {});
+  console.log(JSON.stringify({risposte: f, modello, senza, citati: a.citati("[messaggio 1042] e [messaggio 99999]"), sbagliato: await prova("conta_messaggi", {cliente: "Inesistente"}),
     giorno: await prova("conta_messaggi", {giorno: "2026-12-10"}), gruppi: (await prova("conta_messaggi", {per: "cliente"})).gruppi, incrocio: await prova("conta_messaggi", {per: "priorita", e_per: "categoria"}), betoniere: (await prova("conta_messaggi", {tipo: "betoniere"})).problemi, istruzioni: a.istruzioni(), data: await prova("conta_messaggi", {giorno: "ieri"}), per: await prova("conta_messaggi", {per: "colore"}), solo: (await prova("conta_messaggi", {per: "null", e_per: "cliente"})).per, vuoto: (await prova("conta_messaggi", {per: "cliente", e_per: "none"})).per,
     breve: a.tendenza(a.applica({dal: "2026-12-20"}), {dal: "2026-12-20"}), lunga: a.tendenza(a.applica({}), {})}));
 })();"""
@@ -704,6 +716,7 @@ const m = require(radice + "/web/motore.js")({ambiente: L("ambiente"), oggetti: 
             self.assertIn(testo, r["testo"], domanda)
         self.assertIn(str(sum(map(alta, tutti))), f["modello"])
         self.assertEqual(f["citati"], [1042])
+        self.assertIn("argomenti non validi", f["senza"])
         self.assertIn("Errore: ", f["sbagliato"])
         self.assertIn("Errore: ", f["data"])
         self.assertIn("Errore: ", f["per"])

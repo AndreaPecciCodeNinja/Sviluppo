@@ -587,7 +587,7 @@ ${Object.keys(S.lessico?.tipi || {}).length ? "- nomi comuni dei tipi: " + Objec
 - paese: ${l("paese")}
 - canale: ${l("canale")}`;
   }
-  const inTesto = async (s, nome, arg) => { const x = s.find(x => x.name === nome); if (!x) return `Errore: lo strumento ${nome} non esiste.`; try { const r = JSON.stringify(await x.execute(arg && typeof arg === "object" ? arg : {})); return r.length > 30000 ? r.slice(0, 30000) + "… (tagliato)" : r; } catch (e) { return "Errore: " + e.message; } };
+  const inTesto = async (s, nome, arg) => { const x = s.find(x => x.name === nome); if (!x) return `Errore: lo strumento ${nome} non esiste.`; if (arg === undefined) arg = {}; if (!arg || typeof arg !== "object" || Array.isArray(arg)) return "Errore: argomenti non validi, nessun dato letto. Richiama lo strumento con un oggetto JSON."; try { const r = JSON.stringify(await x.execute(arg)); return r.length > 30000 ? r.slice(0, 30000) + "… (tagliato)" : r; } catch (e) { return "Errore: " + e.message; } };
 
   /* Il giro dell'agente con un modello: chiede un turno, esegue gli strumenti nella pagina, ripete.
      turno({istruzioni, strumenti, turni}) risponde {testo, chiamate: [{id, nome, argomenti}], grezzo}. */

@@ -273,12 +273,12 @@ def _turno_ollama(istruzioni, strumenti, turni):
 
 
 def _argomenti(testo):
-    """Gli argomenti arrivano come testo JSON. Se sono sbagliati lo strumento riceve un oggetto vuoto."""
+    """Gli argomenti arrivano come testo JSON. Se sono sbagliati vale None: la pagina non esegue lo strumento e lo dice al modello."""
     try:
         v = json.loads(testo or "{}")
-        return v if isinstance(v, dict) else {}
-    except ValueError:
-        return {}
+        return v if isinstance(v, dict) else None
+    except (ValueError, TypeError):
+        return None
 
 
 def _turno_vllm(istruzioni, strumenti, turni):
@@ -291,9 +291,12 @@ def _turno_vllm(istruzioni, strumenti, turni):
     m = _vllm(attesa=600, messages=messaggi, tool_choice="auto", tools=[
         {"type": "function", "function": {"name": s["nome"], "description": s["descrizione"], "parameters": s["schema"]}} for s in strumenti])
     chiamate = m.get("tool_calls") or []
+    argomenti = [_argomenti(c["function"].get("arguments")) for c in chiamate]
+    # Il server rilegge le chiamate precedenti: con un JSON sbagliato rifiuterebbe tutta la conversazione.
+    chiamate = [c if a is not None else {**c, "function": {**c["function"], "arguments": "{}"}} for c, a in zip(chiamate, argomenti)]
     grezzo = {"role": "assistant", "content": m.get("content") or "", **({"tool_calls": chiamate} if chiamate else {})}
     return {"testo": grezzo["content"], "grezzo": grezzo,
-            "chiamate": [{"id": c["id"], "nome": c["function"]["name"], "argomenti": _argomenti(c["function"].get("arguments"))} for c in chiamate]}
+            "chiamate": [{"id": c["id"], "nome": c["function"]["name"], "argomenti": a} for c, a in zip(chiamate, argomenti)]}
 
 
 def _turno_openai(istruzioni, strumenti, turni):
