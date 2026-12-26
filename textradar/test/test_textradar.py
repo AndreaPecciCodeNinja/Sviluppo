@@ -525,7 +525,7 @@ const m = require(radice + "/web/motore.js")({ambiente: L("ambiente"), oggetti: 
   let passi = 0; const modello = await a.conModello(async c => passi++ ? {testo: c.turni.at(-1).risultati[0].testo, chiamate: [], grezzo: {}} :
     {testo: "", chiamate: [{id: "1", nome: "conta_messaggi", argomenti: {priorita: "alta"}}], grezzo: {}}, [], "Quanti urgenti?", {});
   console.log(JSON.stringify({risposte: f, modello, citati: a.citati("[messaggio 1042] e [messaggio 99999]"), sbagliato: await prova("conta_messaggi", {cliente: "Inesistente"}),
-    giorno: await prova("conta_messaggi", {giorno: "2026-12-10"}), gruppi: (await prova("conta_messaggi", {per: "cliente"})).gruppi, betoniere: (await prova("conta_messaggi", {tipo: "betoniere"})).problemi, istruzioni: a.istruzioni(), data: await prova("conta_messaggi", {giorno: "ieri"}),
+    giorno: await prova("conta_messaggi", {giorno: "2026-12-10"}), gruppi: (await prova("conta_messaggi", {per: "cliente"})).gruppi, incrocio: await prova("conta_messaggi", {per: "priorita", e_per: "categoria"}), betoniere: (await prova("conta_messaggi", {tipo: "betoniere"})).problemi, istruzioni: a.istruzioni(), data: await prova("conta_messaggi", {giorno: "ieri"}),
     breve: a.tendenza(a.applica({dal: "2026-12-20"}), {dal: "2026-12-20"}), lunga: a.tendenza(a.applica({}), {})}));
 })();"""
 
@@ -590,6 +590,10 @@ const m = require(radice + "/web/motore.js")({ambiente: L("ambiente"), oggetti: 
             suoi = [m for m in tutti if (cli[m["cliente_id"]]["ragione_sociale"] or "Numero sconosciuto") == g["nome"]]
             self.assertEqual((g["messaggi"], g["problemi"]), (len(suoi), sum(m in P for m in suoi)), g)
         self.assertEqual(f["gruppi"][0]["problemi"], max(g["problemi"] for g in f["gruppi"]))
+        for tab, ms in (("tabella_messaggi", tutti), ("tabella_problemi", P)):
+            self.assertEqual(sum(f["incrocio"][tab]["alta"].values()), sum(map(alta, ms)))
+            self.assertEqual(sum(sum(x.values()) for x in f["incrocio"][tab].values()), len(ms))
+        self.assertEqual(max(g["messaggi"] for g in f["gruppi"]), max(sum(m["cliente_id"] == c for m in tutti) for c in cli))
         self.assertEqual(f["betoniere"], n(lambda m: "Betonaggio" in tipo(m)))
         self.assertIn("betoniere = Betonaggio", f["istruzioni"])
         self.assertEqual(f["giorno"]["messaggi"], sum(m["ricevuto_il"].startswith("2026-12-10") for m in tutti))
