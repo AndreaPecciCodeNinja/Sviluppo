@@ -8,9 +8,12 @@
 :root{color-scheme:light;--fondo:#f1f3f2;--carta:#fff;--riga:#d9dedc;--testo:#17211f;--testo2:#56625f;--tenue:#e7ebe9;
 --azione:#17403b;--su-azione:#fff;--scelta:#dcebe7;--bolla:#e2f0e6;--cliente:#257de0;--oggetto:#f47230;--componente:#00b894;--messaggio:#96a19e;
 --alta:#b3261e;--alta-f:#fbe6e4;--barra:#257de0}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--fondo:#101413;--carta:#191919;--riga:#323a38;--testo:#ecf0ee;--testo2:#a2adaa;--tenue:#262c2a;
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--fondo:#101413;--carta:#191919;--riga:#323a38;--testo:#ecf0ee;--testo2:#a2adaa;--tenue:#262c2a;
 --azione:#a9d8ce;--su-azione:#0d201d;--scelta:#233834;--bolla:#1f3327;--cliente:#338ced;--oggetto:#e76624;--componente:#00a888;--messaggio:#74807d;
 --alta:#ff9c94;--alta-f:#43211e;--barra:#338ced}}
+:root[data-theme=dark]{color-scheme:dark;--fondo:#101413;--carta:#191919;--riga:#323a38;--testo:#ecf0ee;--testo2:#a2adaa;--tenue:#262c2a;
+--azione:#a9d8ce;--su-azione:#0d201d;--scelta:#233834;--bolla:#1f3327;--cliente:#338ced;--oggetto:#e76624;--componente:#00a888;--messaggio:#74807d;
+--alta:#ff9c94;--alta-f:#43211e;--barra:#338ced}
 *{box-sizing:border-box}
 a{color:inherit;text-underline-offset:3px}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--fondo);color:var(--testo);font:15px/1.45 "Avenir Next","Segoe UI",Ubuntu,"Helvetica Neue",sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -33,7 +36,7 @@ main{flex:1;min-height:0;display:flex}main>section{flex:1;min-width:0;min-height
 #v-messaggi{display:grid;grid-template-columns:minmax(290px,370px) minmax(0,1fr) minmax(270px,320px)}
 .colonna{min-height:0;overflow:auto;border-right:1px solid var(--riga);background:var(--carta)}
 .filtri{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px;position:sticky;top:0;background:var(--carta);border-bottom:1px solid var(--riga);z-index:1}.filtri .largo{grid-column:1/-1}
-.voce{scroll-margin-top:180px;display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--riga);border-radius:0;padding:10px 14px}.voce[aria-pressed=true]{background:var(--scelta)}
+.voce{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--riga);border-radius:0;padding:10px 14px}.voce[aria-pressed=true]{background:var(--scelta)}
 .voce .su{display:flex;justify-content:space-between;gap:8px}.voce .su b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.voce time{color:var(--testo2);font-size:13px;white-space:nowrap}
 .voce p{margin:2px 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.voce .giu{display:flex;flex-wrap:wrap;gap:4px}
 #chat{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--riga)}
@@ -60,7 +63,7 @@ main{flex:1;min-height:0;display:flex}main>section{flex:1;min-width:0;min-height
 #v-note{display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr)}#elenco-note{padding:12px}#elenco-note h3{margin:16px 0 4px;color:var(--testo2);font-size:13px}#elenco-note button{display:block;width:100%;text-align:left;border:0;padding:5px 8px}#elenco-note button[aria-current=true]{background:var(--scelta);font-weight:600}#elenco-note input{width:100%}
 #nota{overflow:auto;padding:28px clamp(16px,4vw,48px)}#nota>*{max-width:720px}#nota li{margin-bottom:8px}#nota h3{margin:24px 0 8px;font-size:17px}#nota textarea{width:100%;min-height:110px;resize:vertical}
 .scelte{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:10px 0 28px}.scelte label{display:block;background:var(--carta);border:1px solid var(--riga);border-radius:8px;padding:12px 14px;cursor:pointer}.scelte label:has(:checked){border-color:var(--azione);box-shadow:inset 0 0 0 1px var(--azione)}.scelte p{margin:4px 0 0;color:var(--testo2);font-size:14px}
-@media (max-width:980px){body{height:auto;min-height:100dvh}#v-messaggi,#v-grafo,#v-note{grid-template-columns:1fr}.colonna{max-height:45vh;border-right:0;border-bottom:1px solid var(--riga)}#scheda{max-height:none}#tela{height:65vh}.simula{margin-left:0}}
+@media (max-width:980px){body{height:auto;min-height:100dvh}#v-messaggi,#v-grafo,#v-note{grid-template-columns:1fr}.colonna{max-height:45vh;border-right:0;border-bottom:1px solid var(--riga)}#scheda{max-height:none}#tela{height:65vh}.simula{margin-left:0}input,select,textarea{font-size:16px}button:not(.testo){min-height:44px}}
 </style>
 </head>
 <body>
@@ -99,6 +102,8 @@ main{flex:1;min-height:0;display:flex}main>section{flex:1;min-width:0;min-height
 "use strict";
 const $=s=>document.querySelector(s);
 const el=(tag,attr={},...figli)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attr)){if(v==null||v===false)continue;if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(k==="class")e.className=v;else if(k in e&&k!=="list"&&k!=="style")e[k]=v;else e.setAttribute(k,v===true?"":v)}e.append(...figli.flat().filter(f=>f!=null&&f!==false));return e};
+// Scorre solo il riquadro, non la pagina: conta sul telefono e quando la pagina è incorporata in un'altra.
+function inVista(z,e,sopra){if(!e)return;const a=z.getBoundingClientRect(),b=e.getBoundingClientRect();if(b.top<a.top+sopra)z.scrollTop-=a.top+sopra-b.top;else if(b.bottom>a.bottom)z.scrollTop+=Math.min(b.bottom-a.bottom,b.top-a.top-sopra)}
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const data=(iso,ora=true)=>new Date(iso).toLocaleString("it-IT",{day:"2-digit",month:"short",...(ora?{hour:"2-digit",minute:"2-digit"}:{})});
 let S,vista="messaggi",scelto=null,contatto=null,simulando=null,occupato=false;
@@ -107,6 +112,7 @@ const PRI=["alta","media","bassa"];
 function avvisa(t){$("#avviso").hidden=!t;$("#avviso span").textContent=t||""}
 $("#avviso button").onclick=()=>avvisa("");
 async function api(p,corpo){
+  if(window.MOTORE)return window.MOTORE(p,corpo); // versione web: il motore gira nella pagina
   let r;try{r=await fetch(p,corpo===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corpo)})}
   catch{throw new Error("TextRadar non risponde. Controlla che il programma sia ancora aperto.")}
   const d=await r.json().catch(()=>({errore:"Errore interno: guarda la finestra in cui hai avviato TextRadar."}));if(!r.ok)throw new Error(d.errore);return d}
@@ -116,7 +122,7 @@ const prova=f=>async(...a)=>{try{return await f(...a)}catch(e){avvisa(e.message)
 const con=id=>S._con.get(id),ogg=id=>S._ogg.get(id),cli=m=>con(m.contatto_id).cliente||"Numero sconosciuto",cat=k=>S.categorie[k];
 async function carica(){
   S=await api("/api/stato");S._con=new Map(S.contatti.map(c=>[c.id,c]));S._ogg=new Map(S.oggetti.map(o=>[o.id,o]));S._msg=new Map(S.messaggi.map(m=>[m.id,m]));
-  $("#ambiente").textContent=S.ambiente.nome;$("#leg-ogg").textContent=cap(S.ambiente.oggetto.plurale);
+  $("#ambiente").textContent=S.ambiente.nome+(S.web?", demo con dati inventati":"");$("#leg-ogg").textContent=cap(S.ambiente.oggetto.plurale);
   if(!S._msg.has(scelto))scelto=null;
   filtri();mostra()}
 function opzioni(sel,prima,voci){const v=sel.value;sel.replaceChildren(el("option",{value:""},prima),...voci.map(([k,t])=>el("option",{value:k},t)));sel.value=[...sel.options].some(o=>o.value===v)?v:""}
@@ -146,13 +152,13 @@ function vMessaggi(){
   $("#f-conta").textContent=`${l.length} su ${S.messaggi.length}`;
   $("#lista").replaceChildren(...(l.length?l.map(m=>el("button",{class:"voce","aria-pressed":String(m.id===scelto),onclick:()=>{scelto=m.id;vMessaggi()}},
     el("div",{class:"su"},el("b",{},cli(m)),el("time",{},data(m.ricevuto_il))),el("p",{},m.testo),el("div",{class:"giu"},etichette(m)))):[el("p",{class:"vuoto"},S.messaggi.length?"Nessun messaggio con questi filtri.":"Nessun messaggio ricevuto. Premi Simula ricezione per farli arrivare.")]));
-  $("#lista [aria-pressed=true]")?.scrollIntoView({block:"nearest"});chat();scheda()}
+  inVista($("#lista").parentElement,$("#lista [aria-pressed=true]"),180);chat();scheda()}
 function chat(){
   const m=S._msg.get(scelto);$("#nuovo").hidden=!S.contatti.length;
   contatto=m?m.contatto_id:contatto??S.contatti[0].id;const c=con(contatto);
   $("#chat .capo").replaceChildren(el("h2",{},c.nome||c.telefono),el("div",{class:"muto"},[c.ruolo,c.cliente||"Numero sconosciuto",c.citta,c.nome&&c.telefono].filter(Boolean).join(", ")));
   $("#bolle").replaceChildren(...S.messaggi.filter(x=>x.contatto_id===contatto).map(x=>el("button",{class:"bolla","aria-pressed":String(x.id===scelto),onclick:()=>{scelto=x.id;vMessaggi()}},x.testo,el("time",{},data(x.ricevuto_il)))));
-  $("#bolle [aria-pressed=true]")?.scrollIntoView({block:"nearest"})}
+  inVista($("#bolle"),$("#bolle [aria-pressed=true]"),18)}
 $("#nuovo").onsubmit=prova(async e=>{e.preventDefault();const a=$("#nuovo textarea");if(!a.value.trim())return;const r=await api("/api/messaggi",{contatto_id:contatto,testo:a.value});a.value="";for(const i of["testo","cat","pri","ogg","cli"])$("#f-"+i).value="";scelto=r.id;await carica()});
 $("#nuovo textarea").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#nuovo").requestSubmit()}};
 function scheda(){
@@ -233,7 +239,7 @@ function ingrandisci(f,X=tela.clientWidth/2,Y=tela.clientHeight/2){const k=Math.
 tela.addEventListener("wheel",e=>{e.preventDefault();const r=tela.getBoundingClientRect();ingrandisci(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 $("#z-piu").onclick=()=>ingrandisci(1.3);$("#z-meno").onclick=()=>ingrandisci(1/1.3);$("#z-tutto").onclick=tutto;$("#g-msg").onchange=$("#g-pro").onchange=()=>G&&disponi();
 $("#g-trova").oninput=e=>{const n=G?.N.find(n=>n.nome===e.target.value);if(n){scegliNodo(n.id);e.target.value=""}};
-new ResizeObserver(()=>vista==="grafo"&&G?.N&&disegna()).observe($("#tela"));matchMedia("(prefers-color-scheme:dark)").addEventListener("change",disegna);
+new ResizeObserver(()=>vista==="grafo"&&G?.N&&disegna()).observe($("#tela"));matchMedia("(prefers-color-scheme:dark)").addEventListener("change",disegna);new MutationObserver(disegna).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 function scegliNodo(id){nodoScelto=id;pannello();disegna()}
 function pannello(){const z=$("#nodo"),n=G.I.get(nodoScelto);
   if(!n)return z.replaceChildren(el("h2",{},G.N.length?"Scegli un nodo":"Il grafo è vuoto"),el("p",{class:"muto"},G.N.length?"Ogni nodo è più grande quanti più messaggi lo riguardano. Le linee sono più spesse quanti più messaggi collegano i due nodi.":"Si riempie quando arrivano i messaggi."));
@@ -252,7 +258,7 @@ function disNote(){
   const tipi={indice:"",problema:"Problemi ricorrenti",oggetto:cap(S.ambiente.oggetto.plurale),cliente:"Clienti",componente:"Componenti"};
   const voci=el("div"),dis=()=>voci.replaceChildren(...Object.entries(tipi).flatMap(([t,nome])=>{const l=NOTE.filter(n=>n.tipo===t&&n.titolo.toLowerCase().includes(filtroNote.toLowerCase()));return l.length?[nome&&el("h3",{},nome),...l.map(n=>el("button",{"aria-current":String(n.id===notaScelta),onclick:()=>{notaScelta=n.id;disNote()}},n.titolo))]:[]}).filter(Boolean));
   const q=el("input",{type:"search",placeholder:"Filtra le note","aria-label":"Filtra le note",value:filtroNote,oninput:e=>{filtroNote=e.target.value;dis()}});dis();
-  $("#elenco-note").replaceChildren(q,voci);$("#elenco-note [aria-current=true]")?.scrollIntoView({block:"nearest"});
+  $("#elenco-note").replaceChildren(q,voci);inVista($("#elenco-note"),$("#elenco-note [aria-current=true]"),12);
   const n=NOTE.find(n=>n.id===notaScelta);if(!n)return $("#nota").replaceChildren(el("p",{class:"muto"},"Nessuna nota."));
   const area=el("textarea",{id:"appunti",value:n.appunti}),salva=el("button",{class:"primo",disabled:true,onclick:prova(async()=>{await api("/api/appunti",{id:n.id,testo:area.value});await vNote()})},"Salva appunti");area.oninput=()=>salva.disabled=area.value===n.appunti;
   $("#nota").replaceChildren(el("h2",{},n.titolo),...md(n.corpo),el("h3",{},el("label",{htmlFor:"appunti"},"Appunti")),el("p",{class:"muto"},"Restano anche quando la nota si aggiorna."),area,el("p",{},salva));$("#nota").scrollTop=0}
@@ -266,11 +272,11 @@ function vImpostazioni(){
   const stato=el("span",{class:"muto",role:"status"}),ri=el("button",{disabled:occupato||!!simulando,onclick:prova(async()=>{occupato=true;ri.disabled=true;let dopo=0,n=0;try{for(;;){const r=await api("/api/rianalizza",{dopo});if(r.id==null)break;dopo=r.id;stato.textContent=`${++n} messaggi catalogati di nuovo`}}finally{occupato=false;await carica()}})},"Cataloga di nuovo tutti i messaggi");
   const conferma=el("span"),da0=el("button",{disabled:occupato||!!simulando,onclick:()=>conferma.replaceChildren("I messaggi di prova tornano in coda e le loro correzioni a mano si perdono. ",el("button",{onclick:prova(async()=>{await api("/api/simula/ricomincia",{});scelto=null;await carica();apri("messaggi")})},"Sì, ricomincia")," ",el("button",{onclick:()=>conferma.replaceChildren()},"Annulla"))},"Ricomincia la simulazione da zero");
   $("#v-impostazioni").replaceChildren(el("h2",{style:"margin-bottom:20px"},"Impostazioni"),
-    ...scelte("analisi","Analisi dei messaggi","Chi legge il testo e decide categoria, priorità e "+S.ambiente.oggetto.plurale+"."),el("p",{style:"margin:-14px 0 30px"},ri," ",stato),
-    ...scelte("embedding","Embedding","Servono per i messaggi simili e per la ricerca per somiglianza."),
+    ...(S.web?[el("p",{},"Questa è una demo: messaggi, clienti e problemi sono inventati e non c'è nessun collegamento a WhatsApp. Il collegamento ai dati veri si attiva su richiesta, con la licenza. L'analisi avviene in questa pagina e il testo non viene inviato a nessun servizio. Le tue modifiche restano solo in questo browser."),el("p",{class:"muto"},"La versione per computer permette di scegliere anche un modello locale o un servizio in cloud, sia per l'analisi sia per gli embedding."),el("p",{style:"margin:16px 0 30px"},ri," ",stato)]:[...scelte("analisi","Analisi dei messaggi","Chi legge il testo e decide categoria, priorità e "+S.ambiente.oggetto.plurale+"."),el("p",{style:"margin:-14px 0 30px"},ri," ",stato),
+    ...scelte("embedding","Embedding","Servono per i messaggi simili e per la ricerca per somiglianza.")]),
     el("h3",{},"Archivio di prova"),el("p",{},da0," ",S.in_coda?el("button",{disabled:!!simulando,onclick:prova(async()=>{await api("/api/simula/tutti",{});await carica()})},"Ricevi subito tutti"):""),el("p",{},conferma),
-    el("h3",{style:"margin-top:28px"},"Esporta"),el("p",{},el("a",{href:"/api/esporta.csv"},"Scarica i messaggi catalogati (CSV)")),
-    el("p",{},"Cartella delle note, apribile con Obsidian: ",el("code",{style:"overflow-wrap:anywhere"},S.cartella_note)))}
+    el("h3",{style:"margin-top:28px"},"Esporta"),...(S.web?[el("p",{},el("button",{onclick:prova(async e=>{const b=e.currentTarget,{csv}=await api("/api/esporta.csv");try{await navigator.clipboard.writeText(csv)}catch{throw new Error("Il browser non permette di copiare da questa pagina.")}b.textContent="Copiati: incollali in un foglio di calcolo"})},"Copia i messaggi catalogati (CSV)"))]:
+      [el("p",{},el("a",{href:"/api/esporta.csv"},"Scarica i messaggi catalogati (CSV)")),el("p",{},"Cartella delle note, apribile con Obsidian: ",el("code",{style:"overflow-wrap:anywhere"},S.cartella_note))]))}
 
 /* simulazione */
 async function passo(){try{const r=await api("/api/simula/prossimo",{});if(r.id==null)return ferma();if(vista==="messaggi"&&!["testo","cat","pri","ogg","cli"].some(i=>$("#f-"+i).value))scelto=r.id;await carica();if(!S.in_coda)return ferma();if(simulando)simulando=setTimeout(passo,1500)}catch(e){ferma();avvisa(e.message)}}

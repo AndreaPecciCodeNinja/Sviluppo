@@ -155,9 +155,10 @@ Clienti: {conta(m['cliente'] for m in ms)}
 
 {elenco(ms)}""")
         for k, ms in ricorrenti.items():
+            n_clienti = len({m['cliente_id'] for m in ms})
             matricole = sorted({x for m in ms if m["matricole"] for x in m["matricole"].split(", ")})
             nota("problema", f"{k[0]}|{k[1]}", titolo_problema(k), f"""
-{link(nome(k[0]))} ha {len(ms)} segnalazioni su {link(k[1])}, da {len({m['cliente_id'] for m in ms})} clienti, tra il {_giorno(min(m['ricevuto_il'] for m in ms))} e il {_giorno(max(m['ricevuto_il'] for m in ms))}.
+{link(nome(k[0]))} ha {len(ms)} segnalazioni su {link(k[1])}, da {n_clienti} {'cliente' if n_clienti == 1 else 'clienti'}, tra il {_giorno(min(m['ricevuto_il'] for m in ms))} e il {_giorno(max(m['ricevuto_il'] for m in ms))}.
 
 Clienti: {conta(m['cliente'] for m in ms)}
 {'Matricole: ' + ', '.join(matricole) if matricole else ''}

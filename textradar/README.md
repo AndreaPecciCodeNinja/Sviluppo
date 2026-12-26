@@ -41,6 +41,14 @@ Si sceglie in Impostazioni. All'inizio tutto è locale.
 
 Con un motore in cloud il testo dei messaggi esce dal computer, e i servizi si pagano a consumo. Con gli embedding in cloud escono anche le note, compresi i tuoi appunti, e le domande che scrivi in Cerca. Per usare altri modelli: `TEXTRADAR_MODELLO_LOCALE`, `TEXTRADAR_MODELLO_CLOUD`.
 
+## Demo web
+
+`python3 web/costruisci.py` crea in `dati_locali/` una pagina sola, che funziona senza server e senza collegamenti. È la demo dell'Hub CodeNinja. Usa la stessa interfaccia, con il motore riscritto in JavaScript (`web/motore.js`) e solo i motori locali di base. Le modifiche restano nel browser di chi la usa.
+
+La fonte dei dati è separata dal motore: `creaMotore(dati, memoria)` riceve l'archivio da fuori. Per passare ai dati veri si cambia quella fonte. Il collegamento e la licenza non esistono ancora.
+
+La pagina contiene tutto l'archivio dell'ambiente: chi può aprirla può leggerlo.
+
 ## Precisione
 
 `python3 app.py --valuta` confronta le regole con la catalogazione scritta a mano: categoria 99 su 100, priorità 98, macchine 99. Messaggi e regole hanno però lo stesso autore, quindi il risultato su messaggi veri sarà più basso. Per misurarlo serve un campione di messaggi reali catalogati da voi.
@@ -62,4 +70,4 @@ Il codice non va modificato.
 python3 -m unittest discover test
 ```
 
-Ollama, Claude e Voyage sono provati contro un server finto, non contro i servizi veri.
+Con Node installato, le prove confrontano anche il motore web con quello Python. Ollama, Claude e Voyage sono provati contro un server finto, non contro i servizi veri.

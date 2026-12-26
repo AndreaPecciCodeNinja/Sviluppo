@@ -5,6 +5,8 @@ I servizi esterni (Ollama, Claude, Voyage) sono sostituiti da un finto server lo
 import importlib.util
 import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import threading
@@ -283,6 +285,54 @@ class Server(Base):
         _, corpo = self.chiama("/api/esporta.csv")
         self.assertIn("'=HYPERLINK", corpo.decode("utf-8-sig"))
 
+
+@unittest.skipUnless(shutil.which("node"), "serve Node")
+class MotoreWeb(unittest.TestCase):
+    """La demo web deve dare gli stessi risultati della versione Python."""
+    JS = """
+const creaMotore = require(process.argv[1] + "/web/motore.js"), fs = require("fs");
+const L = n => JSON.parse(fs.readFileSync(process.argv[1] + "/ambienti/imer/" + n + ".json"));
+const dati = {ambiente: L("ambiente"), oggetti: L("oggetti").oggetti, clienti: L("clienti").clienti, messaggi: L("messaggi").messaggi};
+let salvato = null; const memoria = {leggi: () => salvato, scrivi: t => salvato = t};
+(async () => {
+  const m = creaMotore(dati, memoria), f = {};
+  f.stato = await m("/api/stato"); f.grafo = await m("/api/grafo"); f.note = (await m("/api/note")).note;
+  f.cerca = (await m("/api/cerca?q=batteria")).risultati;
+  await m("/api/catalogazione", {id: 1, categoria: "altro", priorita: "bassa", oggetti: []});
+  await m("/api/appunti", {id: "cliente:1", testo: "nota mia"});
+  f.nuovo = (await m("/api/messaggi", {contatto_id: 1, testo: "=1+1; la mover non parte"})).id;
+  f.csv = (await m("/api/esporta.csv")).csv;
+  const m2 = creaMotore(dati, memoria);
+  f.dopo = (await m2("/api/stato")).messaggi; f.appunti = (await m2("/api/note")).note.find(n => n.id === "cliente:1").appunti;
+  await m2("/api/simula/ricomincia", {}); f.coda = (await m2("/api/stato")).in_coda;
+  salvato = '{"manuali":[],"schede":[[1,{"categoria":"rotta"}]]}';
+  f.guasto = (await creaMotore(dati, memoria)("/api/stato")).messaggi.length;
+  console.log(JSON.stringify(f));
+})();"""
+
+    def test_uguale_a_python(self):
+        radice = Path(__file__).parent.parent
+        f = json.loads(subprocess.run(["node", "-e", self.JS, str(radice)], capture_output=True, text=True, check=True).stdout)
+        with tempfile.TemporaryDirectory() as t:
+            a = Archivio(":memory:")
+            a.ricevi_tutti()
+            c = Cervello(a, Path(t) / "note")
+            campi = ("id", "categoria", "priorita", "componente", "matricole", "confidenza", "oggetti", "oggetto_dal_contesto")
+            riassunto = lambda l: [[m[k] for k in campi] for m in l]
+            self.assertEqual(riassunto(a.messaggi()), riassunto(f["stato"]["messaggi"]))
+            chiave = lambda l: sorted(json.dumps(x, sort_keys=True) for x in l)
+            for k, v in c.grafo().items():
+                self.assertEqual(chiave(v), chiave(f["grafo"][k]))
+            righe = lambda n: (n["titolo"], n["file"], [r for r in n["corpo"].split("\n") if r.strip()])
+            web = {n["id"]: righe(n) for n in f["note"]}
+            self.assertEqual({n["id"]: righe(n) for n in c.note()}, web)
+        self.assertTrue(f["cerca"])
+        self.assertEqual(f["nuovo"], 101)
+        self.assertIn("\"'=1+1; la mover", f["csv"])
+        self.assertEqual(len(f["dopo"]), 101)
+        self.assertTrue(f["dopo"][0]["corretta_a_mano"])
+        self.assertEqual(f["appunti"], "nota mia")
+        self.assertEqual((f["coda"], f["guasto"]), (100, 100))
 
 if __name__ == "__main__":
     unittest.main()
