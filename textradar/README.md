@@ -52,7 +52,7 @@ L'analista interno riconosce il tipo di domanda e calcola la risposta sui dati c
 
 Un modello linguistico capisce domande più libere. Non riceve l'archivio intero: chiede i dati con sei strumenti di sola lettura (`static/agente.js`) e vede i messaggi che questi restituiscono. Può sbagliare, quindi i messaggi citati si aprono con un clic. Nella demo web aperta dentro Claude si può scegliere Claude, con l'account di chi guarda.
 
-Su 60 domande scritte prima di provarle, l'analista interno ha risposto bene a circa 7 su 10 al primo tentativo. Quasi tutti gli errori trovati sono stati corretti, ma su domande nuove aspettatevi un risultato simile. Nessun modello vero è stato ancora provato nella chat.
+Su 60 domande scritte prima di provarle, l'analista interno ha risposto bene a circa 7 su 10 al primo tentativo. Quasi tutti gli errori trovati sono stati corretti, ma su domande nuove aspettatevi un risultato simile. Con un modello vero, gemma4 su Ollama, 13 risposte su 15 hanno passato la prova di `web/prova_modello.js`; llama3.1 e qwen2.5:7b si erano fermati a 3 su 8. Il modello può comunque sbagliare un conteggio: i numeri importanti vanno controllati.
 
 ## Demo web
 
