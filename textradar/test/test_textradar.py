@@ -102,12 +102,36 @@ class ArchivioImer(Base):
             a.db.execute("DELETE FROM clienti WHERE id > 17")
         a.ricevi_tutti()
         prima = {m["id"]: m["sintomo"] for m in a.messaggi() if not m["oggetto_dal_contesto"]}
+        tutti = {m["id"]: m["sintomo"] for m in a.messaggi()}
         a.db.execute("ALTER TABLE catalogazioni DROP COLUMN sintomo")
         a.db.commit()
         a.db.close()
         b, _ = self.apri(tutti=False)
         self.assertEqual((len(b.messaggi()), b.in_coda()), (100, 100))
         self.assertEqual(prima, {m["id"]: m["sintomo"] for m in b.messaggi() if not m["oggetto_dal_contesto"]})
+        self.assertEqual(tutti, {m["id"]: m["sintomo"] for m in b.messaggi()})  # anche i problemi ereditati
+
+    def test_correzione_di_un_seguito(self):
+        a, c = self.apri()
+        leggi = lambda: next(m for m in a.messaggi() if m["id"] == 1058)
+        m, casa = leggi(), next(p["cliente_id"] for p in a.anagrafica()["contatti"] if p["id"] == 23)
+        self.assertEqual((m["categoria"], m["oggetto_dal_contesto"]), ("guasto", 1))
+        self.assertNotEqual(m["cliente_id"], casa)
+        with a.db:  # il seguito arriva il giorno dopo
+            a.db.execute("UPDATE messaggi SET ricevuto_il='2026-12-12T12:15:00' WHERE id=1058")
+        a.correggi(1058, "guasto", "bassa", m["oggetti"])
+        self.assertEqual(leggi()["cliente_id"], m["cliente_id"])
+        # Gli appunti restano anche se la correzione cambia il cliente, e quindi il nome della nota.
+        c.note()
+        nota = next(c.cartella.rglob("*n1058 *.md"))
+        nota.write_text(nota.read_text(encoding="utf-8") + "da richiamare\n", encoding="utf-8")
+        a.correggi(1058, "guasto", "bassa", [])
+        self.assertEqual(leggi()["cliente_id"], casa)
+        c.note()
+        dopo = list(c.cartella.rglob("*n1058 *.md"))
+        self.assertEqual(len(dopo), 1)
+        self.assertNotEqual(dopo[0].name, nota.name)
+        self.assertIn("da richiamare", dopo[0].read_text(encoding="utf-8"))
 
     def test_contesto_correzione_e_ricomincia(self):
         a, _ = self.apri()
@@ -481,7 +505,9 @@ const m = require(radice + "/web/motore.js")({ambiente: L("ambiente"), oggetti: 
   const s = Object.fromEntries(a.strumenti().map(x => [x.name, x])), prova = async (n, i) => { try { return await s[n].execute(i); } catch (e) { return "Errore: " + e.message; } };
   let passi = 0; const modello = await a.conModello(async c => passi++ ? {testo: c.turni.at(-1).risultati[0].testo, chiamate: [], grezzo: {}} :
     {testo: "", chiamate: [{id: "1", nome: "conta_messaggi", argomenti: {priorita: "alta"}}], grezzo: {}}, [], "Quanti urgenti?", {});
-  console.log(JSON.stringify({risposte: f, modello, citati: a.citati("[messaggio 1042] e [messaggio 99999]"), sbagliato: await prova("conta_messaggi", {cliente: "Inesistente"})}));
+  console.log(JSON.stringify({risposte: f, modello, citati: a.citati("[messaggio 1042] e [messaggio 99999]"), sbagliato: await prova("conta_messaggi", {cliente: "Inesistente"}),
+    giorno: await prova("conta_messaggi", {giorno: "2026-12-10"}), data: await prova("conta_messaggi", {giorno: "ieri"}),
+    breve: a.tendenza(a.applica({dal: "2026-12-20"}), {dal: "2026-12-20"}), lunga: a.tendenza(a.applica({}), {})}));
 })();"""
 
     def chiedi(self, domande, ambiente):
@@ -508,6 +534,8 @@ const m = require(radice + "/web/motore.js")({ambiente: L("ambiente"), oggetti: 
             "Quanti problemi ha segnalato la Cutolo?": n(lambda m: chi.get(m["segnalatore_id"]) == "Rosaria Cutolo"),
             "Quanti problemi urgenti ha Massetti Etna?": n(lambda m: alta(m) and "Massetti Etna" in (cli[m["cliente_id"]]["ragione_sociale"] or "")),
             "Quanti problemi tra il 7 e l'11 dicembre?": n(lambda m: "2026-12-07" <= m["ricevuto_il"][:10] <= "2026-12-11"),
+            "Quanti problemi dopo il 10 dicembre?": n(lambda m: m["ricevuto_il"][:10] > "2026-12-10"),
+            "Quanti problemi urgenti tranne la Koine 4 Evo dal 10 dicembre?": n(lambda m: alta(m) and "Koine 4 Evo" not in nome(m) and m["ricevuto_il"][:10] >= "2026-12-10"),
             "Quanti problemi hanno avuto le forbici elettriche?": n(lambda m: "Forbici elettriche" in tipo(m)),
             "Quante volte si è bloccato il materiale nella Koine 4 Evo?": n(lambda m: "Koine 4 Evo" in nome(m) and m["sintomo"] == "Intasamento del materiale"),
         }
@@ -516,11 +544,14 @@ const m = require(radice + "/web/motore.js")({ambiente: L("ambiente"), oggetti: 
             "+e per Rosaria Cutolo?": ("classifica", "Mover 270D Evo"),
             "Incrocia agenti e tipi di macchina": ("incrocio", "Monica Tedeschi"),
             "Come vanno i problemi settimana per settimana?": ("andamento", "media"),
-            "Confronta Koine 4 Evo e Koine 35 Evo": ("confronto", "17"),
+            "Confronta Koine 4 Evo e Koine 35 Evo": ("confronto", "18"),
+            "Confronta Rosaria Cutolo e Monica Tedeschi sulla Koine": ("confronto", "Monica Tedeschi ha più problemi"),
+            "Quali problemi ha segnalato Ettore Pancaldi?": (None, ""),
+            "+e le richieste di ricambi?": (None, ""),
             "Quali problemi si ripetono?": ("ricorrenti", "17 problemi ricorrenti"),
             "Quale tipo di macchina ha più urgenze in proporzione?": ("quota", "Elevazione"),
-            "Quali clienti non hanno problemi?": ("senza", "Rete commerciale Imer"),
-            "Riassumi la situazione di Koine 4 Evo": ("riassunto", "17 problemi"),
+            "Quali clienti non hanno problemi?": ("senza", "Numero sconosciuto"),
+            "Riassumi la situazione di Koine 4 Evo": ("riassunto", "18 problemi"),
             "Mostrami i problemi del cliente Rossi Costruzioni": (None, "Non trovo"),
             "Chi vince il campionato?": ("ricerca", ""),
         }
@@ -534,6 +565,10 @@ const m = require(radice + "/web/motore.js")({ambiente: L("ambiente"), oggetti: 
         self.assertIn(str(sum(map(alta, tutti))), f["modello"])
         self.assertEqual(f["citati"], [1042])
         self.assertIn("Errore: ", f["sbagliato"])
+        self.assertIn("Errore: ", f["data"])
+        self.assertEqual(f["giorno"]["messaggi"], sum(m["ricevuto_il"].startswith("2026-12-10") for m in tutti))
+        self.assertIsNone(f["breve"])  # un filtro di pochi giorni non permette il confronto con la settimana prima
+        self.assertTrue(f["lunga"]["prima"])
 
     def test_altro_ambiente(self):
         f = self.chiedi(["Quanti problemi ci sono?", "Quali stanze hanno più problemi?", "Riassumi", "Incrocia clienti e stanze", "Come va nel tempo?"],

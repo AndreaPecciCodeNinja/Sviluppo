@@ -64,7 +64,7 @@ La pagina contiene tutto l'archivio dell'ambiente: chi può aprirla può leggerl
 
 ## Precisione
 
-`python3 app.py --valuta` confronta le regole con la catalogazione scritta a mano: categoria 198 su 200, priorità 197, macchine 198, cliente citato dagli agenti 99 su 100.
+`python3 app.py --valuta` confronta le regole con la catalogazione scritta a mano: categoria 199 su 200, priorità 198, macchine 199, cliente citato dagli agenti 100 su 100.
 
 Sono numeri ottimistici, perché le regole sono state scritte guardando questi stessi messaggi. Quando i 100 messaggi degli agenti erano nuovi per le regole, la categoria giusta era circa 30 su 100, la priorità circa 25 e la macchina circa 95. Su messaggi veri aspettatevi un risultato simile a questo secondo, finché le regole non vengono adattate. Il problema segnalato non ha una risposta scritta a mano con cui confrontarlo. Per una misura vera serve un campione di messaggi reali catalogati da voi.
 

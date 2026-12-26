@@ -79,6 +79,13 @@ class Archivio:
                 for r in self._righe("SELECT id, testo, categoria FROM messaggi JOIN catalogazioni ON messaggio_id = id"):
                     self.db.execute("UPDATE catalogazioni SET sintomo=? WHERE messaggio_id=?",
                                     (self.catalogatore.sintomo(r["testo"], r["categoria"]), r["id"]))
+                # Chi continuava un discorso riprende il problema del messaggio precedente, come in una nuova analisi.
+                for r in self._righe("""SELECT id, contatto_id, ricevuto_il, categoria FROM messaggi JOIN catalogazioni
+                                        ON messaggio_id = id WHERE sintomo IS NULL AND oggetto_dal_contesto = 1
+                                        ORDER BY ricevuto_il, id"""):
+                    prima = self._precedente(r["contatto_id"], r["id"], r["ricevuto_il"])
+                    if prima and self.ambiente["categorie"][r["categoria"]]["problema"]:
+                        self.db.execute("UPDATE catalogazioni SET sintomo=? WHERE messaggio_id=?", (prima["sintomo"], r["id"]))
         # I contatti di questi clienti (per esempio gli agenti di vendita) scrivono per conto di altri.
         self.segnalatori = {p["id"] for c in clienti if c.get("segnala_per_altri") for p in c["contatti"]}
         # Come si nominano le cose in questo ambiente: serve all'agente per capire le domande.
@@ -223,11 +230,14 @@ class Archivio:
             sintomo = self.catalogatore.sintomo(r["testo"], categoria)
         if not self.ambiente["categorie"][categoria]["problema"]:
             sintomo = None
+        # Se la correzione lascia gli stessi oggetti, il messaggio continua ancora il discorso precedente.
+        uguali = set(oggetti) == {x["oggetto_id"] for x in self._righe(
+            "SELECT oggetto_id FROM messaggio_oggetti WHERE messaggio_id = ?", messaggio_id)}
         with self.db:
             self.db.execute(
                 """UPDATE catalogazioni SET categoria=?, priorita=?, componente=?, sintomo=?, corretta_a_mano=1,
-                   oggetto_dal_contesto=0 WHERE messaggio_id=?""",
-                (categoria, priorita, componente, sintomo or None, messaggio_id))
+                   oggetto_dal_contesto=oggetto_dal_contesto AND ? WHERE messaggio_id=?""",
+                (categoria, priorita, componente, sintomo or None, uguali, messaggio_id))
             self._collega(messaggio_id, oggetti)
         self.versione += 1
 

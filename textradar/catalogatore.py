@@ -21,7 +21,7 @@ def _regex_alias(alias):
     return re.compile(r"(?<![a-z0-9])" + r"[\s\-./']*".join(pezzi) + r"(?![a-z0-9])")
 
 
-ORE_SEGUITO = 2  # entro quante ore un messaggio può continuare il precedente
+ORE_SEGUITO = 4  # mezza giornata: entro quante ore un messaggio può continuare il precedente
 
 
 class Catalogatore:

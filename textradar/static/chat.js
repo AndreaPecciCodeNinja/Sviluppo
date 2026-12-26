@@ -1,6 +1,6 @@
 "use strict";
 /* Chat con l'agente. L'analista interno risponde da solo; un modello, se scelto, usa gli strumenti di agente.js. */
-const CH={giri:[],prima:null,ferma:null,motore:null,campione:null,cercato:false};
+const CH={giri:[],prima:null,ferma:null,motore:null,campione:null,cercato:false,attesa:null};
 const STRUMENTO={conta_messaggi:"Conto i messaggi",leggi_messaggi:"Leggo i messaggi",analizza:"Analizzo i dati",problemi_ricorrenti:"Cerco i problemi ricorrenti",cerca:"Cerco nel second brain",leggi_nota:"Leggo una nota"};
 const motoreChat=()=>S.web?CH.motore||"interno":S.impostazioni.agente;
 
@@ -8,7 +8,9 @@ const motoreChat=()=>S.web?CH.motore||"interno":S.impostazioni.agente;
 async function cercaClaude(){if(CH.cercato||!S.web||!window.claude?.use)return;CH.cercato=true;
   try{const c=await window.claude.use("sample");if(c&&(await c.limits()).tools){CH.campione=c;if(vista==="chat")motoriChat()}}catch{}}
 async function chiediClaude(domanda,storia,segna){
-  const s=ag().strumenti().map(t=>({...t,execute:async i=>{segna(t.name);const r=JSON.stringify(await t.execute(i||{}));return r.length>30000?r.slice(0,30000)+"… (tagliato)":r}}));
+  const s=ag().strumenti().map(t=>({...t,execute:async i=>{segna(t.name);
+    // Un errore torna al modello, che può correggere la richiesta.
+    try{const r=JSON.stringify(await t.execute(i||{}));return r.length>30000?r.slice(0,30000)+"… (tagliato)":r}catch(e){return"Errore: "+e.message}}}));
   const turni=[{role:"user",content:ag().istruzioni()},{role:"assistant",content:"D'accordo. Quale domanda hai?"},...storia.map(t=>({role:t.ruolo==="utente"?"user":"assistant",content:t.testo})),{role:"user",content:domanda}];
   try{return(await CH.campione(turni,{tools:s,signal:CH.ferma.signal,cache:false})).text}
   catch(e){const c=e?.code;if(["not_granted","sampling_disabled","capability_disabled"].includes(c)){CH.campione=null;CH.motore="interno";throw new Error("Claude non è disponibile in questa pagina. Ho rimesso l'analista interno.")}
@@ -26,9 +28,9 @@ async function invia(domanda,pronta){
     else{const segna=n=>{g.passi.push(n);disChat()};
       g.modello=(m==="claude"&&S.web?await chiediClaude(domanda,storia,segna):await ag().conModello(c=>api("/api/agente",c,CH.ferma.signal),storia,domanda,{suPasso:segna,segnale:CH.ferma.signal}))}
   }catch(e){g.errore=CH.ferma.signal.aborted?"Interrotto.":e.message}
-  CH.ferma=null;disChat()}
+  CH.ferma=null;const a=CH.attesa;CH.attesa=null;disChat();if(a)invia(...a)}
 // Una domanda che parte da un grafico: i filtri sono già esatti.
-function chiediPronta(titolo,q){apri("chat");invia(titolo,q)}
+function chiediPronta(titolo,q){apri("chat");if(CH.ferma){CH.attesa=[titolo,q];disChat()}else invia(titolo,q)}
 
 function scrittura(righe){const f=[];let ul=null;const riga=t=>t.split(/(\*\*[^*]+\*\*|\[messaggi?o? [\d, e]+\])/g).flatMap(p=>{if(/^\*\*[^*]+\*\*$/.test(p))return el("b",{},p.slice(2,-2));if(/^\[messagg/.test(p)){const n=ag().citati(p);if(n.length)return n.flatMap((i,j)=>[j?", ":"",el("button",{class:"testo cita",onclick:()=>apriMessaggio(i)},"messaggio "+i)])}return p});
   for(const t of righe){if(/^\s*[-•*] /.test(t)){if(!ul)f.push(ul=el("ul"));ul.append(el("li",{},riga(t.replace(/^\s*[-•*] /,""))));continue}ul=null;if(t.trim())f.push(el("p",{},riga(t.replace(/^#+ /,""))))}return f}
@@ -52,7 +54,7 @@ function disChat(){
     const corpo=g.errore?[el("p",{class:"errore"},g.errore)]:g.r?rispostaInterna(g):g.modello!=null?rispostaModello(g):[el("p",{class:"muto",role:"status"},(g.passi.length?STRUMENTO[g.passi.at(-1)]||"Lavoro sui dati":"Ci penso")+"…")];
     const e=el("div",{class:"giro"},el("p",{class:"domanda"},g.domanda),el("div",{class:"risposta"},corpo));if(g.r||g.modello!=null||g.errore)g._el=e;return e})
     :[el("div",{class:"benvenuto"},el("h2",{},"Chiedi al second brain"),el("p",{class:"muto"},"Fai una domanda con parole tue. Le risposte vengono dai messaggi catalogati e li citano."),el("div",{class:"spunti"},ag().esempi().map(t=>el("button",{onclick:()=>invia(t)},t))))]));
-  const s=ultimo?.r?.suggerimenti||[];$("#seguiti").replaceChildren(...(CH.ferma?[]:s.map(t=>el("button",{onclick:()=>invia(t)},t))));
+  const s=ultimo?.r?.suggerimenti||[];$("#seguiti").replaceChildren(...(CH.ferma?CH.attesa?[el("p",{class:"muto",role:"status"},`Subito dopo questa risposta: ${CH.attesa[0]}`)]:[]:s.map(t=>el("button",{onclick:()=>invia(t)},t))));
   const b=$("#domanda button");b.textContent=CH.ferma?"Interrompi":"Chiedi";b.className=CH.ferma?"":"primo";
   if(vista==="chat")motoriChat();
   $("#pulisci").hidden=!CH.giri.length||!!CH.ferma;

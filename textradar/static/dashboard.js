@@ -66,7 +66,7 @@ function contesto(A,N,f,ms){
   const mappa=(a,b,base=p,r=10,c=8)=>{const t=A.incrocio(base,a,b,r,c);if(!t.righe.length||!t.colonne.length)return el("p",{class:"muto"},"Nessun dato con questi filtri.");return calore(t,{a,b,vai:(x,y)=>qui(`${x}, ${y}`,base.filter(m=>m.v[a].includes(x)&&m.v[b].includes(y)),{[a]:[x],[b]:[y],problemi:true})})};
   const giorni=(new Date(f.al||A.dati().oggi)-new Date(f.dal||A.dati().messaggi[0].giorno))/864e5+1,passo=giorni>120?"mese":giorni>45?"settimana":"giorno";
   const tempo=(base,parti)=>colonne(A.serie(base,passo,f.dal,f.al).map(r=>({...r,resto:r.problemi-r.alta})),{passo,parti,vai:r=>{const l=base.filter(m=>m.v[passo].includes(r.k)&&m.problema);qui(A.etichetta(passo,r.k),l,{dal:l[0].giorno,al:l.at(-1).giorno,problemi:true})}});
-  const T=!f.dal||D.periodo>=14?A.tendenza(ms):null;
+  const T=A.tendenza(ms,f);
   return{A,N,f,ms,p,alta,qui,barreDi,mappa,tempo,T,passo,unici:(l,dim)=>new Set(l.flatMap(m=>m.v[dim])).size}}
 const ROSSO=["alta","Priorità alta","alta-g"],BLU=["resto","Altre priorità","barra"];
 const nota2=x=>x.T?`${x.T.prima} nei 7 giorni prima`:null;
@@ -76,7 +76,7 @@ const primoDi=(x,l,dim)=>{const v=x.A.raggruppa(l,dim)[0];return v?`${v[0]} (${v
 const VISTED={
   panoramica:x=>[numeriD([[x.ms.length,"Messaggi",`${x.unici(x.ms,"cliente")} clienti`],[x.p.length,"Problemi",pct(x.p.length/x.ms.length)+" dei messaggi",()=>x.p.length&&x.qui("Problemi",x.p,{problemi:true})],[x.alta.length,"Con priorità alta",x.p.length?pct(x.alta.length/x.p.length)+" dei problemi":null,()=>x.alta.length&&x.qui("Priorità alta",x.alta,{priorita:["alta"],problemi:true})],...(x.T?[[x.T.ora,"Problemi negli ultimi 7 giorni",nota2(x)]]:[])]),
     el("div",{class:"griglia"},riquadro("Problemi nel tempo",`Per ${x.passo}, secondo la priorità.`,x.tempo(x.p,[ROSSO,BLU]),true),
-      riquadro("In evidenza","Quello che si nota nei dati filtrati.",(l=>l.length?el("ul",{class:"evidenze"},l.map(s=>el("li",{},el("button",{onclick:()=>dettaglio(s.testo.replaceAll("**","").split(/: | è /)[0],s.ms)},grassetti(s.testo))))):el("p",{class:"muto"},"Troppo pochi problemi per trarne qualcosa."))(x.A.segnali(x.ms,x.f.al))),
+      riquadro("In evidenza","Quello che si nota nei dati filtrati.",(l=>l.length?el("ul",{class:"evidenze"},l.map(s=>el("li",{},el("button",{onclick:()=>dettaglio(s.testo.replaceAll("**","").split(/: | è /)[0],s.ms)},grassetti(s.testo))))):el("p",{class:"muto"},"Troppo pochi problemi per trarne qualcosa."))(x.A.segnali(x.ms,x.f))),
       riquadro("Di cosa parlano i messaggi","Tutti i messaggi, per categoria.",x.barreDi("categoria",x.ms)),
       riquadro("Problemi più segnalati",null,x.barreDi("sintomo")),riquadro("Problemi per "+x.N.tipo[0],null,x.barreDi("tipo")))],
   macchine:x=>{const r=x.A.ricorrenti(x.p);return[numeriD([[x.unici(x.p,"oggetto"),cap(x.N.oggetto[1])+" con problemi",`su ${S.oggetti.length} a catalogo`],[x.unici(x.p,"tipo"),cap(x.N.tipo[1])+" con problemi"],[r.length,"Problemi ricorrenti",`stessa ${x.N.oggetto[0]} e stesso componente`]]),legendaC([ROSSO,BLU]),

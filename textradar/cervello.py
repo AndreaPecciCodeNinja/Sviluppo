@@ -260,6 +260,7 @@ Second brain di {self.a.ambiente['nome']}, costruito da {len(messaggi)} messaggi
         for m in messaggi:
             f = f"{cartelle['messaggio']}/{m['file']}.md"
             attesi.add(f)
+            self._sposta_nota(cartelle["messaggio"], m, f)
             legami = [link(x) for x in (m["segnalatore"], m["cliente"], *m["tipi"], *map(nome, m["oggetti"]),
                                         m["problema"] and m["sintomo"]) if x]
             if m["problema"] and m["componente"]:
@@ -273,6 +274,15 @@ Second brain di {self.a.ambiente['nome']}, costruito da {len(messaggi)} messaggi
             db.executemany("INSERT INTO note VALUES (:id,:tipo,:titolo,:file,:corpo,:appunti)", note)
         self.messaggi = messaggi
         return note, messaggi
+
+    def _sposta_nota(self, cartella, m, nuovo):
+        """Il nome del file contiene il cliente: se il cliente cambia, la nota si sposta con i suoi appunti."""
+        if (self.cartella / nuovo).exists():
+            return
+        for p in sorted((self.cartella / cartella).glob(f"{m['ricevuto_il'][:10]} n{m['id']} *.md")):
+            if p.read_text(encoding="utf-8").startswith(SEGNO):
+                p.rename(self.cartella / nuovo)
+                return
 
     def _leggi_appunti(self, percorso):
         if not percorso.exists():

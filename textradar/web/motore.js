@@ -3,7 +3,7 @@
    eseguite nel browser. Risponde alle stesse richieste di app.py, così l'interfaccia è una sola.
    dati: { ambiente, oggetti, clienti, messaggi }   memoria: { leggi(), scrivi(testo) } */
 function creaMotore(dati, memoria) {
-  const A = dati.ambiente, DIM = 512, ORE_SEGUITO = 2, SOGLIA_PROBLEMA = 2, SOGLIA_SIMILI = 0.35;
+  const A = dati.ambiente, DIM = 512, ORE_SEGUITO = 4, SOGLIA_PROBLEMA = 2, SOGLIA_SIMILI = 0.35;
   const PRIORITA = ["alta", "media", "bassa"];
   const VUOTE = new Set(("il lo la i gli le un uno una di a da in con su per tra fra e o ma che non si mi ci vi ne " +
     "col del della dei delle al alla ai alle dal dalla nel nella sul sulla ho ha abbiamo avete sono " +
@@ -345,7 +345,8 @@ function creaMotore(dati, memoria) {
       const componente = A.categorie[d.categoria].usa_componente ? s.componente || trovaComponente(testo, d.categoria) : null;
       // sintomo: se manca si ricava dal testo, "" vuol dire da precisare.
       const sintomo = A.categorie[d.categoria].problema ? (d.sintomo ?? trovaSintomo(testo, d.categoria)) || null : null;
-      schede.set(d.id, { ...s, componente, sintomo, categoria: d.categoria, priorita: d.priorita, oggetti: [...new Set(d.oggetti)], corretta_a_mano: true, oggetto_dal_contesto: false }); return {}; },
+      schede.set(d.id, { ...s, componente, sintomo, categoria: d.categoria, priorita: d.priorita, oggetti: [...new Set(d.oggetti)], corretta_a_mano: true,
+        oggetto_dal_contesto: s.oggetto_dal_contesto && new Set(d.oggetti).size === s.oggetti.length && s.oggetti.every(o => d.oggetti.includes(o)) }); return {}; },
     "/api/rianalizza": d => { const m = tutti().sort((a, b) => a.id - b.id).find(x => x.id > d.dopo && schede.has(x.id) && !schede.get(x.id).corretta_a_mano);
       if (m) ricevi(m); return { id: m?.id ?? null }; },
     "/api/appunti": d => { if (!cervello().note.some(n => n.id === d.id)) errore("Nota non trovata."); appunti[d.id] = d.testo.trim(); return {}; },

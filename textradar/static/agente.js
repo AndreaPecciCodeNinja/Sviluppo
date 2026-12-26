@@ -148,7 +148,7 @@ function creaAgente(stato, api) {
     const DATA = `(\\d{1,2})(?:[°/ .-]+)(${mesi}|\\d{1,2})(?:[/ .-]+(\\d{4}|\\d{2}(?!\\d)))?`;
     if (usa(new RegExp(`\\b(?:dal|tra il|fra il|tra l'|fra l'|dall') ?(\\d{1,2}) (?:al|e il|e l'|all') ?(\\d{1,2}) (${mesi})(?: (\\d{4}))?\\b`), (_, a, b, m, y) => [giorno(a, m, y), giorno(b, m, y)])) return;
     if (usa(new RegExp(`\\b(?:dal|tra il|fra il|tra l'|fra l'|dall'|da) ?${DATA} (?:al|e il|e l'|a|all') ?${DATA}`), (_, a, b, c, d, e, g) => [giorno(a, b, c || g), giorno(d, e, g || c)])) return;
-    if (usa(new RegExp(`\\b(?:dal|dall'|dopo il|dopo l'|a partire dal) ?${DATA}`), (_, a, b, c) => [giorno(a, b, c)])) { usa(new RegExp(`\\b(?:al|fino al) ?${DATA}`), (_, a, b, c) => [null, giorno(a, b, c)]); return; }
+    if (usa(new RegExp(`\\b(?:dal|dall'|dopo il|dopo l'|a partire dal) ?${DATA}`), (m, a, b, c) => { const d = giorno(a, b, c); return d && [m.startsWith("dopo") ? piu(d, 1) : d]; })) { usa(new RegExp(`\\b(?:al|fino al) ?${DATA}`), (_, a, b, c) => [null, giorno(a, b, c)]); return; }
     if (usa(new RegExp(`\\b(?:fino al|prima del|entro il) ?${DATA}`), (m, a, b, c) => { const d = giorno(a, b, c); return d && [null, m.startsWith("prima") ? piu(d, -1) : d]; })) return;
     if (usa(new RegExp(`\\bsettimana del(?:l')? ?${DATA}`), (_, a, b, c) => { const d = giorno(a, b, c); return d && [lunedi(d), piu(lunedi(d), 6)]; })) return;
     if (usa(new RegExp(`\\b(?:il |del |l'|in data |nel giorno )?${DATA}`), (_, a, b, c) => { const d = giorno(a, b, c); return d && [d, d]; })) return;
@@ -190,7 +190,13 @@ function creaAgente(stato, api) {
     for (const m of o.matchAll(/[«"“]([^»"”]{2,60})[»"”]/g)) { aggiungi(f, "parole", [norma(m[1])]); x.t = x.t.slice(0, m.index) + "·".repeat(m[0].length) + x.t.slice(m.index + m[0].length); }
     // "tranne la Koine", "esclusi i clienti francesi"
     const senza = x.t.search(/\b(?:tranne|esclus[oaie]|escludendo|eccetto|salvo|a parte)\b/);
-    if (senza >= 0) { const y = { t: x.t.slice(senza), o: o.slice(senza) }, e = nomiIn(y, vuoti()); if (Object.keys(e).length) { f.escludi = e; x.t = x.t.slice(0, senza); x.o = o.slice(0, senza); } }
+    if (senza >= 0) {
+      const y = { t: x.t.slice(senza), o: o.slice(senza) }; nomiIn(y, vuoti());
+      // L'esclusione finisce dove ricomincia la domanda: "tranne la Koine, urgenti a dicembre per cliente".
+      const nome = y.t.indexOf("·"), dopo = nome < 0 ? -1 : y.t.slice(nome).search(/(?<![a-z0-9])(?:per|con|in|a|ad|ne[il]|nell[aeo']|negli|da|dal|dall[ao']|tra|fra|prima|dopo|fino|ultim\w+|quest[aeio]|oggi|ieri|solo|che|quant\w|qual\w?|quali|urgen\w+|grav[ei]|priorita|alta|media|bassa|raggruppa\w*|ordina\w*|mostra\w*|segnalat\w)(?![a-z0-9])/);
+      const fine = dopo < 0 ? y.t.length : nome + dopo, e = nomiIn({ t: x.t.slice(senza, senza + fine), o: o.slice(senza, senza + fine) }, vuoti());
+      if (Object.keys(e).length) { f.escludi = e; x.t = x.t.slice(0, senza) + "·".repeat(fine) + x.t.slice(senza + fine); }
+    }
     const ultimi = x.t.match(new RegExp(`\\bultim[ie] ${NUM} (?!giorn|settiman|mes(?:i|e)\\b)`)); if (ultimi) { q.quanti = numero(ultimi[1]); q.ultimi = true; }
     periodo(x, f);
     if (/\bnon (?:sono |e )?urgent/.test(x.t)) f.priorita = ["media", "bassa"];
@@ -264,8 +270,9 @@ function creaAgente(stato, api) {
 
     if (/\brisolt[aeio]\b/.test(intera)) q.note.push("I dati non dicono se una segnalazione è stata risolta.");
     if (ha(/\b(?:ri)?(?:chiamare|contattare)\b/) && !f.priorita) { f.priorita = ["alta"]; f.problemi = true; q.note.push("Ho considerato i problemi con priorità alta."); }
+    if (q.intento === "confronto" && nConfronto) q.confronta = nConfronto[0];
     if (q.intento === "variazione") { q.gruppi = [quale]; q.meno = ha(/\b(?:cal[ao]\w*|diminu\w*|migliora\w*)\b/); }
-    if (q.intento === "senza") { q.gruppi = [quale]; delete f.problemi; }
+    if (q.intento === "senza") { q.gruppi = [quale]; delete f.problemi; q.toglieProblemi = true; }
     // "in proporzione": conta la quota di urgenze, non il loro numero.
     if (q.intento === "classifica" && f.priorita?.join() === "alta" && ha(/\b(?:proporzion\w*|percentual\w*|quota|tasso|incidenza)\b/)) { q.intento = "quota"; f.problemi = true; delete f.priorita; q.ignorate = (q.ignorate || []).filter(w => !/^(proporzion|percentual|quota|tasso|incidenza)/.test(w)); }
     if (q.intento === "quanti") q.gruppi = [quantiDim.dim];
@@ -278,6 +285,9 @@ function creaAgente(stato, api) {
     const corta = paroleDi(intera).length <= 4 && !ha(/\b(?:quant[ie]|qual[ei]|chi|problemi|messaggi|segnalazioni)\b/), nomina = Object.keys(f).some(k => !["problemi", "priorita", "dal", "al"].includes(k));
     if (prima && (/^(?:e|ed|ma|invece|solo|soltanto|anche|poi)\b/.test(intera) || ha(/\b(?:quest[ie]|quell[ie]|quelle|stess[oaie]|loro|mostrameli|mostramele|elencameli|leggimeli|di questi|di queste|di quelli)\b/) || (corta && (!nomina || !q.intento)))) {
       const s = { ...prima.filtri }; for (const [k, v] of Object.entries(f)) s[k] = v; if (f.dal || f.al) { s.dal = f.dal; s.al = f.al; if (!s.dal) delete s.dal; if (!s.al) delete s.al; }
+      // "e i ricambi?" dopo una domanda sui problemi: i ricambi non sono problemi, quindi quel filtro cade.
+      const nonProblemi = f.categoria && !Object.values(dati().S.categorie).some(c => c.problema && f.categoria.includes(c.nome));
+      if (q.toglieProblemi || nonProblemi) { delete s.problemi; if (nonProblemi) { delete s.sintomo; delete s.componente; } }
       q.filtri = s; q.seguito = true; if (!q.intento) { q.intento = prima.intento; q.gruppi = prima.gruppi; q.meno = prima.meno; q.quanti ??= prima.quanti; }
       if (["confronto", "messaggio", "ricerca", "aiuto", "saluto", "grazie"].includes(q.intento) && !nConfronto) q.intento = "riassunto";
       if (["cause", "urgenze"].includes(q.intento) && f.priorita && !ha(/\bperche|caus/)) q.intento = "elenco";
@@ -316,19 +326,20 @@ function creaAgente(stato, api) {
     return [...n.values()].filter(x => x.ms.length > 1).map(x => ({ ...x, clienti: unici(x.ms.flatMap(m => m.v.cliente)) })).sort((a, b) => b.ms.length - a.ms.length || b.clienti.length - a.clienti.length);
   }
   const alte = ms => ms.filter(m => m.problema && m.v.priorita[0] === "alta"), problemi = ms => ms.filter(m => m.problema);
-  // Ultimi 7 giorni contro i 7 precedenti, solo se i dati coprono entrambi.
-  function tendenza(ms, fine = dati().oggi) {
-    const p = problemi(ms), t = dati().messaggi; if (!t.length || t[0].giorno > piu(fine, -13)) return null;
+  // Ultimi 7 giorni contro i 7 precedenti, solo se i dati e i filtri f, già applicati a ms, coprono entrambi.
+  function tendenza(ms, f = {}) {
+    const p = problemi(ms), t = dati().messaggi, inizio = piu(f.al && f.al < dati().oggi ? f.al : dati().oggi, -13), fine = piu(inizio, 13);
+    if (!t.length || t[0].giorno > inizio || f.dal > inizio || TEMPO.some(d => f[d]?.length)) return null;
     const ora = p.filter(m => m.giorno > piu(fine, -7) && m.giorno <= fine), prima = p.filter(m => m.giorno > piu(fine, -14) && m.giorno <= piu(fine, -7));
     return { ora: ora.length, prima: prima.length, fine, msOra: ora, msPrima: prima };
   }
   // Le cose che saltano all'occhio in un gruppo di messaggi. Ognuna porta i messaggi che la dimostrano.
-  function segnali(ms, fine) {
+  function segnali(ms, f) {
     const p = problemi(ms), l = []; if (p.length < 5) return l;
     const N = dati().nomi, r = ricorrenti(p)[0], quota = (dim, minimo) => raggruppa(p, dim).filter(x => x[1] >= minimo).map(([k, n]) => { const a = alte(p.filter(m => m.v[dim].includes(k))); return { k, n, a, q: a.length / n }; }).sort((x, y) => y.q - x.q || y.n - x.n)[0];
     if (r) l.push({ testo: `**${r.oggetto}, ${r.componente}**: ${quanti(r.ms.length, "segnalazione", "segnalazioni")} da ${quanti(r.clienti.length, "cliente", "clienti")}. È la coppia che si ripete di più.`, ms: r.ms });
     const media = alte(p).length / p.length, t = quota("tipo", 5); if (t && t.q > media * 1.3) l.push({ testo: `**${t.k}**: ${t.a.length} problemi su ${t.n} hanno priorità alta (${pc(t.q)}, contro ${pc(media)} in media).`, ms: t.a });
-    const T = tendenza(ms, fine); if (T && T.ora + T.prima >= 5) l.push({ testo: `Negli ultimi 7 giorni **${quanti(T.ora, "problema", "problemi")}**, nei 7 precedenti ${T.prima}.`, ms: T.msOra });
+    const T = tendenza(ms, f); if (T && T.ora + T.prima >= 5) l.push({ testo: `Negli ultimi 7 giorni **${quanti(T.ora, "problema", "problemi")}**, nei 7 precedenti ${T.prima}.`, ms: T.msOra });
     if (T) { const s = raggruppa(T.msOra, "sintomo").map(([k, n]) => [k, n, T.msPrima.filter(m => m.v.sintomo.includes(k)).length]).filter(x => x[1] >= 3 && x[1] >= x[2] * 1.5).sort((a, b) => b[1] - b[2] - a[1] + a[2])[0];
       if (s) l.push({ testo: `**${s[0]}** è in aumento: ${s[1]} negli ultimi 7 giorni, ${s[2]} nei 7 precedenti.`, ms: T.msOra.filter(m => m.v.sintomo.includes(s[0])) }); }
     const c = raggruppa(alte(p), "cliente").filter(x => x[1] > 1)[0]; if (c) l.push({ testo: `**${c[0]}** è il cliente con più problemi a priorità alta: ${c[1]}.`, ms: alte(p).filter(m => m.v.cliente.includes(c[0])) });
@@ -354,7 +365,7 @@ function creaAgente(stato, api) {
   const soggetto = f => { for (const d of ["oggetto", "tipo", "cliente", "segnalatore", "contatto", "sintomo", "componente", "categoria", "paese", "citta", "tipo_cliente"]) if (f[d]?.length) return f[d].length > 3 ? `${f[d].slice(0, 2).join(", ")} e ${altreVoci(f[d].length - 2)}` : f[d].join(", "); return null; };
 
   function profilo(f, ms) {
-    const p = problemi(ms), r = [], s = soggetto(f), T = tendenza(ms, f.al && f.al < dati().oggi ? f.al : undefined), N = dati().nomi;
+    const p = problemi(ms), r = [], s = soggetto(f), T = tendenza(ms, f), N = dati().nomi;
     r.push(`${s ? `**${s}**: ` : ""}${f.problemi ? "" : quanti(ms.length, "messaggio", "messaggi") + ", di cui "}${quanti(p.length, "problema", "problemi")}${p.length && !f.priorita ? ` (${alte(p).length} con priorità alta)` : ""}, dal ${giornoIt(ms[0].giorno)} al ${giornoIt(ms.at(-1).giorno)}.`);
     const riga = (dim, base, titolo) => { if (f[dim]?.length === 1) return; const v = raggruppa(base, dim); if (v.length) r.push(`- ${titolo || cap(N[dim][1])}: ${inFila(v, dim)}`); };
     riga("sintomo", p); riga("componente", p); riga("tipo", p.length ? p : ms); riga("oggetto", p.length ? p : ms); riga("cliente", ms); riga("segnalatore", ms); if (!p.length) riga("categoria", ms);
@@ -446,13 +457,13 @@ function creaAgente(stato, api) {
       }
       case "andamento": {
         const passo = q.gruppi.find(g => TEMPO.includes(g)) || (() => { const g = (new Date(f.al || oggi) - new Date(f.dal || tutti[0].giorno)) / 864e5; return g > 120 ? "mese" : g > 15 ? "settimana" : "giorno"; })(), l = serie(ms, passo, f.dal, f.al), campo = f.problemi ? "problemi" : "tutti";
-        const T = tendenza(ms, f.al), top = [...l].sort((a, b) => b[campo] - a[campo])[0]; di(`${s ? `**${s}**: il` : "Il"} massimo è ${passo === "giorno" ? "il" : passo === "mese" ? "a" : "nella settimana"} **${etichetta(passo, top.k)}**, con ${quanti(top[campo], ...nome)}. In media ${(l.reduce((t, x) => t + x[campo], 0) / l.length).toLocaleString("it-IT", { maximumFractionDigits: 1 })} ${passo === "settimana" ? "a settimana" : "al " + passo}.`);
+        const T = tendenza(ms, f), top = [...l].sort((a, b) => b[campo] - a[campo])[0]; di(`${s ? `**${s}**: il` : "Il"} massimo è ${passo === "giorno" ? "il" : passo === "mese" ? "a" : "nella settimana"} **${etichetta(passo, top.k)}**, con ${quanti(top[campo], ...nome)}. In media ${(l.reduce((t, x) => t + x[campo], 0) / l.length).toLocaleString("it-IT", { maximumFractionDigits: 1 })} ${passo === "settimana" ? "a settimana" : "al " + passo}.`);
         if (T && T.ora + T.prima) di(`Negli ultimi 7 giorni ${quanti(T.ora, "problema", "problemi")}, nei 7 precedenti ${T.prima}: ${T.ora > T.prima * 1.15 ? "in aumento" : T.ora < T.prima * .85 ? "in calo" : "stabile"}${T.ora + T.prima < 8 ? ", ma i numeri sono piccoli" : ""}.`);
         if (passo === "settimana" && l.length && piu(l.at(-1).k, 6) > oggi) R.note.push("L'ultima settimana non è completa.");
         R.serie = { passo, campo, righe: l, filtri: f }; return sugg(!s && "Quali problemi sono in aumento?", passo !== "giorno" && "E per giorno?", !f.priorita && "Solo quelli urgenti");
       }
       case "confronto": {
-        const [dim, v] = Object.entries(f).find(([d, v]) => DIM.includes(d) && v.length > 1 && d !== "priorita"), l = v.slice(0, 5).map(k => { const m = applica({ ...f, [dim]: [k] }), p = problemi(m); return { k, m, p, a: alte(p), s: raggruppa(p, "sintomo")[0], c: raggruppa(p, "componente")[0] }; }), o = [...l].sort((a, b) => b.p.length - a.p.length);
+        const dim = q.confronta || DIM.find(d => f[d]?.length > 1 && d !== "priorita" && !famiglia(d, f[d])) || DIM.find(d => f[d]?.length > 1 && d !== "priorita"), v = f[dim], l = v.slice(0, 5).map(k => { const m = applica({ ...f, [dim]: [k] }), p = problemi(m); return { k, m, p, a: alte(p), s: raggruppa(p, "sintomo")[0], c: raggruppa(p, "componente")[0] }; }), o = [...l].sort((a, b) => b.p.length - a.p.length);
         di(o[0].p.length === o[1].p.length ? `**${o[0].k}** e **${o[1].k}** hanno lo stesso numero di problemi: ${o[0].p.length}.` : `**${o[0].k}** ha più problemi: ${o[0].p.length}, contro ${o.slice(1).map(x => `${x.p.length} di ${x.k}`).join(", ")}.`);
         R.tabella = { colonne: ["", ...l.map(x => x.k)], righe: [["Messaggi", ...l.map(x => x.m.length)], ["Problemi", ...l.map(x => x.p.length)], ["Priorità alta", ...l.map(x => x.a.length)], ["Problema più segnalato", ...l.map(x => x.s ? `${x.s[0]} (${x.s[1]})` : "nessuno")],
           ["Componente", ...l.map(x => x.c ? `${x.c[0]} (${x.c[1]})` : "nessuno")], dim !== "cliente" && ["Clienti", ...l.map(x => unici(x.m.flatMap(m => m.v.cliente)).length)]].filter(Boolean) };
@@ -479,7 +490,7 @@ function creaAgente(stato, api) {
         const v = !f.sintomo && raggruppa(problemi(ms), "sintomo"); if (!q.quanti && v?.length > 1 && ms.length > 5) di(`Problemi segnalati: ${inFila(v, "sintomo")}.`); ultimi(ms, n); return sugg(!f.cliente && "E per cliente?", !f.priorita && "Solo quelli urgenti", s && `Riassumi ${s}`);
       }
       case "riassunto": {
-        di(profilo(f, ms)); const l = segnali(ms, f.al); if (!s && l.length) { di("In evidenza:"); for (const x of l) di("- " + x.testo); }
+        di(profilo(f, ms)); const l = segnali(ms, f); if (!s && l.length) { di("In evidenza:"); for (const x of l) di("- " + x.testo); }
         const a = alte(ms); ultimi(a.length ? a : ms); if (a.length) R.titolo = "Priorità alta, dal più recente"; return sugg(s && `Andamento dei problemi di ${s}`, s && "Mostrameli", !s && "Quali sono i problemi ricorrenti?", f.oggetto?.length === 1 && `Perché ${s} ha questi problemi?`);
       }
     }
@@ -512,6 +523,8 @@ function creaAgente(stato, api) {
       const w = paroleDi(v).map(p => [...dati().voci.singole].find(([s, y]) => y.dim === dim && p.length >= 5 && distanza(p, s) <= 1)).find(Boolean); if (w) { aggiungi(f, dim, w[1].valori); continue; }
       throw new Error(`Nessun valore «${v}» per ${k}. Valori possibili: ${valori(dim).slice(0, 40).join("; ")}`); } }
     for (const k of ["dal", "al"]) for (const v of testo(a[k])) { if (!/^\d{4}-\d\d-\d\d$/.test(v)) throw new Error(`La data ${k} va scritta come 2026-12-31.`); f[k] = v; }
+    const FORMA = { giorno: [/^\d{4}-\d\d-\d\d$/, "2026-12-31"], settimana: [/^\d{4}-\d\d-\d\d$/, "2026-12-28, il suo lunedì"], mese: [/^\d{4}-\d\d$/, "2026-12"] };
+    for (const [k, [rx, come]] of Object.entries(FORMA)) for (const v of testo(a[k])) { if (!rx.test(v) || isNaN(new Date(v))) throw new Error(`Il valore di ${k} va scritto come ${come}.`); aggiungi(f, k, [k === "settimana" ? lunedi(v) : v]); }
     for (const v of testo(a.parole)) aggiungi(f, "parole", paroleDi(v).filter(w => !COMUNI.has(w)).map(radice));
     if (a.solo_problemi === true || a.solo_problemi === "true" || f.sintomo || f.componente) f.problemi = true;
     return f;
@@ -528,7 +541,7 @@ function creaAgente(stato, api) {
         if (d && e && d !== e) { const t = incrocio(ms, d, e, 15, 15); r.tabella = Object.fromEntries(t.righe.map((k, i) => [k, Object.fromEntries(t.colonne.map((c, j) => [c, t.celle[i][j]]).filter(x => x[1]))])); }
         else if (d) { r.per = a.per; r.gruppi = raggruppa(ms, d).slice(0, 40).map(([nome, n]) => ({ nome: etichetta(d, nome), n })); const z = ms.filter(m => !m.v[d].length).length; if (z) r.senza_valore = z; } return r; }),
       s("leggi_messaggi", "Legge il testo dei messaggi che rispettano i filtri, dal più recente, con il loro numero da citare.", { ...F, limite: { type: "integer", description: "Quanti, al massimo 15" } }, [], a => { const ms = applica(filtriDa(a)); return { trovati: ms.length, messaggi: recenti(ms).slice(0, limite(a.limite, 8, 15)).map(scheda) }; }),
-      s("analizza", "Profilo completo dei messaggi che rispettano i filtri: numeri, problemi, componenti, clienti, problemi ricorrenti, andamento e fatti in evidenza. Senza filtri analizza tutto.", F, [], a => { const f = filtriDa(a), ms = applica(f); return ms.length ? { filtri: descrivi(f) || "nessuno", profilo: profilo(f, ms), in_evidenza: segnali(ms, f.al).map(x => ({ fatto: x.testo.replaceAll("**", ""), messaggi: ids(x.ms).slice(0, 8) })) } : { filtri: descrivi(f), messaggi: 0 }; }),
+      s("analizza", "Profilo completo dei messaggi che rispettano i filtri: numeri, problemi, componenti, clienti, problemi ricorrenti, andamento e fatti in evidenza. Senza filtri analizza tutto.", F, [], a => { const f = filtriDa(a), ms = applica(f); return ms.length ? { filtri: descrivi(f) || "nessuno", profilo: profilo(f, ms), in_evidenza: segnali(ms, f).map(x => ({ fatto: x.testo.replaceAll("**", ""), messaggi: ids(x.ms).slice(0, 8) })) } : { filtri: descrivi(f), messaggi: 0 }; }),
       s("problemi_ricorrenti", `Le coppie ${N.oggetto[0]} e componente segnalate almeno due volte.`, F, [], a => ricorrenti(applica(filtriDa(a))).slice(0, 15).map(x => ({ oggetto: x.oggetto, componente: x.componente, segnalazioni: x.ms.length, clienti: x.clienti, messaggi: ids(x.ms) }))),
       s("cerca", "Ricerca per significato e per parole in messaggi e note. Usala quando i filtri non bastano.", { domanda: t("Cosa cercare") }, ["domanda"], async a => { const { risultati } = await api("/api/cerca?q=" + encodeURIComponent(String(a.domanda || "").slice(0, 300))), M = new Map(dati().messaggi.map(m => [m.id, m])); return risultati.map(x => x.tipo === "nota" ? { nota: x.titolo } : scheda(M.get(+x.rif))); }),
       s("leggi_nota", "Legge una nota del second brain per titolo, compresi gli appunti scritti dalle persone.", { titolo: t("Titolo della nota, di solito il nome di un cliente, agente, oggetto o problema") }, ["titolo"], async a => { const { note } = await api("/api/note"), t = norma(a.titolo || ""), n = note.find(n => norma(n.titolo) === t) || note.find(n => norma(n.titolo).includes(t)); if (!t || !n) throw new Error("Nota non trovata."); return { titolo: n.titolo, testo: n.corpo.replaceAll("[[", "").replaceAll("]]", "").slice(0, 6000), appunti: n.appunti.slice(0, 2000) }; }),
