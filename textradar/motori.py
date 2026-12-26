@@ -4,6 +4,7 @@ Ogni motore dichiara se il testo dei messaggi resta sul computer. I motori cloud
 partono solo se scelti dall'utente. Le dipendenze opzionali si importano all'uso.
 """
 import hashlib
+import importlib.util
 import json
 import math
 import os
@@ -47,6 +48,12 @@ AGENTE = {
     "openai": {"nome": "ChatGPT (OpenAI)", "dove": "cloud", "nota": "Richiede la variabile OPENAI_API_KEY."},
     "automatico": {"nome": "Scelta automatica", "dove": "automatico", "nota": "Usa la stessa scelta tra due modelli dell'analisi."},
 }
+
+def agenti():
+    """Chi può rispondere nella chat, con quelli a cui manca una configurazione che si può verificare da qui."""
+    manca = {"claude": not importlib.util.find_spec("anthropic"), "openai": not os.environ.get("OPENAI_API_KEY")}
+    return {k: {**v, "pronto": False, "manca": "da configurare"} if manca.get(k) else v for k, v in AGENTE.items()}
+
 
 # Scelta automatica: sotto la soglia di messaggi al mese lavora il primo modello, sopra il secondo.
 POCHI = ("ollama", "vllm")

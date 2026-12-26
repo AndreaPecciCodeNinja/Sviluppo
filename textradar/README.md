@@ -92,7 +92,7 @@ Su 60 domande scritte prima di provarle, l'analista interno ha risposto bene a c
 
 `python3 web/costruisci.py` crea in `dati_locali/` una pagina sola, che funziona senza server e senza collegamenti. È la demo dell'Hub CodeNinja. Usa la stessa interfaccia, con il motore riscritto in JavaScript (`web/motore.js`) e solo i motori locali di base. Le modifiche restano nel browser di chi la usa.
 
-Nell'Hub della suite la chat può usare anche un modello Ollama acceso sul computer dell'Hub. La pagina, se è servita da `/textradar/`, chiede a `/api/textradar/agente` se il modello c'è: GET risponde `{nome}`, POST fa un turno come `/api/agente` dell'app locale. La rotta sta nel server dell'Hub, fuori da questo repository, e risponde solo a chi ha fatto l'accesso. Altrove la chat resta com'è.
+Nell'Hub della suite chi usa la chat sceglie tra l'analista interno, Ollama acceso sul computer dell'Hub, Claude e ChatGPT. C'è anche la scelta automatica in base al numero di messaggi. Un modello che manca si vede come «spento» o «da configurare». La pagina, se è servita da `/textradar/`, chiede a `/api/textradar/agente` quali modelli ci sono: GET risponde `{motori}`, POST fa un turno come `/api/agente` dell'app locale, con in più il campo `motore`. Le chiavi di Claude e ChatGPT stanno solo sul server dell'Hub: senza chiave quei modelli non partono. Con Claude o ChatGPT le domande e i messaggi letti escono dall'azienda. La rotta sta nel server dell'Hub, fuori da questo repository, e risponde solo a chi ha fatto l'accesso. Altrove la chat resta com'è.
 
 `node web/prova_modello.js qwen2.5:7b` fa a un modello vero di Ollama quindici domande con risposta attesa e misura i tempi.
 

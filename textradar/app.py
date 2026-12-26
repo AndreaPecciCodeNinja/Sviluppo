@@ -48,7 +48,7 @@ class App:
             "ambiente": {k: self.a.ambiente[k] for k in ("nome", "canale", "oggetto")},
             "nomi": motori.nomi(self.a.ambiente), "sintomi": [s["nome"] for s in self.a.ambiente.get("sintomi", [])],
             "categorie": {k: {"nome": v["nome"], "problema": v["problema"]} for k, v in self.a.ambiente["categorie"].items()},
-            "motori": {"analisi": motori.ANALISI, "embedding": motori.EMBEDDING, "agente": motori.AGENTE},
+            "motori": {"analisi": motori.ANALISI, "embedding": motori.EMBEDDING, "agente": motori.agenti()},
             "impostazioni": {k: self.a.impostazione(k) for k in ("analisi", "embedding", "agente")},
             "modelli": self.a.modelli(), "ruolo": "lettura" if self.sola_lettura else "standard",
             "lessico": self.a.lessico, "segnalatori": sorted(self.a.segnalatori),

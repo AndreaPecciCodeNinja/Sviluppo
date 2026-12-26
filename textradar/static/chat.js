@@ -1,8 +1,10 @@
 "use strict";
 /* Chat con l'agente. L'analista interno risponde da solo; un modello, se scelto, usa gli strumenti di agente.js. */
-const CH={giri:[],prima:null,ferma:null,motore:null,campione:null,cercato:false,locale:null,cercatoLocale:false,attesa:null};
+const CH={giri:[],prima:null,ferma:null,motore:null,campione:null,cercato:false,hub:null,cercatoHub:false,attesa:null};
 const STRUMENTO={conta_messaggi:"Conto i messaggi",leggi_messaggi:"Leggo i messaggi",analizza:"Analizzo i dati",problemi_ricorrenti:"Cerco i problemi ricorrenti",cerca:"Cerco nel second brain",leggi_nota:"Leggo una nota"};
 const motoreChat=()=>S.web?CH.motore||"interno":S.impostazioni.agente;
+// Quale modello risponde davvero quando è scelta la voce automatica. Nell'Hub la regola è quella scritta in Impostazioni.
+const veroMotore=m=>m!=="automatico"?m:S.web?scegliModello(PROVA_M.messaggi,PROVA_M.soglia,PROVA_M.pochi,PROVA_M.molti,PROVA_M.cloud).motore:S.modelli.motore;
 
 /* Nella versione web aperta dentro Claude si può usare Claude, con l'account di chi guarda. */
 async function cercaClaude(){if(CH.cercato||!S.web||!window.claude?.use)return;CH.cercato=true;
@@ -16,12 +18,13 @@ async function chiediClaude(domanda,storia,segna){
   catch(e){const c=e?.code;if(["not_granted","sampling_disabled","capability_disabled"].includes(c)){CH.campione=null;CH.motore="interno";throw new Error("Claude non è disponibile in questa pagina. Ho rimesso l'analista interno.")}
     throw new Error(c==="cancelled"?"Interrotto.":c==="rate_limited"?"Hai raggiunto il limite di richieste a Claude. Riprova più tardi.":c==="refused"?"Claude non ha voluto rispondere a questa domanda.":"Claude non ha risposto. Riprova.")}}
 
-/* Nell'Hub della suite la pagina può usare il modello acceso sul computer dell'Hub, solo per chi ha fatto l'accesso. */
+/* Nell'Hub della suite si sceglie tra Ollama sul computer dell'Hub, Claude e ChatGPT, solo per chi ha fatto l'accesso.
+   Le chiavi dei servizi in cloud stanno sull'Hub: qui arriva solo se ci sono. */
 const ROTTA_HUB="/api/textradar/agente";
-async function cercaLocale(){if(CH.cercatoLocale||!S.web||!location.pathname.startsWith("/textradar/"))return;CH.cercatoLocale=true;
-  try{const r=await fetch(ROTTA_HUB,{cache:"no-store"}),d=await r.json();if(r.ok&&d.nome){CH.locale={nome:String(d.nome),dove:"locale"};if(vista==="chat")motoriChat()}}catch{}}
-async function turnoHub(corpo){
-  let r;try{r=await fetch(ROTTA_HUB,{method:"POST",signal:CH.ferma.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify(corpo)})}
+async function cercaHub(){if(CH.cercatoHub||!S.web||!location.pathname.startsWith("/textradar/"))return;CH.cercatoHub=true;
+  try{const r=await fetch(ROTTA_HUB,{cache:"no-store"}),d=await r.json();if(r.ok&&d.motori){CH.hub=d.motori;if(vista==="chat")motoriChat()}}catch{}}
+async function turnoHub(motore,corpo){
+  let r;try{r=await fetch(ROTTA_HUB,{method:"POST",signal:CH.ferma.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({motore,...corpo})})}
   catch{throw new Error("L'Hub non risponde. Riprova tra poco.")}
   // Con la sessione scaduta l'Hub rimanda alla pagina di accesso, che non è JSON.
   const d=await r.json().catch(()=>({errore:r.redirected?"L'accesso all'Hub è scaduto. Rientra e riprova.":"L'Hub non ha risposto come previsto. Riprova."}));
@@ -30,14 +33,14 @@ async function turnoHub(corpo){
 const testoDi=g=>g.modello??[g.r.capito&&`(${g.r.capito})`,...g.r.testo,...(g.r.voci?.righe||[]).map(([k,n])=>`- ${k}: ${n}`)].filter(Boolean).join("\n");
 async function invia(domanda,pronta){
   domanda=domanda.trim();if(!domanda||CH.ferma)return;
-  const m=pronta?"interno":motoreChat(),g={domanda,motore:m==="automatico"?S.modelli.motore:m,passi:[]},prima=CH.prima;
+  const m=pronta?"interno":motoreChat(),g={domanda,motore:veroMotore(m),passi:[]},prima=CH.prima;
   // Al modello arrivano le ultime domande e risposte come testo.
   const storia=CH.giri.filter(x=>x.r||x.modello).slice(-6).flatMap(x=>[{ruolo:"utente",testo:x.domanda},{ruolo:"agente",testo:testoDi(x)}]);
   CH.giri.push(g);CH.ferma=new AbortController();disChat();
   try{
     if(m==="interno"){g.r=pronta?ag().esegui({testo:domanda,...pronta}):await ag().rispondi(domanda,prima);if(!["saluto","grazie","aiuto"].includes(g.r.domanda.intento))CH.prima=g.r.domanda}
     else{const segna=n=>{g.passi.push(n);disChat()};
-      g.modello=(m==="claude"&&S.web?await chiediClaude(domanda,storia,segna):await ag().conModello(S.web?turnoHub:c=>api("/api/agente",c,CH.ferma.signal),storia,domanda,{suPasso:segna,segnale:CH.ferma.signal}))}
+      g.modello=(m==="claude"&&CH.campione?await chiediClaude(domanda,storia,segna):await ag().conModello(S.web?c=>turnoHub(g.motore,c):c=>api("/api/agente",c,CH.ferma.signal),storia,domanda,{suPasso:segna,segnale:CH.ferma.signal}))}
   }catch(e){g.errore=CH.ferma.signal.aborted?"Interrotto.":e.message}
   CH.ferma=null;const a=CH.attesa;CH.attesa=null;disChat();if(a)invia(...a)}
 // Una domanda che parte da un grafico: i filtri sono già esatti.
@@ -57,7 +60,7 @@ function rispostaInterna(g){const r=g.r,A=ag(),drill=(titolo,extra)=>chiediPront
   return f}
 function elencoCitati(ids,n,titolo){const z=el("div",{class:"cartine"}),dis=q=>z.replaceChildren(titolo?el("p",{class:"muto"},titolo):"",...ids.slice(0,q).filter(i=>S._msg.has(i)).map(i=>cartaMessaggio(S._msg.get(i))),ids.length>q?el("button",{class:"testo",onclick:()=>dis(q+20)},ids.length-q>20?"Mostra altri 20":ids.length-q===1?"Mostra l'altro messaggio":`Mostra gli altri ${ids.length-q}`):"");dis(n);return z}
 function rispostaModello(g){const c=ag().citati(g.modello);return[...scrittura(g.modello.split("\n")),c.length?el("details",{},el("summary",{},c.length===1?"Il messaggio citato":`I ${c.length} messaggi citati`),elencoCitati(c,10)):"",el("div",{class:"piccolo"},el("p",{},`Risposta di ${nomeMotore(g.motore)}. Può sbagliare: controlla i messaggi citati.`))]}
-const nomeMotore=k=>k==="automatico"?S.motori.agente[S.modelli.motore].nome:S.motori.agente[k]?.nome||(k==="ollama"&&CH.locale?.nome)||"Claude";
+const nomeMotore=k=>k==="automatico"?nomeMotore(veroMotore(k)):S.motori.agente[k]?.nome||CH.hub?.[k]?.nome||"Claude";
 
 function disChat(){
   const z=$("#giri"),ultimo=CH.giri.at(-1);
@@ -70,10 +73,16 @@ function disChat(){
   if(vista==="chat")motoriChat();
   $("#pulisci").hidden=!CH.giri.length||!!CH.ferma;
   const e=z.lastElementChild;if(CH.giri.length&&e&&vista==="chat"){if(z.scrollHeight>z.clientHeight+1)z.scrollTop+=e.getBoundingClientRect().top-z.getBoundingClientRect().top-12;else if(innerWidth<=980)e.scrollIntoView({block:"start"})}}
-function motoriChat(){const voci=S.web?{interno:S.motori.agente.interno,...(CH.locale?{ollama:CH.locale}:{}),...(CH.campione?{claude:{nome:"Claude",dove:"cloud"}}:{})}:Object.fromEntries(Object.entries(S.motori.agente).filter(([k,v])=>v.dove!=="cloud"||S.modelli.cloud||k===S.impostazioni.agente)),m=motoreChat(),vero=m==="automatico"?S.modelli.motore:m,dove=(voci[vero]||S.motori.agente[vero]).dove,z=$("#motore-chat");
-  z.replaceChildren(...(Object.keys(voci).length>1?[el("label",{htmlFor:"scegli-motore"},"Risponde"),el("select",{id:"scegli-motore",disabled:!!CH.ferma,onchange:prova(async e=>{const v=e.target.value;if(S.web)CH.motore=v;else{try{await api("/api/impostazioni",{chiave:"agente",valore:v})}finally{await carica()}}motoriChat()})},Object.entries(voci).map(([k,v])=>el("option",{value:k,selected:k===m},v.nome)))]:[el("span",{},"Risponde l'"+voci.interno.nome.toLowerCase())]),
-    el("span",{class:"muto"},(m==="automatico"?`Adesso: ${nomeMotore(m)}. `:"")+(dove==="cloud"?(S.web?"Usa il tuo account Claude. Domande e messaggi vengono inviati a Claude.":"In cloud: domande e messaggi escono da questo computer."):vero!=="interno"?"In locale: domande e messaggi restano "+(S.web?"sul computer dell'Hub.":"su questo computer.")+" La prima risposta può essere lenta.":"Niente esce da "+(S.web?"questa pagina.":"questo computer."))))}
-function vChat(){cercaClaude();cercaLocale();disChat()}
+// Le voci che si possono scegliere. Quelle non pronte si vedono lo stesso, con il motivo.
+const NEL_HUB=(nome,dove)=>({nome,dove,pronto:false,manca:"solo nell'Hub"});
+function vociChat(){if(!S.web)return Object.fromEntries(Object.entries(S.motori.agente).map(([k,v])=>[k,v.dove==="cloud"&&!S.modelli.cloud&&k!==S.impostazioni.agente?{...v,pronto:false,manca:"permetti il cloud in Impostazioni"}:v]));
+  const h=CH.hub||{ollama:NEL_HUB("Ollama locale","locale"),claude:NEL_HUB("Claude","cloud"),openai:NEL_HUB("ChatGPT","cloud")};
+  const k=veroMotore("automatico"),auto=h[k]?.pronto?{}:{pronto:false,manca:`${h[k]?.nome||MODELLI[k]}: ${h[k]?.manca||"non disponibile"}`};
+  return{interno:S.motori.agente.interno,...h,...(CH.hub?{automatico:{nome:"Scelta automatica",dove:"automatico",...auto}}:{}),...(CH.campione?{claude:{nome:"Claude",dove:"cloud"}}:{})}}
+function motoriChat(){const voci=vociChat(),m=motoreChat(),vero=veroMotore(m),dove=(voci[vero]||S.motori.agente[vero]).dove,z=$("#motore-chat");
+  z.replaceChildren(el("label",{htmlFor:"scegli-motore"},"Risponde"),el("select",{id:"scegli-motore",disabled:!!CH.ferma,onchange:prova(async e=>{const v=e.target.value;if(S.web)CH.motore=v;else{try{await api("/api/impostazioni",{chiave:"agente",valore:v})}finally{await carica()}}motoriChat()})},Object.entries(voci).map(([k,v])=>el("option",{value:k,selected:k===m,disabled:v.pronto===false},v.pronto===false?`${v.nome} (${v.manca})`:v.nome))),
+    el("span",{class:"muto"},(m==="automatico"?`Adesso: ${nomeMotore(m)}. `:"")+(dove==="cloud"?(CH.campione?"Usa il tuo account Claude. Domande e messaggi vengono inviati a Claude.":S.web?`In cloud: questa chat e i messaggi letti per rispondere vengono inviati ${vero==="openai"?"a OpenAI":"ad Anthropic"}.`:"In cloud: domande e messaggi escono da questo computer."):vero!=="interno"?"In locale: domande e messaggi restano "+(S.web?"sul computer dell'Hub.":"su questo computer.")+" La prima risposta può essere lenta.":"Niente esce da "+(S.web?"questa pagina.":"questo computer."))))}
+function vChat(){cercaClaude();cercaHub();disChat()}
 function avviaChat(){const a=$("#domanda textarea");
   $("#domanda").onsubmit=e=>{e.preventDefault();if(CH.ferma)return CH.ferma.abort();const t=a.value;if(!t.trim())return;a.value="";invia(t)};
   a.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!CH.ferma)$("#domanda").requestSubmit()}};

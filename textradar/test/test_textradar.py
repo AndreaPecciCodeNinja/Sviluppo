@@ -381,6 +381,13 @@ class Motori(Base):
         self.assertIsNone(r["chiamate"][0]["argomenti"])
         self.assertEqual(r["grezzo"]["tool_calls"][0]["function"]["arguments"], "{}")
 
+    def test_modelli_da_configurare(self):
+        with mock.patch.dict(os.environ, {"OPENAI_API_KEY": ""}), mock.patch.object(motori.importlib.util, "find_spec", return_value=None):
+            a = motori.agenti()
+        self.assertEqual([k for k, v in a.items() if v.get("pronto") is False], ["claude", "openai"])
+        with mock.patch.dict(os.environ, {"OPENAI_API_KEY": "prova"}):
+            self.assertNotIn("pronto", motori.agenti()["openai"])
+
     def test_scelta_automatica(self):
         a, _ = self.apri()
         a.imposta("analisi", "automatico")
