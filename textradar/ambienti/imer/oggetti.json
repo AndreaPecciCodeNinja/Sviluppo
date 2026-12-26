@@ -1,0 +1,1207 @@
+{
+ "fonte": "https://www.imergroup.com/it/prodotti/",
+ "estratto_il": "2026-12-26",
+ "strumento": "Firecrawl",
+ "oggetti": [
+  {
+   "gruppo": "Equipment",
+   "categoria": "Betonaggio",
+   "nome": "Syntesi",
+   "descrizione": "Betoniere con motore elettrico o a scoppio. Capacità vasca: da 140 a 350 l.",
+   "url": "https://www.imergroup.com/it/prodotto/syntesi/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Betonaggio",
+   "nome": "Minibeta",
+   "descrizione": "Betoniera di piccole dimensioni. Motore elettrico. Capacità vasca: 134 l.",
+   "url": "https://www.imergroup.com/it/prodotto/minibeta/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Betonaggio",
+   "nome": "Rollbeta",
+   "descrizione": "Betoniera di piccole dimensioni. Motore elettrico. Capacità vasca: 134 l. Supporto rotante opzionale.",
+   "url": "https://www.imergroup.com/it/prodotto/rollbeta/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Betonaggio",
+   "nome": "Riobeta 140",
+   "descrizione": "Betoniera di piccole dimensioni con scarico alto. Motore elettrico. Capacità vasca: 134 l.",
+   "url": "https://www.imergroup.com/it/prodotto/riobeta-140/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Mescolamento",
+   "nome": "Spin 15 A",
+   "descrizione": "Mescolatore a ciclo continuo. Capacità tramoggia 60 l.",
+   "url": "https://www.imergroup.com/it/prodotto/spin-15-a/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Mescolamento",
+   "nome": "Spin 30 Plus",
+   "descrizione": "Mescolatore a ciclo continuo. Capacità tramoggia 110 l.",
+   "url": "https://www.imergroup.com/it/prodotto/spin-30-plus/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Mescolamento",
+   "nome": "Mix 60 Plus",
+   "descrizione": "Mescolatrice compatta con pala universale. Capacità vasca 56 l.",
+   "url": "https://www.imergroup.com/it/prodotto/mix-60-plus/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Mescolamento",
+   "nome": "Mix-All",
+   "descrizione": "Mescolatrice compatta con esclusiva pala a tre movimenti. Capacità vasca 56 l.",
+   "url": "https://www.imergroup.com/it/prodotto/mix-all/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Mescolamento",
+   "nome": "Mix 80",
+   "descrizione": "Mescolatrice planetaria ad azione forzata. Capacità vasca 80 l.",
+   "url": "https://www.imergroup.com/it/prodotto/mix-80/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Mescolamento",
+   "nome": "Mix 120 Plus",
+   "descrizione": "Mescolatrice planetaria ad azione forzata. Capacità vasca 120 l.",
+   "url": "https://www.imergroup.com/it/prodotto/mix-120-plus/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Mescolamento",
+   "nome": "Mix 200",
+   "descrizione": "Mescolatrice planetaria ad azione forzata. Capacità vasca 200 l.",
+   "url": "https://www.imergroup.com/it/prodotto/mix-200/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Mescolamento",
+   "nome": "Mix 360 R Plus",
+   "descrizione": "Mescolatrice planetaria ad azione forzata. Capacità vasca 360 l.",
+   "url": "https://www.imergroup.com/it/prodotto/mix-360-r-plus/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Mescolamento",
+   "nome": "Mix 750",
+   "descrizione": "Mescolatrice planetaria ad azione forzata. Capacità vasca 750 l.",
+   "url": "https://www.imergroup.com/it/prodotto/mix-750/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Elevazione",
+   "nome": "ES 150 NEO",
+   "descrizione": "Elevatore con telaio fisso. Portata 150 kg.",
+   "url": "https://www.imergroup.com/it/prodotto/es-150-n/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Elevazione",
+   "nome": "ET 150 NEO",
+   "descrizione": "Elevatore ad alta velocità, con telaio estensibile. Portata 150 kg.",
+   "url": "https://www.imergroup.com/it/prodotto/et-150-n/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Elevazione",
+   "nome": "TR VK 200 NEO",
+   "descrizione": "Elevatore ad alta velocità, con telaio estensibile. Portata 200 kg.",
+   "url": "https://www.imergroup.com/it/prodotto/tr-vk-200-n/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Elevazione",
+   "nome": "ET 200 NEO",
+   "descrizione": "Elevatore con telaio fisso. Portata 200 kg.",
+   "url": "https://www.imergroup.com/it/prodotto/et-200-n/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Elevazione",
+   "nome": "ETR 200 NEO",
+   "descrizione": "Elevatore con telaio estensibile. Portata 200 kg.",
+   "url": "https://www.imergroup.com/it/prodotto/etr-200-n/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Elevazione",
+   "nome": "TR 225 NEO",
+   "descrizione": "Elevatore con telaio estensibile. Portata 200 kg.",
+   "url": "https://www.imergroup.com/it/prodotto/tr-225-n/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Elevazione",
+   "nome": "Ap 120 Spring",
+   "descrizione": "Argano per ponteggi. Portata 120 kg.",
+   "url": "https://www.imergroup.com/it/prodotto/ap-120-spring/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Elevazione",
+   "nome": "Ap 150",
+   "descrizione": "Argano per ponteggi. Portata 150 kg.",
+   "url": "https://www.imergroup.com/it/prodotto/ap-150/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Elevazione",
+   "nome": "AIRONE 200 NEO",
+   "descrizione": "Elevatore a braccio telescopico. Portata 200 kg.",
+   "url": "https://www.imergroup.com/it/prodotto/airone-200-n/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Elevazione",
+   "nome": "Airone 300 NEO",
+   "descrizione": "Elevatore a braccio telescopico. Portata 300 kg.",
+   "url": "https://www.imergroup.com/it/prodotto/airone-300-new/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Elevazione",
+   "nome": "ET 300 NEO",
+   "descrizione": "Elevatore a cavalletto. Portata 300 kg.",
+   "url": "https://www.imergroup.com/it/prodotto/et-300-n/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Elevazione",
+   "nome": "G 500",
+   "descrizione": "Elevatore a cavalletto. Portata 500 kg.",
+   "url": "https://www.imergroup.com/it/prodotto/g-500/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Elevazione",
+   "nome": "Accessori elevazione",
+   "descrizione": "",
+   "url": "https://www.imergroup.com/it/prodotto/accessori-elevazione/",
+   "accessorio": true
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Segatrici",
+   "nome": "Combi 200 Va",
+   "descrizione": "Segatrice ad acqua con motore scorrevole. Per ceramica. Disco Ø 200 mm.",
+   "url": "https://www.imergroup.com/it/prodotto/combi-200-va/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Segatrici",
+   "nome": "Combi 250 Va",
+   "descrizione": "Segatrice ad acqua con motore scorrevole. Per ceramica. Disco Ø 250 mm.",
+   "url": "https://www.imergroup.com/it/prodotto/combi-250-va/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Segatrici",
+   "nome": "Combi 250-1000 Va",
+   "descrizione": "Segatrice ad acqua con motore scorrevole. Per ceramica. Disco Ø 250 mm.",
+   "url": "https://www.imergroup.com/it/prodotto/combi-250-1000-va/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Segatrici",
+   "nome": "Combi 250-1500 Va",
+   "descrizione": "Segatrice ad acqua con motore scorrevole. Per ceramica. Disco Ø 250 mm.",
+   "url": "https://www.imergroup.com/it/prodotto/combi-250-1500-va/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Segatrici",
+   "nome": "C350 Ipower",
+   "descrizione": "Segatrice ad acqua con motore scorrevole. Per materiali lapidei, laterizi e pietra. Disco Ø 350 mm.",
+   "url": "https://www.imergroup.com/it/prodotto/c350-ipower/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Segatrici",
+   "nome": "M400 Smart",
+   "descrizione": "Segatrice ad acqua con carrello scorrevole. Per blocchi. Disco Ø 350/400 mm.",
+   "url": "https://www.imergroup.com/it/prodotto/m400-smart/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Segatrici",
+   "nome": "Masonry 600",
+   "descrizione": "Segatrice ad acqua con carrello scorrevole. Per blocchi. Disco Ø 600 mm.",
+   "url": "https://www.imergroup.com/it/prodotto/masonry-600/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Segatrici",
+   "nome": "Masonry 750 Plus",
+   "descrizione": "Segatrice ad acqua con carrello scorrevole. Per blocchi di grandi dimensioni. Disco Ø 750 mm.",
+   "url": "https://www.imergroup.com/it/prodotto/masonry-750-plus/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Segatrici",
+   "nome": "H 110 Plus",
+   "descrizione": "Segatrice per legno con altezza di taglio fissa o regolabile. Disco Ø 350 mm.",
+   "url": "https://www.imergroup.com/it/prodotto/h-110-plus/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Segatrici",
+   "nome": "Dischi Diamantati serie 3000",
+   "descrizione": "",
+   "url": "https://www.imergroup.com/it/prodotto/dischi-diamantati-serie-3000/",
+   "accessorio": true
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Tagliasfalti",
+   "nome": "Terra 450",
+   "descrizione": "Tagliasfalti con motore benzina/diesel. Disco Ø 450 mm.",
+   "url": "https://www.imergroup.com/it/prodotto/terra-450/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Tagliasfalti",
+   "nome": "Terra 500",
+   "descrizione": "Tagliasfalti con motore benzina/diesel. Disco Ø 500 mm.",
+   "url": "https://www.imergroup.com/it/prodotto/terra-500/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Compattazione",
+   "nome": "Vibrocostipatori",
+   "descrizione": "Vibrocostipatori con motore benzina. Potenza motore 2,1 kW.",
+   "url": "https://www.imergroup.com/it/prodotto/vibrocostipatori/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Compattazione",
+   "nome": "Piastre Vibranti",
+   "descrizione": "Piastre vibranti marcia avanti con motore benzina. Potenza motore 2,4 / 3,6 kW.",
+   "url": "https://www.imergroup.com/it/prodotto/piastre-vibranti/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Compattazione",
+   "nome": "Piastre Vibranti Reversibili",
+   "descrizione": "Piastre vibranti reversibili con motore benzina/diesel. Potenza motore da 2,6 a 8,9 kW.",
+   "url": "https://www.imergroup.com/it/prodotto/piastre-vibranti-reversibili/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Compattazione",
+   "nome": "Rullo Vibrante",
+   "descrizione": "Rullo vibrante reversibile con motore diesel. Potenza motore 4,6 kW.",
+   "url": "https://www.imergroup.com/it/prodotto/rullo-vibrante/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Compattazione",
+   "nome": "Motopompa Sommergibile",
+   "descrizione": "Motopompa con girante sommergibile. Motore benzina 3,6 kW.",
+   "url": "https://www.imergroup.com/it/prodotto/motopompa-sommergibile/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Minidumper",
+   "nome": "Taurus 500",
+   "descrizione": "Minidumper con carico operativo 500 kg. Motore benzina 4,7 kW. Avviamento a strappo.",
+   "url": "https://www.imergroup.com/it/prodotto/taurus-500/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Minidumper",
+   "nome": "Taurus 700",
+   "descrizione": "Minidumper con carico operativo 700 kg. Motore benzina 6,0/8,2 kW o diesel 7,4 kW. Avviamento a strappo o elettrico.",
+   "url": "https://www.imergroup.com/it/prodotto/taurus-700/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Minidumper",
+   "nome": "TAURUS 1000",
+   "descrizione": "Minidumper con carico operativo 1000 kg. Motore benzina 13,3 kW. Avviamento elettrico.",
+   "url": "https://www.imergroup.com/it/prodotto/taurus-1000-2/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Minidumper",
+   "nome": "TAURUS 1300",
+   "descrizione": "Minidumper con carico operativo 1300 kg. Motore diesel 14,7 kW. Avviamento elettrico.",
+   "url": "https://www.imergroup.com/it/prodotto/taurus-1300/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Minidumper",
+   "nome": "Taurus 500 Electric",
+   "descrizione": "Minidumper elettrico con carico operativo 500 kg. Batterie Litio 4kWh 80Ah (2 pacchi batteria). Caricabatterie portatile esterno alla macchina.",
+   "url": "https://www.imergroup.com/it/prodotto/taurus-500-electric/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Minidumper",
+   "nome": "Taurus 700 Electric",
+   "descrizione": "Minidumper elettrico con carico operativo 700 kg. Batterie Litio 6kWh 120Ah (3 pacchi batteria). Caricabatterie portatile a bordo macchina.",
+   "url": "https://www.imergroup.com/it/prodotto/taurus-700-electric/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Gruppi Elettrogeni",
+   "nome": "Expert",
+   "descrizione": "Monofase, benzina. Potenza massima da 3,25 kVA a 8,75 kVA.",
+   "url": "https://www.imergroup.com/it/prodotto/expert/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Gruppi Elettrogeni",
+   "nome": "Access",
+   "descrizione": "Monofase, benzina. Potenza massima da 2,50 kVA a 8,88 kVA.",
+   "url": "https://www.imergroup.com/it/prodotto/access/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Gruppi Elettrogeni",
+   "nome": "Explorer",
+   "descrizione": "Monofase, benzina. Potenza massima da 4,10 kVA a 8,75 kVA.",
+   "url": "https://www.imergroup.com/it/prodotto/explorer/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Gruppi Elettrogeni",
+   "nome": "Leader",
+   "descrizione": "Monofase, benzina. Potenza massima da 11,5 kVA a 13,3 kVA.",
+   "url": "https://www.imergroup.com/it/prodotto/leader/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Gruppi Elettrogeni",
+   "nome": "Master",
+   "descrizione": "Monofase, diesel. Potenza massima 6,50 kVA.",
+   "url": "https://www.imergroup.com/it/prodotto/master/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Gruppi Elettrogeni",
+   "nome": "Tristar",
+   "descrizione": "Trifase, benzina o diesel. Potenza massima da 6,50 a 15 kVA.",
+   "url": "https://www.imergroup.com/it/prodotto/tristar/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Gruppi Elettrogeni",
+   "nome": "Silentstar",
+   "descrizione": "Monofase o trifase, diesel. Potenza massima da 6 a 20 kVA.",
+   "url": "https://www.imergroup.com/it/prodotto/silentstar/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Intonacatrici - pompe a vite eccentrica",
+   "nome": "Koine Dual",
+   "descrizione": "Pompa spruzzatrice e miscelatrice monofase/trifase a ciclo continuo. Capacità tramoggia: 140 l.",
+   "url": "https://www.imergroup.com/it/prodotto/koine-dual/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Intonacatrici - pompe a vite eccentrica",
+   "nome": "Koine 4 Evo",
+   "descrizione": "Pompa spruzzatrice e miscelatrice trifase a ciclo continuo. Capacità tramoggia: 140 l.",
+   "url": "https://www.imergroup.com/it/prodotto/koine-4-evo/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Intonacatrici - pompe a vite eccentrica",
+   "nome": "Koine 4 Evo Hi-Flow",
+   "descrizione": "Pompa miscelatrice trifase a ciclo continuo ad alta portata. Capacità tramoggia: 140 l.",
+   "url": "https://www.imergroup.com/it/prodotto/koine-4-evo-hi-flow/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Intonacatrici - pompe a vite eccentrica",
+   "nome": "Koine 35 Evo",
+   "descrizione": "Pompa spruzzatrice e miscelatrice monofase a ciclo continuo. Capacità tramoggia: 140 l.",
+   "url": "https://www.imergroup.com/it/prodotto/koine-35-evo/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Intonacatrici - pompe a vite eccentrica",
+   "nome": "Koine 3.1",
+   "descrizione": "Pompa miscelatrice monofase a ciclo continuo. Capacità tramoggia: 75 l.",
+   "url": "https://www.imergroup.com/it/prodotto/koine-3-1/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Intonacatrici - pompe a vite eccentrica",
+   "nome": "Storm Plus",
+   "descrizione": "Sistema di trasporto pneumatico per malte premiscelate secche.",
+   "url": "https://www.imergroup.com/it/prodotto/storm-plus/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Intonacatrici - pompe a vite eccentrica",
+   "nome": "Speedy",
+   "descrizione": "Frattazzatrice elettrica per intonaci di granulometria fine/media e per grezzo.",
+   "url": "https://www.imergroup.com/it/prodotto/speedy/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Intonacatrici - pompe a vite eccentrica",
+   "nome": "Small 50 Evo",
+   "descrizione": "Pompa a vite eccentrica polivalente, intonacatrice, stuccatrice/finitrice. Capacità tramoggia: 50 l.",
+   "url": "https://www.imergroup.com/it/prodotto/small-50-evo/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Intonacatrici - pompe a vite eccentrica",
+   "nome": "Mighty Small 50 Plus",
+   "descrizione": "Pompa a vite eccentrica polivalente, intonacatrice, stuccatrice/finitrice/pompa airless. Capacità tramoggia: 50 l.",
+   "url": "https://www.imergroup.com/it/prodotto/mighty-small-50-plus/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Intonacatrici - pompe a vite eccentrica",
+   "nome": "S 50 Airless",
+   "descrizione": "Sistema di spruzzatura a vite eccentrica ad alta pressione. Capacità tramoggia: 50 l.",
+   "url": "https://www.imergroup.com/it/prodotto/s-50-airless/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Intonacatrici - pompe a vite eccentrica",
+   "nome": "Step 120 Monofase",
+   "descrizione": "Pompa intonacatrice a vite eccentrica. Monofase. Capacità tramoggia: 120 l.",
+   "url": "https://www.imergroup.com/it/prodotto/step-120-monofase/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Intonacatrici - pompe a vite eccentrica",
+   "nome": "Step 120 Trifase",
+   "descrizione": "Pompa intonacatrice a vite eccentrica. Trifase. Capacità tramoggia: 120 l.",
+   "url": "https://www.imergroup.com/it/prodotto/step-120-trifase/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Intonacatrici - pompe a vite eccentrica",
+   "nome": "Prestige EVO",
+   "descrizione": "Pompa intonacatrice a vite eccentrica. Motore diesel. Capacità tramoggia: 200 l.",
+   "url": "https://www.imergroup.com/it/prodotto/prestige/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Intonacatrici - pompe a vite eccentrica",
+   "nome": "Prestige CL",
+   "descrizione": "Pompa intonacatrice a vite eccentrica. Motore diesel. Capacità tramoggia: 200 l. Per pompaggio di calcestruzzi predosati con granulometria fino a 16 mm.",
+   "url": "https://www.imergroup.com/it/prodotto/prestige-cl/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Trasportatori per sottofondi",
+   "nome": "Step 120 A Trifase",
+   "descrizione": "Pompa a vite eccentrica. Trifase. Capacità tramoggia: 120 l.",
+   "url": "https://www.imergroup.com/it/prodotto/step-120-a-trifase/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Trasportatori per sottofondi",
+   "nome": "Mover 270D Evo",
+   "descrizione": "Trasportatore pneumatico per sottofondi tradizionali e premiscelati. Capacità serbatoio 270 l. Motore diesel Stage 5.",
+   "url": "https://www.imergroup.com/it/prodotto/mover-270d-evo/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Trasportatori per sottofondi",
+   "nome": "Mover 190E Evo – 270E",
+   "descrizione": "Trasportatori pneumatici per massetti. Capacità serbatoio 270 l. Versioni monofase e trifase.",
+   "url": "https://www.imergroup.com/it/prodotto/mover-190e-evo-270e/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Pompe per calcestruzzo e sistemi di distribuzione",
+   "nome": "Booster 15",
+   "descrizione": "Pompa bicilindrica a pistoni. Motore diesel. Capacità tramoggia: 240 l.",
+   "url": "https://www.imergroup.com/it/prodotto/booster-15/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Pompe per calcestruzzo e sistemi di distribuzione",
+   "nome": "Booster 50",
+   "descrizione": "Pompa bicilindrica a pistoni. Motore diesel. Capacità tramoggia: 350 l.",
+   "url": "https://www.imergroup.com/it/prodotto/booster-50/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Pompe per calcestruzzo e sistemi di distribuzione",
+   "nome": "Gerris 800",
+   "descrizione": "Braccio di distribuzione calcestruzzo cingolato. Versione a benzina con motorizzazione elettrica ausiliaria e versione a batterie litio.",
+   "url": "https://www.imergroup.com/it/prodotto/gerris-800/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Access",
+   "categoria": "Cingolate",
+   "nome": "Im R 13 T",
+   "descrizione": "Piattaforma cingolata con braccio telescopico. Altezza max di lavoro 13 m.",
+   "url": "https://www.imergroup.com/it/prodotto/im-r-13-t/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Access",
+   "categoria": "Cingolate",
+   "nome": "IM R 15 DA PRO",
+   "descrizione": "Piattaforma cingolata con braccio a doppia articolazione. Altezza max di lavoro 15 m.",
+   "url": "https://www.imergroup.com/it/prodotto/im-r-15-da-pro/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Access",
+   "categoria": "Cingolate",
+   "nome": "IM R 18 SA PRO – IM R 18 SA",
+   "descrizione": "Piattaforma cingolata con braccio a singola articolazione. Altezza max di lavoro 18 m.",
+   "url": "https://www.imergroup.com/it/prodotto/im-r-18-sa-pro-im-r-18-sa/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Access",
+   "categoria": "Cingolate",
+   "nome": "IM R 20 DA",
+   "descrizione": "Piattaforma cingolata con braccio a doppia articolazione. Altezza max di lavoro 20 m.",
+   "url": "https://www.imergroup.com/it/prodotto/im-r-20-da/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Access",
+   "categoria": "Cingolate",
+   "nome": "Im R 23 Da Pro",
+   "descrizione": "Piattaforma cingolata con braccio a doppia articolazione. Altezza max di lavoro 23 m.",
+   "url": "https://www.imergroup.com/it/prodotto/im-r-23-da-pro/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Access",
+   "categoria": "Cingolate",
+   "nome": "IM C 25 DT",
+   "descrizione": "Piattaforma cingolata con braccio doppio telescopico. Altezza max di lavoro 25 m.",
+   "url": "https://www.imergroup.com/it/prodotto/im-c-25-dt/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Access",
+   "categoria": "Cingolate",
+   "nome": "IM C 28 DT",
+   "descrizione": "Piattaforma cingolata con braccio doppio telescopico. Altezza max di lavoro 28 m.",
+   "url": "https://www.imergroup.com/it/prodotto/im-c-28-dt/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Access",
+   "categoria": "Cingolate",
+   "nome": "IM R 30 DT",
+   "descrizione": "Piattaforma cingolata con braccio doppio telescopico. Altezza max di lavoro 30 m.",
+   "url": "https://www.imergroup.com/it/prodotto/im-r-30-dt/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Access",
+   "categoria": "Cingolate",
+   "nome": "IM C 30 DT",
+   "descrizione": "Piattaforma cingolata con braccio doppio telescopico. Altezza max di lavoro 30 m.",
+   "url": "https://www.imergroup.com/it/prodotto/im-c-30-dt/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Access",
+   "categoria": "Cingolate",
+   "nome": "IM C 37 DT",
+   "descrizione": "Piattaforma cingolata con braccio doppio telescopico. Altezza max di lavoro 37 m.",
+   "url": "https://www.imergroup.com/it/prodotto/im-c-37-dt/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Access",
+   "categoria": "Cingolate",
+   "nome": "IM C 40 DT",
+   "descrizione": "Piattaforma cingolata con braccio doppio telescopico. Altezza max di lavoro 40 m.",
+   "url": "https://www.imergroup.com/it/prodotto/im-c-40-dt/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Access",
+   "categoria": "Miniscissor",
+   "nome": "Im 4080 – Im 5080",
+   "descrizione": "Piattaforme miniscissor. Altezza max di lavoro 6,9 m. Per uso interno/esterno.",
+   "url": "https://www.imergroup.com/it/prodotto/im-4080-im-5080/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Access",
+   "categoria": "Forbici elettriche",
+   "nome": "Serie Im 80 Ac",
+   "descrizione": "Piattaforme a forbice elettriche. Altezza max di lavoro 9,2 m. Per uso interno/esterno.",
+   "url": "https://www.imergroup.com/it/prodotto/serie-im-80-ac/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Access",
+   "categoria": "Forbici elettriche",
+   "nome": "Serie Im 90 Ac",
+   "descrizione": "Piattaforme a forbice elettriche. Altezza max di lavoro 14 m. Per uso interno/esterno.",
+   "url": "https://www.imergroup.com/it/prodotto/serie-im-90-ac/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Access",
+   "categoria": "Forbici elettriche",
+   "nome": "Serie Im 122 Ac",
+   "descrizione": "Piattaforme a forbice elettriche. Altezza max di lavoro 15,9 m. Per uso interno/esterno.",
+   "url": "https://www.imergroup.com/it/prodotto/serie-im-122-ac/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Access",
+   "categoria": "Forbici diesel-elettriche",
+   "nome": "Serie Im 180",
+   "descrizione": "Piattaforme a forbice diesel-elettriche. Altezza max di lavoro 12,80 / 14,80 m. Per uso interno/esterno.",
+   "url": "https://www.imergroup.com/it/prodotto/serie-im-180/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Access",
+   "categoria": "Forbici diesel-elettriche",
+   "nome": "Serie Im 220",
+   "descrizione": "Piattaforme a forbice diesel-elettriche. Altezza max di lavoro 16,20 / 19,00 m. Per uso interno/esterno.",
+   "url": "https://www.imergroup.com/it/prodotto/serie-im-220/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Autobetoniere",
+   "nome": "Autobetoniere",
+   "descrizione": "Vasta gamma di autobetoniere specifiche per il mercato italiano. Grandi performance e totale rispetto delle normative.",
+   "url": "https://www.imergroup.com/it/prodotto/autobetoniere/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Autobetoniere",
+   "nome": "Standard Truck Mixers",
+   "descrizione": "La più ampia gamma di autobetoniere sul mercato, grandi prestazioni e totale rispetto delle normative.",
+   "url": "https://www.imergroup.com/it/prodotto/standard-truck-mixers/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Autobetoniere",
+   "nome": "Semitrailer Truck Mixers",
+   "descrizione": "Queste particolari betoniere per semirimorchio sono estremamente flessibili ed autonome nel funzionamento.",
+   "url": "https://www.imergroup.com/it/prodotto/semitrailer-truck-mixers/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Autobetoniere",
+   "nome": "AUTOBETONIERE SUPER LEGGERE",
+   "descrizione": "La più ampia gamma di autobetoniere superleggere sul mercato, grandi prestazioni e totale rispetto delle normative – da 3 a 14 m3.",
+   "url": "https://www.imergroup.com/it/prodotto/autobetonieresuper-leggere/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Autobetoniere",
+   "nome": "Truck Mixers scarrabili",
+   "descrizione": "La nostra gamma di autobetoniere è disponibile anche in VARIE versioni scarrabili.",
+   "url": "https://www.imergroup.com/it/prodotto/truck-mixers-scarrabili/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti self-service",
+   "nome": "ORUSELF 500",
+   "descrizione": "Impianto autonomo per la produzione e vendita di calcestruzzo asciutto e semiasciutto in modalità self service.",
+   "url": "https://www.imergroup.com/it/prodotto/oruself-500/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti RMC orizzontali",
+   "nome": "Oruday 70 L",
+   "descrizione": "ORU DAY 70L con gruppo di stoccaggio LOGIK WL equipaggiato con mescolatrice planetaria ORU MS 2250/1500S e relativo SKIP. Ideale per la produzione di calcestruzzo preconfezionato per opere edili e strutturali.",
+   "url": "https://www.imergroup.com/it/prodotto/oruday-70-l/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti RMC orizzontali",
+   "nome": "Oruday 100-110-125-130 L",
+   "descrizione": "Gli impianti ORU DAY 100 110 125 130L dotati di gruppo di stoccaggio LOGIK WL sono equipaggiati con la gamma di mescolatori a doppio asse orizzontale ORU e relativi SKIP. Sono ideali per la produzione di calcestruzzo preconfezionato per l’edilizia e opere strutturali in cantieri che devono garantire elevate prestazioni.",
+   "url": "https://www.imergroup.com/it/prodotto/oruday-100-110-125-130-l/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti RMC orizzontali",
+   "nome": "Oruday 100-110-125-130 B",
+   "descrizione": "Gli impianti ORU DAY 100 110 125 130B dotati di gruppo di stoccaggio LOGIK WB sono equipaggiati con la gamma di mescolatori a doppio asse orizzontale ORU e relativi SKIP. Sono ideali per la produzione di calcestruzzo preconfezionato per l’edilizia e opere strutturali in cantieri che devono garantire elevate prestazioni.",
+   "url": "https://www.imergroup.com/it/prodotto/oruday-100-110-125-130-b/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti RMC orizzontali",
+   "nome": "Orudnk 80-100-120-130 L",
+   "descrizione": "ORU DNK è una vastissima gamma di impianti per la produzione di calcestruzzo preconfezionato destinato alla vendita e o alla realizzazione di grandi opere.",
+   "url": "https://www.imergroup.com/it/prodotto/orudnk-80-100-120-130-l/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti RMC orizzontali",
+   "nome": "Orudnk 80-100-120-130 B",
+   "descrizione": "ORU DNK è una vastissima gamma di impianti per la produzione di calcestruzzo preconfezionato destinato alla vendita e o alla realizzazione di grandi opere.",
+   "url": "https://www.imergroup.com/it/prodotto/orudnk-80-100-120-130-b/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti RMC orizzontali",
+   "nome": "Orumultis 55 S-M-B",
+   "descrizione": "Abbinato ai gruppi mobili di stoccaggio CUBE S-M- o B, ORU MULTIS 55 diventa ancora più mobile e versatile. Equipaggiato con mescolatrice planetaria ORU MS 2500/1000A e relativo SKIP. Ideale per la produzione di calcestruzzo preconfezionato per opere edili e strutturali in cantieri temporanei e con spazi limitati.",
+   "url": "https://www.imergroup.com/it/prodotto/orumultis-55-s-m-b/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti RMC orizzontali",
+   "nome": "Orumultis 55 L",
+   "descrizione": "ORU MULTIS 55L con gruppo di stoccaggio LOGIK WL equipaggiato con mescolatrice planetaria ORU MS 2500/1000A e relativo SKIP. Ideale per la produzione di calcestruzzo preconfezionato per opere edili e strutturali.",
+   "url": "https://www.imergroup.com/it/prodotto/orumultis-55-l/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti RMC orizzontali",
+   "nome": "Orulk 100-120-125-130L",
+   "descrizione": "ORULK è una vastissima gamma di impianti per la produzione di calcestruzzo preconfezionato destinato alla vendita e o alla realizzazione di grandi opere.",
+   "url": "https://www.imergroup.com/it/prodotto/orulk-100-120-125-130l/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti RMC orizzontali",
+   "nome": "Orulk 100-120-125-130B",
+   "descrizione": "ORULK è una vastissima gamma di impianti per la produzione di calcestruzzo preconfezionato destinato alla vendita e o alla realizzazione di grandi opere.",
+   "url": "https://www.imergroup.com/it/prodotto/orulk-100-120-125-130b/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti RMC orizzontali",
+   "nome": "Orulk 150D B",
+   "descrizione": "ORU LKD B è una variante della gamma di impianti LK di IMER pensata per l’accesso di due autobetoniere contemporaneamente ottimizzando i tempi di ciclo per grandi volumi di calcestruzzo.",
+   "url": "https://www.imergroup.com/it/prodotto/orulk-150d-b/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti RMC monoblocco",
+   "nome": "Oruoneday 75",
+   "descrizione": "Impianto di betonaggio monoblocco con mescolatore a doppio asse per cicli da 2,5 m3 e capacità produttiva di105 m3/h.",
+   "url": "https://www.imergroup.com/it/prodotto/oruoneday-75/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti RMC monoblocco",
+   "nome": "Oruoneday 105",
+   "descrizione": "Impianto di betonaggio monoblocco con mescolatore a doppio asse per cicli da 2,5 m3 e capacità produttiva di105 m3/h.",
+   "url": "https://www.imergroup.com/it/prodotto/oruoneday-105/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti RMC verticali",
+   "nome": "Oruzenith Mid6",
+   "descrizione": "ZENITH MID6 è il più piccolo della gamma è una soluzione per la produzione di calcestruzzo di qualità per il ready mix e per la prefabbricazione. Si distingue per il minor spazio necessario di installazione e per la maggiore capacità produttiva rispetto ad impianti orizzontali. Il diametro contenuto lo rende adatto a cantieri dove spazio è un fattore limitante.",
+   "url": "https://www.imergroup.com/it/prodotto/oruzenith-mid6/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti RMC verticali",
+   "nome": "Oruzenith Mid8",
+   "descrizione": "ZENITH MID8 è un impianto a torre che con un massimo di 16 scomparti può stoccare fino a 780 m3 di inerti. È una soluzione ideale per la produzione di calcestruzzo di qualità per il ready mix e per la prefabbricazione. La grande autonomia e l’elevata capacità produttiva sono i suoi punti forza.",
+   "url": "https://www.imergroup.com/it/prodotto/oruzenith-mid8/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti RMC verticali",
+   "nome": "Oruzenith Big10",
+   "descrizione": "ZENITH BIG10 è il più grande della gamma è la soluzione ideale per la produzione di calcestruzzo di qualità per il ready mix e per la prefabbricazione in cantieri dove la grande capacità produttiva e di autonomia sono un fattore determinante. Può essere configurato con un massimo di 18 scomparti e può stoccare fino a 1450 m3 di inerti. Si distingue per il notevole risparmio di spazio necessario rispetto ad impianti orizzontali di pari o minore capacità.",
+   "url": "https://www.imergroup.com/it/prodotto/oruzenith-big10/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti a raggio raschiante",
+   "nome": "Btk 508",
+   "descrizione": "Impianto a raggio raschiante BTK 508 completamente autonomo a funzionamento continuo. Capacità produttiva di 500 litri calcestruzzo reso per ciclo.",
+   "url": "https://www.imergroup.com/it/prodotto/btk-508/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti a raggio raschiante",
+   "nome": "Btk 1008",
+   "descrizione": "Impianto a raggio raschiante BTK 1008 completamente autonomo a funzionamento continuo. Capacità produttiva di 1000 litri calcestruzzo reso per ciclo.",
+   "url": "https://www.imergroup.com/it/prodotto/btk-1008/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti a raggio raschiante",
+   "nome": "Btk 1500E",
+   "descrizione": "Impianto a raggio raschiante BTK 1500E completamente autonomo a funzionamento continuo. Capacità produttiva di 1500 litri calcestruzzo reso per ciclo.",
+   "url": "https://www.imergroup.com/it/prodotto/btk1500e/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti dry mobili",
+   "nome": "Oru Just 60",
+   "descrizione": "Oru JUST è un impianto di betonaggio estremamente mobile per caricamento a secco che genera cicli da 7m³.",
+   "url": "https://www.imergroup.com/it/prodotto/oru-just-60/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti dry mobili",
+   "nome": "Oru Ready 1208",
+   "descrizione": "ORUREADY 1208 è un impianto mobile per caricamento a secco con capacità di 120 m3/h",
+   "url": "https://www.imergroup.com/it/prodotto/oru-ready-1208/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Macchine per la distribuzione",
+   "nome": "Speedcast 5.0",
+   "descrizione": "SPEEDCAST 5.0 è un veicolo speciale per il trasporto e la posa in opera del calcestruzzo in casseri e stampi nel settore della prefabbricazione.",
+   "url": "https://www.imergroup.com/it/prodotto/speedcast-5-0/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Macchine per la distribuzione",
+   "nome": "Orufly",
+   "descrizione": "Il sistema di distribuzione aerea ORUFLY sfrutta al massimo la capacità produttiva dell’impianto riducendo significativamente i costi di movimentazione e trasporto del calcestruzzo all’interno dello stabilimento",
+   "url": "https://www.imergroup.com/it/prodotto/orufly/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti orizzontali precast",
+   "nome": "Rome Cz",
+   "descrizione": "Gli impianti orizzontali ORU ROME CZ (capacità di stoccaggio da 54 m3 in su totalmente modulare) sono un sistema completamente modulare abbinabile a tutte le soluzioni per la mescolazione e la distribuzione.",
+   "url": "https://www.imergroup.com/it/prodotto/rome-cz/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti orizzontali precast",
+   "nome": "Logik Wb",
+   "descrizione": "Gli impianti orizzontali ORU LOGIK WB (capacità di stoccaggio da 72 a 352 m3) sono un sistema modulare abbinabile a tutte le soluzioni per la mescolazione e la distribuzione.",
+   "url": "https://www.imergroup.com/it/prodotto/logik-wb/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti orizzontali precast",
+   "nome": "Logik Wl",
+   "descrizione": "Gli impianti orizzontali ORU LOGIK WL (capacità di stoccaggio da 65 a 210 m3) sono un sistema modulare abbinabile a tutte le soluzioni per la mescolazione e la distribuzione.",
+   "url": "https://www.imergroup.com/it/prodotto/logik-wl/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti a raggio-precast",
+   "nome": "Btk 1500P",
+   "descrizione": "Impianto a raggio raschiante BTK 1500P completamente autonomo con mescolatrice planetaria. Capacità produttiva di 1000 litri calcestruzzo reso per ciclo.",
+   "url": "https://www.imergroup.com/it/prodotto/btk-1500p/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Impianti a raggio-precast",
+   "nome": "Btk 750P",
+   "descrizione": "Impianto a raggio raschiante BTK 750P completamente autonomo con mescolatrice planetaria. Capacità produttiva di 500 litri calcestruzzo reso per ciclo.",
+   "url": "https://www.imergroup.com/it/prodotto/btk-750p/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Vibroformatrici",
+   "nome": "VIBROCAST 1000",
+   "descrizione": "È la più piccola della gamma, adatta per la produzione di manufatti di piccole dimensioni e ideale per operari in spazi ridotti. Può produrre elementi in calcestruzzo con un peso massimo di 2.000 kg e dimensioni massime di 1500 x 1400 h1050 mm.",
+   "url": "https://www.imergroup.com/it/prodotto/vibrocast-1000/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Vibroformatrici",
+   "nome": "VIBROCAST 2000",
+   "descrizione": "È in grado di produrre elementi in calcestruzzo con un peso massimo di 3.600 kg e dimensioni massime di 2000 x 2000 h1350 mm.",
+   "url": "https://www.imergroup.com/it/prodotto/vibrocast-2000/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Vibroformatrici",
+   "nome": "VIBROCAST 3000",
+   "descrizione": "È in grado di produrre elementi in calcestruzzo con un peso massimo di 3.600 kg e dimensioni massime di 3000 x 2000 h1350 mm.",
+   "url": "https://www.imergroup.com/it/prodotto/vibrocast-3000/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Vibroformatrici",
+   "nome": "VIBROCAST 4000",
+   "descrizione": "La più grande della gamma, è in grado di produrre elementi in calcestruzzo con un peso massimo di 3.600 kg e dimensioni massime di 4000 x 2000 h1350 mm.",
+   "url": "https://www.imergroup.com/it/prodotto/vibrocast-4000/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Vibroformatrici",
+   "nome": "Impianto Automatico",
+   "descrizione": "IMER è in grado di progettare, produrre e fornire i sistemi più avanzati di installazioni di impianti fissi, con le soluzioni più innovative al mondo.",
+   "url": "https://www.imergroup.com/it/prodotto/impianto-automatico/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Vibroformatrici",
+   "nome": "Stampi",
+   "descrizione": "IMER propone stampi dedicati principalmente alla tecnologia di sformatura continua mediante vibrosformatrici, vibropresse e blocchiere, utilizzando quindi cemento asciutto o semiasciutto.",
+   "url": "https://www.imergroup.com/it/prodotto/stampi-vibroformatrici/",
+   "accessorio": true
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Mescolazione",
+   "nome": "Oru Md",
+   "descrizione": "Mescolatori a doppio asse con capacità produttiva da 2000 a 3350 litri di calcestruzzo reso per ciclo.",
+   "url": "https://www.imergroup.com/it/prodotto/oru-md/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Mescolazione",
+   "nome": "Oru Ms",
+   "descrizione": "Mecolatrici planetarie con capacità produttiva da 0,5 a 2,5 m3 di calcestruzzo reso per ciclo.",
+   "url": "https://www.imergroup.com/it/prodotto/oru-ms/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Sistemi di gestione e connettività",
+   "nome": "IMERVIEW sistemi per la connettività",
+   "descrizione": "One Software, Infinite Solutions.",
+   "url": "https://www.imergroup.com/it/prodotto/imerview-sistemi-per-la-connettivita/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Sistemi di gestione e connettività",
+   "nome": "SISTEMI DI GESTIONE PER LA PREFABBRICAZIONE",
+   "descrizione": "Sistemi Software personalizzati per l’automazione dei più avanzati processi di produzione dell’industria della prefabbricazione.",
+   "url": "https://www.imergroup.com/it/prodotto/sistemi-di-gestione-per-la-prefabbricazione/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Sistemi di gestione e connettività",
+   "nome": "SISTEMI DI GESTIONE PER RMC",
+   "descrizione": "Le unità di gestione di IMER GROUP per le centrali di betonaggio sono sistemi “user friendly”",
+   "url": "https://www.imergroup.com/it/prodotto/sistemi-di-gestione-per-rmc/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Concrete",
+   "categoria": "Sistemi di gestione e connettività",
+   "nome": "UNITÀ DI GESTIONE MULTIFORMULA EPS 2100-BEW",
+   "descrizione": "Le unità di gestione di IMER GROUP per impianti di betonaggio a raggio raschiante sono sistemi “user friendly”",
+   "url": "https://www.imergroup.com/it/prodotto/unita-di-gestione-multiformula-eps-2100-bew/",
+   "accessorio": false
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Accessori Intonacatrici - Pompe PRO-TEK LINE",
+   "nome": "Statori/Rotori Serie D – Macchine Trifase",
+   "descrizione": "",
+   "url": "https://www.imergroup.com/it/prodotto/statori-rotori-serie-d-macchine-trifase/",
+   "accessorio": true
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Accessori Intonacatrici - Pompe PRO-TEK LINE",
+   "nome": "Statori/Rotori Serie D – Macchine Monofase",
+   "descrizione": "",
+   "url": "https://www.imergroup.com/it/prodotto/statori-rotori-serie-d-macchine-monofase/",
+   "accessorio": true
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Accessori Intonacatrici - Pompe PRO-TEK LINE",
+   "nome": "Statori/Rotori Serie R",
+   "descrizione": "",
+   "url": "https://www.imergroup.com/it/prodotto/statori-rotori-serie-r/",
+   "accessorio": true
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Accessori Intonacatrici - Pompe PRO-TEK LINE",
+   "nome": "Statori/Rotori di grandi dimensioni",
+   "descrizione": "",
+   "url": "https://www.imergroup.com/it/prodotto/statori-rotori-di-grandi-dimensioni/",
+   "accessorio": true
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Accessori Intonacatrici - Pompe PRO-TEK LINE",
+   "nome": "Miscelatori",
+   "descrizione": "",
+   "url": "https://www.imergroup.com/it/prodotto/miscelatori/",
+   "accessorio": true
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Accessori Intonacatrici - Pompe PRO-TEK LINE",
+   "nome": "Lance",
+   "descrizione": "",
+   "url": "https://www.imergroup.com/it/prodotto/lance/",
+   "accessorio": true
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Accessori Intonacatrici - Pompe PRO-TEK LINE",
+   "nome": "Deflettori",
+   "descrizione": "",
+   "url": "https://www.imergroup.com/it/prodotto/deflettori/",
+   "accessorio": true
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Accessori Intonacatrici - Pompe PRO-TEK LINE",
+   "nome": "Spugne/Raccordi lavaggio",
+   "descrizione": "",
+   "url": "https://www.imergroup.com/it/prodotto/spugne-raccordi-lavaggio/",
+   "accessorio": true
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Accessori Intonacatrici - Pompe PRO-TEK LINE",
+   "nome": "Tubi betoncino/ Raccordi",
+   "descrizione": "",
+   "url": "https://www.imergroup.com/it/prodotto/tubi-betoncino-raccordi/",
+   "accessorio": true
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Accessori Intonacatrici - Pompe PRO-TEK LINE",
+   "nome": "Tubi aria/Misuratore pressione",
+   "descrizione": "",
+   "url": "https://www.imergroup.com/it/prodotto/tubi-aria-misuratore-pressione/",
+   "accessorio": true
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Accessori Intonacatrici - Pompe PRO-TEK LINE",
+   "nome": "Cuffia insufflamento",
+   "descrizione": "",
+   "url": "https://www.imergroup.com/it/prodotto/cuffia-insufflamento/",
+   "accessorio": true
+  },
+  {
+   "gruppo": "Equipment",
+   "categoria": "Accessori Intonacatrici - Pompe PRO-TEK LINE",
+   "nome": "Tubi trasportatori sottofondi / Raccordi",
+   "descrizione": "",
+   "url": "https://www.imergroup.com/it/prodotto/tubi-trasportatori-sottofondi-raccordi/",
+   "accessorio": true
+  }
+ ]
+}

@@ -1,0 +1,242 @@
+"""Database SQLite: schema, caricamento dell'archivio di prova, lettura e scrittura."""
+import json
+import sqlite3
+from datetime import datetime
+from pathlib import Path
+
+import motori
+from catalogatore import Catalogatore
+
+QUI = Path(__file__).parent
+AMBIENTI = QUI / "ambienti"
+
+SCHEMA = """
+CREATE TABLE oggetti (
+  id INTEGER PRIMARY KEY, gruppo TEXT NOT NULL, categoria TEXT NOT NULL,
+  nome TEXT NOT NULL UNIQUE, descrizione TEXT, url TEXT, accessorio INTEGER NOT NULL);
+CREATE TABLE clienti (
+  id INTEGER PRIMARY KEY, ragione_sociale TEXT, tipo TEXT, citta TEXT, paese TEXT);
+CREATE TABLE contatti (
+  id INTEGER PRIMARY KEY, cliente_id INTEGER NOT NULL REFERENCES clienti(id),
+  nome TEXT, ruolo TEXT, telefono TEXT NOT NULL UNIQUE);
+CREATE TABLE messaggi (
+  id INTEGER PRIMARY KEY, contatto_id INTEGER NOT NULL REFERENCES contatti(id),
+  testo TEXT NOT NULL, ricevuto_il TEXT NOT NULL,
+  origine TEXT NOT NULL CHECK (origine IN ('archivio','manuale')),
+  stato TEXT NOT NULL CHECK (stato IN ('in_coda','ricevuto')));
+CREATE INDEX messaggi_contatto ON messaggi(contatto_id, ricevuto_il);
+CREATE TABLE catalogazioni (
+  messaggio_id INTEGER PRIMARY KEY REFERENCES messaggi(id) ON DELETE CASCADE,
+  categoria TEXT NOT NULL, priorita TEXT NOT NULL, componente TEXT, matricole TEXT,
+  confidenza REAL, motore TEXT NOT NULL, oggetto_dal_contesto INTEGER NOT NULL DEFAULT 0,
+  corretta_a_mano INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE messaggio_oggetti (
+  messaggio_id INTEGER NOT NULL REFERENCES messaggi(id) ON DELETE CASCADE,
+  oggetto_id INTEGER NOT NULL REFERENCES oggetti(id),
+  PRIMARY KEY (messaggio_id, oggetto_id));
+CREATE TABLE note (
+  id TEXT PRIMARY KEY, tipo TEXT NOT NULL, titolo TEXT NOT NULL, file TEXT NOT NULL,
+  corpo TEXT NOT NULL, appunti TEXT NOT NULL DEFAULT '');
+CREATE VIRTUAL TABLE indice_testo USING fts5(
+  tipo UNINDEXED, rif UNINDEXED, titolo, testo, tokenize = "unicode61 remove_diacritics 2");
+CREATE TABLE embedding (
+  tipo TEXT NOT NULL, rif TEXT NOT NULL, motore TEXT NOT NULL, impronta TEXT NOT NULL,
+  vettore BLOB NOT NULL, PRIMARY KEY (tipo, rif, motore));
+CREATE TABLE impostazioni (chiave TEXT PRIMARY KEY, valore TEXT NOT NULL);
+INSERT INTO impostazioni VALUES ('analisi','regole'), ('embedding','parole');
+"""
+
+
+def _json(cartella, nome):
+    return json.loads((Path(cartella) / nome).read_text(encoding="utf-8"))
+
+
+class Archivio:
+    def __init__(self, percorso, cartella=AMBIENTI / "imer"):
+        self.cartella = cartella
+        self.ambiente = _json(cartella, "ambiente.json")
+        self.db = sqlite3.connect(percorso, check_same_thread=False)
+        self.db.row_factory = sqlite3.Row
+        self.db.execute("PRAGMA foreign_keys = ON")
+        if not self.db.execute("SELECT 1 FROM sqlite_master WHERE name='messaggi'").fetchone():
+            self._crea()
+        self._elenco_oggetti = self._righe("SELECT id, nome FROM oggetti WHERE accessorio = 0")
+        self.catalogatore = Catalogatore(self.ambiente, self._righe("SELECT id, nome FROM oggetti"))
+        self.versione = 0  # cresce a ogni modifica: dice al second brain quando rifarsi
+
+    # --- impostazioni ----------------------------------------------------
+
+    def impostazione(self, chiave):
+        return self.db.execute("SELECT valore FROM impostazioni WHERE chiave=?", (chiave,)).fetchone()[0]
+
+    def imposta(self, chiave, valore):
+        ammessi = {"analisi": motori.ANALISI, "embedding": motori.EMBEDDING}[chiave]
+        if valore not in ammessi:
+            raise ValueError(valore)
+        with self.db:
+            self.db.execute("UPDATE impostazioni SET valore=? WHERE chiave=?", (valore, chiave))
+        self.versione += 1
+
+    def _righe(self, sql, *args):
+        return [dict(r) for r in self.db.execute(sql, args)]
+
+    def _crea(self):
+        with self.db:
+            self.db.executescript(SCHEMA)
+            for m in _json(self.cartella, "oggetti.json")["oggetti"]:
+                self.db.execute(
+                    "INSERT INTO oggetti (gruppo,categoria,nome,descrizione,url,accessorio) VALUES (?,?,?,?,?,?)",
+                    (m["gruppo"], m["categoria"], m["nome"], m["descrizione"], m["url"], m["accessorio"]))
+            for c in _json(self.cartella, "clienti.json")["clienti"]:
+                self.db.execute("INSERT INTO clienti VALUES (?,?,?,?,?)",
+                                (c["id"], c["ragione_sociale"], c["tipo"], c["citta"], c["paese"]))
+                for p in c["contatti"]:
+                    self.db.execute("INSERT INTO contatti VALUES (?,?,?,?,?)",
+                                    (p["id"], c["id"], p["nome"], p["ruolo"], f"+39 000 000 {p['id']:04d}"))
+            for m in _json(self.cartella, "messaggi.json")["messaggi"]:
+                self.db.execute("INSERT INTO messaggi VALUES (?,?,?,?,'archivio','in_coda')",
+                                (m["id"], m["contatto_id"], m["testo"], m["ricevuto_il"]))
+
+    # --- ricezione -------------------------------------------------------
+
+    def _precedente(self, contatto_id, messaggio_id, quando):
+        r = self.db.execute(
+            """SELECT m.id, m.testo, m.ricevuto_il, c.categoria, c.priorita FROM messaggi m
+               JOIN catalogazioni c ON c.messaggio_id = m.id
+               WHERE m.contatto_id = ? AND m.id <> ? AND m.ricevuto_il <= ?
+                 AND EXISTS (SELECT 1 FROM messaggio_oggetti x WHERE x.messaggio_id = m.id)
+               ORDER BY m.ricevuto_il DESC LIMIT 1""", (contatto_id, messaggio_id, quando)).fetchone()
+        if not r:
+            return None
+        ore = (datetime.fromisoformat(quando) - datetime.fromisoformat(r["ricevuto_il"])).total_seconds() / 3600
+        if ore > self.ambiente["giorni_contesto"] * 24:
+            return None
+        oggetti = [x["oggetto_id"] for x in self._righe(
+            "SELECT oggetto_id FROM messaggio_oggetti WHERE messaggio_id = ?", r["id"])]
+        return {"oggetti": oggetti, "testo": r["testo"],
+                "categoria": r["categoria"], "priorita": r["priorita"], "ore": ore}
+
+    def _analizza(self, messaggio_id):
+        """Cataloga un messaggio con il motore scelto e salva il risultato."""
+        m = self.db.execute("SELECT * FROM messaggi WHERE id = ?", (messaggio_id,)).fetchone()
+        prima = self._precedente(m["contatto_id"], m["id"], m["ricevuto_il"])
+        motore = self.impostazione("analisi")
+        if motore == "regole":
+            c = self.catalogatore.cataloga(m["testo"], prima)
+        else:
+            c = motori.analizza_con_modello(motore, self.ambiente, self._elenco_oggetti,
+                                            self.catalogatore.oggetti, m["testo"], prima)
+        self.db.execute(
+            "INSERT OR REPLACE INTO catalogazioni VALUES (?,?,?,?,?,?,?,?,0)",
+            (messaggio_id, c["categoria"], c["priorita"], c["componente"],
+             ", ".join(c["matricole"]) or None, c["confidenza"], motore, c["dal_contesto"]))
+        self._collega(messaggio_id, c["oggetti"])
+        self.versione += 1
+
+    def _ricevi(self, messaggio_id):
+        self._analizza(messaggio_id)
+        self.db.execute("UPDATE messaggi SET stato='ricevuto' WHERE id = ?", (messaggio_id,))
+
+    def rianalizza_dopo(self, messaggio_id):
+        """Ricataloga il primo messaggio dopo quello indicato, saltando le correzioni a mano."""
+        with self.db:
+            r = self.db.execute(
+                """SELECT m.id FROM messaggi m JOIN catalogazioni c ON c.messaggio_id = m.id
+                   WHERE m.id > ? AND c.corretta_a_mano = 0 ORDER BY m.id LIMIT 1""", (messaggio_id,)).fetchone()
+            if not r:
+                return None
+            self._analizza(r["id"])
+            return r["id"]
+
+    def _collega(self, messaggio_id, oggetti):
+        self.db.execute("DELETE FROM messaggio_oggetti WHERE messaggio_id = ?", (messaggio_id,))
+        self.db.executemany("INSERT INTO messaggio_oggetti VALUES (?,?)",
+                            [(messaggio_id, x) for x in dict.fromkeys(oggetti)])
+
+    def ricevi_prossimo(self):
+        """Consegna il prossimo messaggio in coda. Ritorna il suo id, o None a coda vuota."""
+        with self.db:
+            r = self.db.execute(
+                "SELECT id FROM messaggi WHERE stato='in_coda' ORDER BY ricevuto_il, id LIMIT 1").fetchone()
+            if not r:
+                return None
+            self._ricevi(r["id"])
+            return r["id"]
+
+    def ricevi_tutti(self):
+        n = 0
+        while self.ricevi_prossimo() is not None:
+            n += 1
+        return n
+
+    def ricomincia(self):
+        """Rimette in coda l'archivio. I messaggi scritti a mano restano."""
+        with self.db:
+            for tabella in ("messaggio_oggetti", "catalogazioni"):
+                self.db.execute(
+                    f"DELETE FROM {tabella} WHERE messaggio_id IN (SELECT id FROM messaggi WHERE origine='archivio')")
+            self.db.execute("UPDATE messaggi SET stato='in_coda' WHERE origine='archivio'")
+        self.versione += 1
+
+    def scrivi(self, contatto_id, testo):
+        with self.db:
+            cur = self.db.execute(
+                "INSERT INTO messaggi (contatto_id,testo,ricevuto_il,origine,stato) VALUES (?,?,?,'manuale','in_coda')",
+                (contatto_id, testo, datetime.now().isoformat(timespec="seconds")))
+            self._ricevi(cur.lastrowid)
+            return cur.lastrowid
+
+    def correggi(self, messaggio_id, categoria, priorita, oggetti):
+        with self.db:
+            cur = self.db.execute(
+                """UPDATE catalogazioni SET categoria=?, priorita=?, corretta_a_mano=1,
+                   oggetto_dal_contesto=0 WHERE messaggio_id=?""", (categoria, priorita, messaggio_id))
+            if not cur.rowcount:
+                raise KeyError(messaggio_id)
+            self._collega(messaggio_id, oggetti)
+        self.versione += 1
+
+    # --- lettura ---------------------------------------------------------
+
+    def messaggi(self):
+        legami = {}
+        for r in self._righe("SELECT * FROM messaggio_oggetti ORDER BY rowid"):
+            legami.setdefault(r["messaggio_id"], []).append(r["oggetto_id"])
+        righe = self._righe(
+            """SELECT m.id, m.contatto_id, m.testo, m.ricevuto_il, m.origine, c.categoria, c.priorita,
+                      c.componente, c.matricole, c.confidenza, c.motore, c.oggetto_dal_contesto, c.corretta_a_mano
+               FROM messaggi m JOIN catalogazioni c ON c.messaggio_id = m.id
+               WHERE m.stato='ricevuto' ORDER BY m.ricevuto_il, m.id""")
+        for r in righe:
+            r["oggetti"] = legami.get(r["id"], [])
+        return righe
+
+    def in_coda(self):
+        return self.db.execute("SELECT COUNT(*) FROM messaggi WHERE stato='in_coda'").fetchone()[0]
+
+    def anagrafica(self):
+        return {
+            "oggetti": self._righe("SELECT * FROM oggetti ORDER BY id"),
+            "contatti": self._righe(
+                """SELECT p.id, p.nome, p.ruolo, p.telefono, p.cliente_id, c.ragione_sociale AS cliente,
+                          c.tipo, c.citta, c.paese FROM contatti p JOIN clienti c ON c.id = p.cliente_id"""),
+        }
+
+
+def valuta(cartella=AMBIENTI / "imer"):
+    """Confronta la catalogazione automatica con quella scritta a mano nell'archivio."""
+    a = Archivio(":memory:", cartella)
+    a.ricevi_tutti()
+    nomi = {m["id"]: m["nome"] for m in a.anagrafica()["oggetti"]}
+    attesi = {m["id"]: m["atteso"] for m in _json(cartella, "messaggi.json")["messaggi"]}
+    esito, errori = {"categoria": 0, "priorita": 0, "oggetti": 0}, []
+    for m in a.messaggi():
+        trovato = {"categoria": m["categoria"], "priorita": m["priorita"],
+                   "oggetti": sorted(nomi[x] for x in m["oggetti"])}
+        atteso = dict(attesi[m["id"]], oggetti=sorted(attesi[m["id"]]["oggetti"]))
+        for campo in esito:
+            if trovato[campo] == atteso[campo]:
+                esito[campo] += 1
+            else:
+                errori.append((m["id"], campo, atteso[campo], trovato[campo], m["testo"]))
+    return len(attesi), esito, errori

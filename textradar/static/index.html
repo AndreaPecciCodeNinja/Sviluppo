@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TextRadar</title>
+<style>
+:root{color-scheme:light;--fondo:#f1f3f2;--carta:#fff;--riga:#d9dedc;--testo:#17211f;--testo2:#56625f;--tenue:#e7ebe9;
+--azione:#17403b;--su-azione:#fff;--scelta:#dcebe7;--bolla:#e2f0e6;--cliente:#257de0;--oggetto:#f47230;--componente:#00b894;--messaggio:#96a19e;
+--alta:#b3261e;--alta-f:#fbe6e4;--barra:#257de0}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--fondo:#101413;--carta:#191919;--riga:#323a38;--testo:#ecf0ee;--testo2:#a2adaa;--tenue:#262c2a;
+--azione:#a9d8ce;--su-azione:#0d201d;--scelta:#233834;--bolla:#1f3327;--cliente:#338ced;--oggetto:#e76624;--componente:#00a888;--messaggio:#74807d;
+--alta:#ff9c94;--alta-f:#43211e;--barra:#338ced}}
+*{box-sizing:border-box}
+a{color:inherit;text-underline-offset:3px}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--fondo);color:var(--testo);font:15px/1.45 "Avenir Next","Segoe UI",Ubuntu,"Helvetica Neue",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--riga);background:var(--carta);border-radius:6px;padding:6px 12px}
+button:hover{border-color:var(--testo2)}button:disabled{opacity:.5;cursor:default}
+button.primo{background:var(--azione);color:var(--su-azione);border-color:var(--azione)}
+button.testo{border:0;background:none;padding:2px 0;text-decoration:underline;text-underline-offset:3px;text-align:left}
+input,select,textarea{border:1px solid var(--riga);background:var(--carta);border-radius:6px;padding:6px 9px;min-width:0}
+:focus-visible{outline:2px solid var(--barra);outline-offset:1px}
+h1,h2,h3{line-height:1.2;margin:0;text-wrap:balance}h2{font-size:20px}h3{font-size:15px}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;padding:10px 18px;background:var(--carta);border-bottom:1px solid var(--riga)}
+header h1{font-size:19px;letter-spacing:-.01em}header h1 span{font-weight:400;color:var(--testo2);margin-left:6px;font-size:15px}
+nav{display:flex;flex-wrap:wrap;gap:2px}nav button{border:0;background:none;padding:7px 11px}nav button[aria-current=page]{background:var(--scelta);font-weight:600}
+.simula{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.simula span{color:var(--testo2);font-variant-numeric:tabular-nums}
+#avviso{padding:9px 18px;background:var(--alta-f);color:var(--alta);display:flex;gap:16px;align-items:center}#avviso[hidden]{display:none}
+main{flex:1;min-height:0;display:flex}main>section{flex:1;min-width:0;min-height:0}main>section[hidden]{display:none!important}
+.muto{color:var(--testo2)}.vuoto{padding:28px 18px;color:var(--testo2)}
+.et{display:inline-block;border-radius:4px;padding:1px 7px;background:var(--tenue);font-size:13px;overflow-wrap:anywhere}.et.alta{background:var(--alta-f);color:var(--alta);font-weight:600}
+/* messaggi */
+#v-messaggi{display:grid;grid-template-columns:minmax(290px,370px) minmax(0,1fr) minmax(270px,320px)}
+.colonna{min-height:0;overflow:auto;border-right:1px solid var(--riga);background:var(--carta)}
+.filtri{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px;position:sticky;top:0;background:var(--carta);border-bottom:1px solid var(--riga);z-index:1}.filtri .largo{grid-column:1/-1}
+.voce{scroll-margin-top:180px;display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--riga);border-radius:0;padding:10px 14px}.voce[aria-pressed=true]{background:var(--scelta)}
+.voce .su{display:flex;justify-content:space-between;gap:8px}.voce .su b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.voce time{color:var(--testo2);font-size:13px;white-space:nowrap}
+.voce p{margin:2px 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.voce .giu{display:flex;flex-wrap:wrap;gap:4px}
+#chat{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--riga)}
+#chat .capo{padding:12px 18px;background:var(--carta);border-bottom:1px solid var(--riga)}#bolle{flex:1;overflow:auto;padding:18px}
+.bolla{display:block;text-align:left;max-width:min(560px,88%);margin:0 0 10px;padding:9px 13px;border:1px solid transparent;border-radius:4px 12px 12px 12px;background:var(--carta);white-space:pre-wrap;overflow-wrap:anywhere}
+.bolla[aria-pressed=true]{background:var(--bolla);border-color:var(--testo2)}.bolla time{display:block;color:var(--testo2);font-size:12px;margin-top:3px}
+#nuovo{display:flex;gap:8px;padding:12px 18px;background:var(--carta);border-top:1px solid var(--riga)}#nuovo textarea{flex:1;resize:none;height:42px}
+#scheda{padding:16px;border-right:0}#scheda label,.campo{display:block;margin:12px 0 4px;color:var(--testo2);font-size:13px}#scheda select,#scheda input{width:100%}
+.chip{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--tenue);border-radius:6px;padding:3px 4px 3px 9px;margin-bottom:4px}.chip button{border:0;background:none;padding:2px 7px}
+.sim{display:block;width:100%;text-align:left;margin-top:6px;font-size:14px}
+/* pagine */
+.pagina{overflow:auto;padding:24px clamp(16px,4vw,48px)}.pagina>*{max-width:1080px}
+.numeri{display:flex;flex-wrap:wrap;gap:12px 44px;margin:16px 0 28px}.numeri b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tabella{overflow-x:auto;margin:10px 0 32px}table{border-collapse:collapse;width:100%;background:var(--carta)}th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--riga);vertical-align:top}th{font-weight:600;color:var(--testo2);font-size:13px}td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.grafici{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px}
+.barra{display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:2px 8px;width:100%;border:0;background:none;padding:5px 0;text-align:left}.barra i{height:10px;background:var(--barra);border-radius:0 4px 4px 0;align-self:center}.barra span{grid-column:1/-1;font-size:14px}.barra em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;line-height:1}.barra:hover i{opacity:.8}
+.cerca{display:flex;gap:8px;margin:14px 0}.cerca input{flex:1}.ris{background:var(--carta);border:1px solid var(--riga);border-radius:8px;padding:12px 16px;margin-bottom:8px}.ris p{margin:4px 0}
+/* grafo */
+#v-grafo{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,330px)}#tela{position:relative;min-height:0;overflow:hidden}#tela canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.sopra{position:absolute;left:14px;top:12px;right:14px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;pointer-events:none}.sopra>*{pointer-events:auto}
+.sopra label{display:flex;gap:6px;align-items:center;background:var(--carta);padding:4px 9px;border-radius:6px;border:1px solid var(--riga);font-size:14px}.segno{width:11px;height:11px;display:inline-block}
+.zoom{position:absolute;right:14px;bottom:14px;display:flex;gap:6px}#nodo{padding:16px;overflow:auto;background:var(--carta);border-left:1px solid var(--riga)}#nodo ul{list-style:none;margin:6px 0 16px;padding:0}#nodo li{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+/* note */
+#v-note{display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr)}#elenco-note{padding:12px}#elenco-note h3{margin:16px 0 4px;color:var(--testo2);font-size:13px}#elenco-note button{display:block;width:100%;text-align:left;border:0;padding:5px 8px}#elenco-note button[aria-current=true]{background:var(--scelta);font-weight:600}#elenco-note input{width:100%}
+#nota{overflow:auto;padding:28px clamp(16px,4vw,48px)}#nota>*{max-width:720px}#nota li{margin-bottom:8px}#nota h3{margin:24px 0 8px;font-size:17px}#nota textarea{width:100%;min-height:110px;resize:vertical}
+.scelte{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:10px 0 28px}.scelte label{display:block;background:var(--carta);border:1px solid var(--riga);border-radius:8px;padding:12px 14px;cursor:pointer}.scelte label:has(:checked){border-color:var(--azione);box-shadow:inset 0 0 0 1px var(--azione)}.scelte p{margin:4px 0 0;color:var(--testo2);font-size:14px}
+@media (max-width:980px){body{height:auto;min-height:100dvh}#v-messaggi,#v-grafo,#v-note{grid-template-columns:1fr}.colonna{max-height:45vh;border-right:0;border-bottom:1px solid var(--riga)}#scheda{max-height:none}#tela{height:65vh}.simula{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>TextRadar<span id="ambiente"></span></h1>
+  <nav id="nav" aria-label="Sezioni"></nav>
+  <div class="simula"><span id="coda" role="status"></span><button id="simula" class="primo">Simula ricezione</button></div>
+</header>
+<div id="avviso" role="alert" hidden><span></span><button class="testo">Chiudi</button></div>
+<main>
+  <section id="v-messaggi">
+    <div class="colonna"><div class="filtri">
+      <input id="f-testo" class="largo" type="search" placeholder="Filtra per testo o cliente" aria-label="Filtra per testo o cliente">
+      <select id="f-cat" aria-label="Categoria"></select><select id="f-pri" aria-label="Priorità"></select>
+      <select id="f-ogg" aria-label="Macchina"></select><select id="f-cli" aria-label="Cliente"></select>
+      <span id="f-conta" class="muto"></span><button id="f-togli" class="testo">Togli i filtri</button></div>
+      <div id="lista"></div></div>
+    <div id="chat"><div class="capo"></div><div id="bolle"></div>
+      <form id="nuovo"><textarea aria-label="Nuovo messaggio dal contatto" placeholder="Scrivi un messaggio come se arrivasse da questo contatto"></textarea><button class="primo">Ricevi</button></form></div>
+    <div id="scheda" class="colonna"></div>
+  </section>
+  <section id="v-problemi" class="pagina" hidden></section>
+  <section id="v-cerca" class="pagina" hidden><h2>Cerca nel second brain</h2>
+    <form class="cerca"><input type="search" aria-label="Cosa cerchi" placeholder="Per esempio: batterie che non partono con il freddo"><button class="primo">Cerca</button></form><div id="risultati"></div></section>
+  <section id="v-grafo" hidden><div id="tela"><canvas aria-label="Grafo dei collegamenti. Lo stesso contenuto è nel pannello accanto e nelle note."></canvas>
+    <div class="sopra"><label><i class="segno" style="background:var(--cliente);border-radius:50%"></i>Clienti</label><label><i class="segno" style="background:var(--oggetto)"></i><span id="leg-ogg"></span></label><label><i class="segno" style="background:var(--componente);transform:rotate(45deg) scale(.85)"></i>Componenti</label>
+      <label><input type="checkbox" id="g-msg">Mostra i messaggi</label><label><input type="checkbox" id="g-pro">Solo problemi</label>
+      <input id="g-trova" list="g-nodi" placeholder="Trova nel grafo" aria-label="Trova nel grafo"><datalist id="g-nodi"></datalist></div>
+    <div class="zoom"><button id="z-meno" aria-label="Rimpicciolisci">−</button><button id="z-tutto">Tutto</button><button id="z-piu" aria-label="Ingrandisci">+</button></div></div>
+    <aside id="nodo"></aside></section>
+  <section id="v-note" hidden><div id="elenco-note" class="colonna"></div><article id="nota"></article></section>
+  <section id="v-impostazioni" class="pagina" hidden></section>
+</main>
+<datalist id="d-ogg"></datalist>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const el=(tag,attr={},...figli)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attr)){if(v==null||v===false)continue;if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(k==="class")e.className=v;else if(k in e&&k!=="list"&&k!=="style")e[k]=v;else e.setAttribute(k,v===true?"":v)}e.append(...figli.flat().filter(f=>f!=null&&f!==false));return e};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const data=(iso,ora=true)=>new Date(iso).toLocaleString("it-IT",{day:"2-digit",month:"short",...(ora?{hour:"2-digit",minute:"2-digit"}:{})});
+let S,vista="messaggi",scelto=null,contatto=null,simulando=null,occupato=false;
+const PRI=["alta","media","bassa"];
+
+function avvisa(t){$("#avviso").hidden=!t;$("#avviso span").textContent=t||""}
+$("#avviso button").onclick=()=>avvisa("");
+async function api(p,corpo){
+  let r;try{r=await fetch(p,corpo===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corpo)})}
+  catch{throw new Error("TextRadar non risponde. Controlla che il programma sia ancora aperto.")}
+  const d=await r.json().catch(()=>({errore:"Errore interno: guarda la finestra in cui hai avviato TextRadar."}));if(!r.ok)throw new Error(d.errore);return d}
+const prova=f=>async(...a)=>{try{return await f(...a)}catch(e){avvisa(e.message)}};
+
+/* dati */
+const con=id=>S._con.get(id),ogg=id=>S._ogg.get(id),cli=m=>con(m.contatto_id).cliente||"Numero sconosciuto",cat=k=>S.categorie[k];
+async function carica(){
+  S=await api("/api/stato");S._con=new Map(S.contatti.map(c=>[c.id,c]));S._ogg=new Map(S.oggetti.map(o=>[o.id,o]));S._msg=new Map(S.messaggi.map(m=>[m.id,m]));
+  $("#ambiente").textContent=S.ambiente.nome;$("#leg-ogg").textContent=cap(S.ambiente.oggetto.plurale);
+  if(!S._msg.has(scelto))scelto=null;
+  filtri();mostra()}
+function opzioni(sel,prima,voci){const v=sel.value;sel.replaceChildren(el("option",{value:""},prima),...voci.map(([k,t])=>el("option",{value:k},t)));sel.value=[...sel.options].some(o=>o.value===v)?v:""}
+function filtri(){
+  opzioni($("#f-cat"),"Ogni categoria",Object.entries(S.categorie).map(([k,c])=>[k,c.nome]));
+  opzioni($("#f-pri"),"Ogni priorità",PRI.map(p=>[p,"Priorità "+p]));
+  const usati=new Set(S.messaggi.flatMap(m=>m.oggetti));
+  opzioni($("#f-ogg"),"Ogni "+S.ambiente.oggetto.singolare,S.oggetti.filter(o=>usati.has(o.id)).map(o=>[o.id,o.nome]).sort((a,b)=>a[1].localeCompare(b[1])));
+  opzioni($("#f-cli"),"Ogni cliente",[...new Set(S.messaggi.map(cli))].sort().map(c=>[c,c]));
+  $("#d-ogg").replaceChildren(...S.oggetti.map(o=>el("option",{value:o.nome})));
+  $("#coda").textContent=S.in_coda?`${S.messaggi.length} ricevuti, ${S.in_coda} in arrivo`:`${S.messaggi.length} messaggi`}
+function filtrati(){const t=$("#f-testo").value.toLowerCase(),c=$("#f-cat").value,p=$("#f-pri").value,o=$("#f-ogg").value,k=$("#f-cli").value;
+  return S.messaggi.filter(m=>(!c||m.categoria===c)&&(!p||m.priorita===p)&&(!o||m.oggetti.includes(+o))&&(!k||cli(m)===k)&&(!t||(m.testo+" "+cli(m)+" "+(con(m.contatto_id).nome||"")).toLowerCase().includes(t))).reverse()}
+function vaiMessaggi(f){for(const i of["testo","cat","pri","ogg","cli"])$("#f-"+i).value=f[i]??"";scelto=null;apri("messaggi")}
+function apriMessaggio(id){for(const i of["testo","cat","pri","ogg","cli"])$("#f-"+i).value="";scelto=id;apri("messaggi")}
+
+/* navigazione */
+const VISTE={messaggi:"Messaggi",problemi:"Problemi",cerca:"Cerca",grafo:"Grafo",note:"Note",impostazioni:"Impostazioni"};
+$("#nav").append(...Object.entries(VISTE).map(([k,t])=>el("button",{id:"n-"+k,onclick:()=>apri(k)},t)));
+function apri(v){vista=v;for(const k in VISTE){$("#v-"+k).hidden=k!==v;$("#n-"+k).toggleAttribute("aria-current",false);if(k===v)$("#n-"+k).setAttribute("aria-current","page")}mostra()}
+const mostra=prova(async()=>{if(vista==="messaggi")vMessaggi();if(vista==="problemi")vProblemi();if(vista==="grafo")await vGrafo();if(vista==="note")await vNote();if(vista==="impostazioni")vImpostazioni()});
+const etichette=m=>[m.priorita==="alta"&&el("span",{class:"et alta"},"▲ Alta"),el("span",{class:"et"},cat(m.categoria).nome),...m.oggetti.map(o=>el("span",{class:"et"},ogg(o).nome))];
+
+/* messaggi */
+function vMessaggi(){
+  const l=filtrati();if(!scelto||!l.some(m=>m.id===scelto))scelto=l[0]?.id??null;
+  $("#f-conta").textContent=`${l.length} su ${S.messaggi.length}`;
+  $("#lista").replaceChildren(...(l.length?l.map(m=>el("button",{class:"voce","aria-pressed":String(m.id===scelto),onclick:()=>{scelto=m.id;vMessaggi()}},
+    el("div",{class:"su"},el("b",{},cli(m)),el("time",{},data(m.ricevuto_il))),el("p",{},m.testo),el("div",{class:"giu"},etichette(m)))):[el("p",{class:"vuoto"},S.messaggi.length?"Nessun messaggio con questi filtri.":"Nessun messaggio ricevuto. Premi Simula ricezione per farli arrivare.")]));
+  $("#lista [aria-pressed=true]")?.scrollIntoView({block:"nearest"});chat();scheda()}
+function chat(){
+  const m=S._msg.get(scelto);$("#nuovo").hidden=!S.contatti.length;
+  contatto=m?m.contatto_id:contatto??S.contatti[0].id;const c=con(contatto);
+  $("#chat .capo").replaceChildren(el("h2",{},c.nome||c.telefono),el("div",{class:"muto"},[c.ruolo,c.cliente||"Numero sconosciuto",c.citta,c.nome&&c.telefono].filter(Boolean).join(", ")));
+  $("#bolle").replaceChildren(...S.messaggi.filter(x=>x.contatto_id===contatto).map(x=>el("button",{class:"bolla","aria-pressed":String(x.id===scelto),onclick:()=>{scelto=x.id;vMessaggi()}},x.testo,el("time",{},data(x.ricevuto_il)))));
+  $("#bolle [aria-pressed=true]")?.scrollIntoView({block:"nearest"})}
+$("#nuovo").onsubmit=prova(async e=>{e.preventDefault();const a=$("#nuovo textarea");if(!a.value.trim())return;const r=await api("/api/messaggi",{contatto_id:contatto,testo:a.value});a.value="";for(const i of["testo","cat","pri","ogg","cli"])$("#f-"+i).value="";scelto=r.id;await carica()});
+$("#nuovo textarea").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#nuovo").requestSubmit()}};
+function scheda(){
+  const m=S._msg.get(scelto),z=$("#scheda");if(!m)return z.replaceChildren(el("p",{class:"muto"},"Scegli un messaggio per vederne la catalogazione."));
+  let oggetti=[...m.oggetti];
+  const c=el("select",{id:"s-cat"},Object.entries(S.categorie).map(([k,v])=>el("option",{value:k,selected:k===m.categoria},v.nome)));
+  const p=el("select",{id:"s-pri"},PRI.map(k=>el("option",{value:k,selected:k===m.priorita},cap(k))));
+  const lista=el("div"),agg=el("input",{id:"s-ogg",placeholder:"Aggiungi dal catalogo"});agg.setAttribute("list","d-ogg");
+  const salva=el("button",{class:"primo",disabled:true,onclick:prova(async()=>{await api("/api/catalogazione",{id:m.id,categoria:c.value,priorita:p.value,oggetti});await carica()})},"Salva correzione");
+  const cambia=()=>{salva.disabled=c.value===m.categoria&&p.value===m.priorita&&String(oggetti)===String(m.oggetti)};c.onchange=p.onchange=cambia;
+  const dis=()=>{lista.replaceChildren(...oggetti.map(o=>el("div",{class:"chip"},ogg(o).nome,el("button",{"aria-label":"Togli "+ogg(o).nome,onclick:()=>{oggetti=oggetti.filter(x=>x!==o);dis()}},"✕"))));cambia()};
+  agg.oninput=()=>{const o=S.oggetti.find(x=>x.nome===agg.value);if(o){if(!oggetti.includes(o.id))oggetti.push(o.id);agg.value="";dis()}};dis();
+  const origine=m.corretta_a_mano?"Corretta a mano.":`Catalogata con: ${S.motori.analisi[m.motore].nome}.`+(m.confidenza!=null?` Affidabilità stimata ${Math.round(m.confidenza*100)}%.`:"");
+  const sim=el("div",{},el("p",{class:"muto"},"Cerco messaggi simili…"));
+  z.replaceChildren(...[el("h3",{},"Catalogazione"),el("p",{class:"muto",style:"margin:4px 0"},origine),
+    el("label",{htmlFor:"s-cat"},"Categoria"),c,el("label",{htmlFor:"s-pri"},"Priorità"),p,el("label",{htmlFor:"s-ogg"},cap(S.ambiente.oggetto.plurale)),lista,agg,
+    m.oggetto_dal_contesto&&el("p",{class:"muto",style:"font-size:13px;margin:4px 0"},"Il nome non compare nel testo: viene dal messaggio precedente dello stesso contatto."),
+    m.componente&&[el("div",{class:"campo"},"Componente"),el("div",{},m.componente)],m.matricole&&[el("div",{class:"campo"},"Matricole"),el("div",{},m.matricole)],
+    el("div",{style:"margin:16px 0 26px"},salva),el("h3",{},"Messaggi simili"),sim].flat().filter(Boolean));
+  if(simulando)return sim.replaceChildren(el("p",{class:"muto"},"Compaiono quando la simulazione è in pausa."));
+  api("/api/simili?id="+m.id).then(r=>{if(scelto!==m.id)return;const l=r.simili.filter(x=>S._msg.has(x.id));sim.replaceChildren(...(l.length?l.map(x=>{const y=S._msg.get(x.id);return el("button",{class:"sim",onclick:()=>apriMessaggio(x.id)},el("b",{},cli(y)),", "+data(y.ricevuto_il,false),el("br"),y.testo.slice(0,110)+(y.testo.length>110?"…":""))}):[el("p",{class:"muto"},r.avviso||"Nessun messaggio abbastanza simile.")]))}).catch(e=>avvisa(e.message))}
+for(const i of["cat","pri","ogg","cli"])$("#f-"+i).onchange=()=>vMessaggi();$("#f-testo").oninput=()=>vMessaggi();$("#f-togli").onclick=()=>vaiMessaggi({});
+
+/* problemi */
+function conta(ms,f){const n=new Map();for(const m of ms)for(const k of[].concat(f(m)))if(k!=null)n.set(k,(n.get(k)||0)+1);return[...n].sort((a,b)=>b[1]-a[1])}
+function barre(titolo,voci,nome,vai){const max=voci[0]?.[1]||1,b=el("div");const dis=tutte=>b.replaceChildren(...(tutte?voci:voci.slice(0,8)).map(([k,n])=>el("button",{class:"barra",title:`${nome(k)}: ${n} segnalazioni. Apri i messaggi`,onclick:()=>vai(k)},el("span",{},nome(k)),el("i",{style:`width:${n/max*100}%`}),el("em",{},n))),!tutte&&voci.length>8?el("button",{class:"testo",onclick:()=>dis(true)},`Mostra tutti e ${voci.length}`):"");dis(false);return el("div",{},el("h3",{style:"margin-bottom:6px"},titolo),b)}
+function vProblemi(){
+  const p=S.messaggi.filter(m=>cat(m.categoria).problema),z=$("#v-problemi"),O=S.ambiente.oggetto;
+  if(!p.length)return z.replaceChildren(el("h2",{},"Problemi"),el("p",{class:"muto"},"Nessun problema tra i messaggi ricevuti."));
+  const coppie=new Map();for(const m of p)if(m.componente)for(const o of m.oggetti){const k=o+"|"+m.componente;coppie.set(k,[...(coppie.get(k)||[]),m])}
+  const ric=[...coppie].filter(([,l])=>l.length>1).sort((a,b)=>b[1].length-a[1].length||new Set(b[1].map(cli)).size-new Set(a[1].map(cli)).size);
+  z.replaceChildren(el("h2",{},"Problemi segnalati"),
+    el("div",{class:"numeri"},[[p.length,"segnalazioni di problemi"],[p.filter(m=>m.priorita==="alta").length,"con priorità alta"],[new Set(p.flatMap(m=>m.oggetti)).size,O.plurale+" con problemi"],[new Set(p.map(cli)).size,"clienti coinvolti"]].map(([n,t])=>el("div",{},el("b",{},n),t))),
+    el("h3",{},"Problemi ricorrenti"),el("p",{class:"muto",style:"margin:2px 0"},`Almeno due segnalazioni per la stessa coppia ${O.singolare} e componente.`),
+    el("div",{class:"tabella"},el("table",{},el("thead",{},el("tr",{},[cap(O.singolare),"Componente","Segnalazioni","Clienti","Ultima",""].map(t=>el("th",{scope:"col"},t)))),el("tbody",{},ric.map(([k,l])=>{const[o,c]=k.split("|");return el("tr",{},el("td",{},el("b",{},ogg(+o).nome)),el("td",{},c),el("td",{class:"n"},l.length),el("td",{},[...new Set(l.map(cli))].join(", ")),el("td",{class:"n"},data(l.at(-1).ricevuto_il,false)),el("td",{},el("button",{class:"testo",onclick:()=>apriNota("problema:"+k)},"Apri nota")))})))),
+    el("div",{class:"grafici"},barre("Per "+O.singolare,conta(p,m=>m.oggetti),k=>ogg(k).nome,k=>vaiMessaggi({ogg:k})),barre("Per cliente",conta(p,cli),k=>k,k=>vaiMessaggi({cli:k})),barre("Per componente",conta(p,m=>m.componente),k=>k,k=>apriNota("componente:"+k))))}
+
+/* ricerca */
+$("#v-cerca form").onsubmit=prova(async e=>{e.preventDefault();const q=$("#v-cerca input").value.trim(),z=$("#risultati");if(!q)return;z.replaceChildren(el("p",{class:"muto"},"Cerco…"));
+  const r=await api("/api/cerca?q="+encodeURIComponent(q)).catch(e=>{z.replaceChildren();throw e});
+  z.replaceChildren(r.avviso?el("p",{class:"muto"},`Ricerca solo per parole. ${r.avviso}`):"",...(r.risultati.length?r.risultati.map(x=>{
+    const perche=el("span",{class:"muto"},x.motivi.length===2?"Parole e somiglianza":x.motivi[0]==="parole"?"Parole":"Somiglianza");
+    if(x.tipo==="nota")return el("div",{class:"ris"},el("button",{class:"testo",onclick:()=>apriNota(x.rif)},el("b",{},x.titolo)),el("p",{},"Nota. ",perche));
+    const m=S._msg.get(+x.rif);return el("div",{class:"ris"},el("button",{class:"testo",onclick:()=>apriMessaggio(m.id)},el("b",{},cli(m))),el("p",{},m.testo),el("p",{},etichette(m).flatMap(t=>[t," "]),perche))}):[el("p",{class:"muto"},"Nessun risultato. Prova con altre parole.")]))});
+
+/* grafo */
+let G=null,nodoScelto=null,nodoSopra=null,vistaG={x:0,y:0,k:1};const tela=$("#tela canvas"),cx=tela.getContext("2d");
+async function vGrafo(){const d=await api("/api/grafo");if(vista!=="grafo")return;avvisa(d.avviso);G={dati:d};disponi();}
+function disponi(){
+  const conMsg=$("#g-msg").checked,solo=$("#g-pro").checked,prob=id=>cat(S._msg.get(id)?.categoria)?.problema;
+  let L=G.dati.legami.map(l=>solo?{...l,messaggi:l.messaggi.filter(i=>S._msg.has(i)&&prob(i))}:l).filter(l=>l.messaggi.length&&(conMsg||!l.a.startsWith("messaggio:")));
+  const vivi=new Set(L.flatMap(l=>[l.da,l.a]));if(!solo&&!conMsg)for(const n of G.dati.nodi)if(n.tipo!=="messaggio")vivi.add(n.id);
+  const N=G.dati.nodi.filter(n=>vivi.has(n.id)).map((n,i)=>{const peso=solo?n.problemi:n.messaggi,a=i*2.39996,r=26*Math.sqrt(i+1);return{...n,peso,r:n.tipo==="messaggio"?3.5:6+2.6*Math.sqrt(peso),x:r*Math.cos(a),y:r*Math.sin(a),vx:0,vy:0,vicini:new Set()}});
+  const I=new Map(N.map(n=>[n.id,n]));L=L.map(l=>({p:I.get(l.da),q:I.get(l.a),peso:l.messaggi.length,messaggi:l.messaggi}));for(const l of L){l.p.vicini.add(l.q);l.q.vicini.add(l.p)}
+  const giri=N.length>120?260:420;for(let t=0;t<giri;t++){const f=1-t/giri;
+    for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const a=N[i],b=N[j];let dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy+.1;const m=(a.r+b.r)*42/d2*Math.min(1,d2/60);dx*=m;dy*=m;a.vx+=dx*f;a.vy+=dy*f;b.vx-=dx*f;b.vy-=dy*f}
+    for(const l of L){const dx=l.q.x-l.p.x,dy=l.q.y-l.p.y,d=Math.hypot(dx,dy)||1,lung=l.q.tipo==="messaggio"?34:88,m=(d-lung)/d*.09*f;l.p.vx+=dx*m;l.p.vy+=dy*m;l.q.vx-=dx*m;l.q.vy-=dy*m}
+    for(const n of N){n.vx-=n.x*.012*f;n.vy-=n.y*.016*f;const v=Math.hypot(n.vx,n.vy),lim=Math.min(1,24/(v||1));n.x+=n.vx*lim;n.y+=n.vy*lim;n.vx*=.55;n.vy*=.55}}
+  Object.assign(G,{N,L,I});$("#g-nodi").replaceChildren(...N.filter(n=>n.tipo!=="messaggio").map(n=>el("option",{value:n.nome})));
+  if(!I.has(nodoScelto))nodoScelto=null;tutto();pannello()}
+function tutto(){const w=tela.clientWidth,h=tela.clientHeight;if(!G?.N.length)return disegna();const x=G.N.map(n=>n.x),y=G.N.map(n=>n.y),a=Math.min(...x),b=Math.max(...x),c=Math.min(...y),d=Math.max(...y),lato=Math.min(95,w*.15),su=82,giu=62;vistaG.k=Math.min((w-2*lato)/(b-a||1),(h-su-giu)/(d-c||1),2);vistaG.x=w/2-(a+b)/2*vistaG.k;vistaG.y=su+(h-su-giu)/2-(c+d)/2*vistaG.k;disegna()}
+function disegna(){
+  const w=tela.clientWidth,h=tela.clientHeight,dpr=devicePixelRatio||1;if(!w)return;tela.width=w*dpr;tela.height=h*dpr;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,w,h);if(!G?.N)return;
+  const css=getComputedStyle(document.documentElement),col=k=>css.getPropertyValue("--"+k).trim(),{x,y,k}=vistaG,fuoco=G.I.get(nodoSopra||nodoScelto),vivo=n=>!fuoco||n===fuoco||fuoco.vicini.has(n);
+  for(const l of G.L){const on=!fuoco||l.p===fuoco||l.q===fuoco;cx.globalAlpha=on?(fuoco?.9:.45):.08;cx.strokeStyle=col("testo2");cx.lineWidth=Math.min(6,.8+(l.peso-1)*1.1);cx.beginPath();cx.moveTo(l.p.x*k+x,l.p.y*k+y);cx.lineTo(l.q.x*k+x,l.q.y*k+y);cx.stroke()}
+  const s=Math.max(.75,Math.min(1.5,k));
+  for(const n of G.N){const X=n.x*k+x,Y=n.y*k+y,r=n.r*s;cx.globalAlpha=vivo(n)?1:.15;cx.fillStyle=col(n.tipo);cx.strokeStyle=n===fuoco?col("testo"):col("fondo");cx.lineWidth=2;cx.beginPath();
+    if(n.tipo==="oggetto")cx.rect(X-r*.88,Y-r*.88,r*1.76,r*1.76);else if(n.tipo==="componente"){cx.moveTo(X,Y-r*1.2);cx.lineTo(X+r*1.2,Y);cx.lineTo(X,Y+r*1.2);cx.lineTo(X-r*1.2,Y);cx.closePath()}else cx.arc(X,Y,r,0,7);cx.fill();cx.stroke()}
+  cx.font='13px "Avenir Next","Segoe UI",Ubuntu,sans-serif';cx.textAlign="center";const presi=G.N.filter(n=>vivo(n)&&n.tipo!=="messaggio").map(n=>{const X=n.x*k+x,Y=n.y*k+y,r=n.r*s;return[X-r,Y-r,X+r,Y+r]});
+  for(const n of[...G.N].sort((a,b)=>(b===fuoco)-(a===fuoco)||b.peso-a.peso)){if(!vivo(n)||(n.tipo==="messaggio"&&n!==fuoco))continue;const t=n.nome.length>30?n.nome.slice(0,28)+"…":n.nome,W=cx.measureText(t).width,R=n.r*s*1.2,cxn=n.x*k+x,cyn=n.y*k+y,posto=[[cxn,cyn+R+13],[cxn,cyn-R-6],[cxn+R+6+W/2,cyn+4],[cxn-R-6-W/2,cyn+4]].map(([X,Y])=>({X,Y,b:[X-W/2-3,Y-12,X+W/2+3,Y+4]})).find(({b})=>!presi.some(p=>b[0]<p[2]&&b[2]>p[0]&&b[1]<p[3]&&b[3]>p[1]));if(!posto)continue;const{X,Y,b}=posto;presi.push(b);cx.globalAlpha=1;cx.lineWidth=4;cx.lineJoin="round";cx.strokeStyle=col("fondo");cx.strokeText(t,X,Y);cx.fillStyle=col("testo");cx.fillText(t,X,Y)}
+  cx.globalAlpha=1}
+function sotto(e){const r=tela.getBoundingClientRect(),X=(e.clientX-r.left-vistaG.x)/vistaG.k,Y=(e.clientY-r.top-vistaG.y)/vistaG.k;let m=null,md=1e9;for(const n of G?.N||[]){const d=Math.hypot(n.x-X,n.y-Y)*vistaG.k;if(d<Math.max(12,n.r*vistaG.k*1.2)&&d<md){m=n;md=d}}return m}
+let presa=null;
+tela.onpointerdown=e=>{presa={n:sotto(e),x:e.clientX,y:e.clientY,mosso:false};tela.setPointerCapture(e.pointerId)};
+tela.onpointermove=e=>{if(presa){const dx=e.clientX-presa.x,dy=e.clientY-presa.y;if(!presa.mosso&&Math.hypot(dx,dy)<4)return;presa.mosso=true;if(presa.n){presa.n.x+=dx/vistaG.k;presa.n.y+=dy/vistaG.k}else{vistaG.x+=dx;vistaG.y+=dy}presa.x=e.clientX;presa.y=e.clientY;disegna()}else{const n=sotto(e)?.id??null;tela.style.cursor=n?"pointer":"grab";if(n!==nodoSopra){nodoSopra=n;disegna()}}};
+tela.onpointerup=()=>{if(presa&&!presa.mosso){nodoScelto=presa.n?.id??null;pannello();disegna()}presa=null};tela.onpointercancel=()=>presa=null;tela.onpointerleave=()=>{nodoSopra=null;disegna()};
+function ingrandisci(f,X=tela.clientWidth/2,Y=tela.clientHeight/2){const k=Math.max(.2,Math.min(5,vistaG.k*f));f=k/vistaG.k;vistaG.x=X-(X-vistaG.x)*f;vistaG.y=Y-(Y-vistaG.y)*f;vistaG.k=k;disegna()}
+tela.addEventListener("wheel",e=>{e.preventDefault();const r=tela.getBoundingClientRect();ingrandisci(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+$("#z-piu").onclick=()=>ingrandisci(1.3);$("#z-meno").onclick=()=>ingrandisci(1/1.3);$("#z-tutto").onclick=tutto;$("#g-msg").onchange=$("#g-pro").onchange=()=>G&&disponi();
+$("#g-trova").oninput=e=>{const n=G?.N.find(n=>n.nome===e.target.value);if(n){scegliNodo(n.id);e.target.value=""}};
+new ResizeObserver(()=>vista==="grafo"&&G?.N&&disegna()).observe($("#tela"));matchMedia("(prefers-color-scheme:dark)").addEventListener("change",disegna);
+function scegliNodo(id){nodoScelto=id;pannello();disegna()}
+function pannello(){const z=$("#nodo"),n=G.I.get(nodoScelto);
+  if(!n)return z.replaceChildren(el("h2",{},G.N.length?"Scegli un nodo":"Il grafo è vuoto"),el("p",{class:"muto"},G.N.length?"Ogni nodo è più grande quanti più messaggi lo riguardano. Le linee sono più spesse quanti più messaggi collegano i due nodi.":"Si riempie quando arrivano i messaggi."));
+  if(n.tipo==="messaggio"){const m=S._msg.get(+n.id.split(":")[1]);return z.replaceChildren(el("h2",{},cli(m)),el("p",{class:"muto"},data(m.ricevuto_il)),el("p",{},m.testo),el("p",{},etichette(m).flatMap(t=>[t," "])),el("button",{onclick:()=>apriMessaggio(m.id)},"Apri il messaggio"))}
+  const nomi={cliente:"Clienti",oggetto:cap(S.ambiente.oggetto.plurale),componente:"Componenti"};
+  z.replaceChildren(el("h2",{},n.nome),el("p",{class:"muto"},`${n.messaggi} messaggi, ${n.problemi} problemi`),el("p",{},el("button",{class:"primo",onclick:()=>apriNota(n.id)},"Apri la nota")),
+    ...Object.entries(nomi).flatMap(([t,nome])=>{const v=G.L.filter(l=>(l.p===n||l.q===n)&&(l.p===n?l.q:l.p).tipo===t).sort((a,b)=>b.peso-a.peso);return v.length?[el("h3",{},nome),el("ul",{},v.map(l=>{const a=l.p===n?l.q:l.p;return el("li",{},el("button",{class:"testo",onclick:()=>scegliNodo(a.id)},a.nome),el("span",{class:"muto"},l.peso))}))]:[]}))}
+
+/* note */
+let NOTE=[],notaScelta="indice:indice",filtroNote="";
+function apriNota(id){notaScelta=id;filtroNote="";apri("note")}
+async function vNote(){const r=await api("/api/note");if(vista!=="note")return;NOTE=r.note;avvisa(r.avviso);disNote()}
+const nomeFile=n=>n.file.split("/").at(-1).slice(0,-3);
+function disNote(){
+  if(!NOTE.some(n=>n.id===notaScelta)&&NOTE.length)notaScelta="indice:indice";
+  const tipi={indice:"",problema:"Problemi ricorrenti",oggetto:cap(S.ambiente.oggetto.plurale),cliente:"Clienti",componente:"Componenti"};
+  const voci=el("div"),dis=()=>voci.replaceChildren(...Object.entries(tipi).flatMap(([t,nome])=>{const l=NOTE.filter(n=>n.tipo===t&&n.titolo.toLowerCase().includes(filtroNote.toLowerCase()));return l.length?[nome&&el("h3",{},nome),...l.map(n=>el("button",{"aria-current":String(n.id===notaScelta),onclick:()=>{notaScelta=n.id;disNote()}},n.titolo))]:[]}).filter(Boolean));
+  const q=el("input",{type:"search",placeholder:"Filtra le note","aria-label":"Filtra le note",value:filtroNote,oninput:e=>{filtroNote=e.target.value;dis()}});dis();
+  $("#elenco-note").replaceChildren(q,voci);$("#elenco-note [aria-current=true]")?.scrollIntoView({block:"nearest"});
+  const n=NOTE.find(n=>n.id===notaScelta);if(!n)return $("#nota").replaceChildren(el("p",{class:"muto"},"Nessuna nota."));
+  const area=el("textarea",{id:"appunti",value:n.appunti}),salva=el("button",{class:"primo",disabled:true,onclick:prova(async()=>{await api("/api/appunti",{id:n.id,testo:area.value});await vNote()})},"Salva appunti");area.oninput=()=>salva.disabled=area.value===n.appunti;
+  $("#nota").replaceChildren(el("h2",{},n.titolo),...md(n.corpo),el("h3",{},el("label",{htmlFor:"appunti"},"Appunti")),el("p",{class:"muto"},"Restano anche quando la nota si aggiorna."),area,el("p",{},salva));$("#nota").scrollTop=0}
+function inLinea(t){const f=[],rx=/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]|\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g;let i=0,m;while(m=rx.exec(t)){f.push(t.slice(i,m.index));i=rx.lastIndex;
+    if(m[4])f.push(el("a",{href:m[4],target:"_blank",rel:"noopener"},m[3]));else{const dove=m[1],n=NOTE.find(n=>nomeFile(n)===dove),num=dove.match(/^\d{4}-\d\d-\d\d n(\d+) /);f.push(n?el("button",{class:"testo",onclick:()=>{notaScelta=n.id;disNote()}},m[2]||n.titolo):num?el("button",{class:"testo",onclick:()=>apriMessaggio(+num[1])},m[2]||dove):m[2]||dove)}}f.push(t.slice(i));return f}
+function md(t){const f=[];let ul=null;for(const r of t.split("\n")){if(r.startsWith("- ")){if(!ul)f.push(ul=el("ul"));ul.append(el("li",{},inLinea(r.slice(2))));continue}ul=null;if(r.startsWith("## "))f.push(el("h3",{},r.slice(3)));else if(r.trim())f.push(el("p",{},inLinea(r)))}return f}
+
+/* impostazioni */
+function vImpostazioni(){
+  const scelte=(chiave,titolo,testo)=>[el("h3",{},titolo),el("p",{class:"muto",style:"margin:2px 0"},testo),el("div",{class:"scelte",role:"radiogroup","aria-label":titolo},Object.entries(S.motori[chiave]).map(([k,m])=>el("label",{},el("input",{type:"radio",name:chiave,checked:S.impostazioni[chiave]===k,disabled:occupato||!!simulando,onchange:prova(async()=>{await api("/api/impostazioni",{chiave,valore:k});avvisa("");await carica()})})," ",el("b",{},m.nome),el("p",{},m.dove==="cloud"?"In cloud: il testo dei messaggi esce da questo computer.":"In locale: i messaggi restano su questo computer."),el("p",{},m.nota))))];
+  const stato=el("span",{class:"muto",role:"status"}),ri=el("button",{disabled:occupato||!!simulando,onclick:prova(async()=>{occupato=true;ri.disabled=true;let dopo=0,n=0;try{for(;;){const r=await api("/api/rianalizza",{dopo});if(r.id==null)break;dopo=r.id;stato.textContent=`${++n} messaggi catalogati di nuovo`}}finally{occupato=false;await carica()}})},"Cataloga di nuovo tutti i messaggi");
+  const conferma=el("span"),da0=el("button",{disabled:occupato||!!simulando,onclick:()=>conferma.replaceChildren("I messaggi di prova tornano in coda e le loro correzioni a mano si perdono. ",el("button",{onclick:prova(async()=>{await api("/api/simula/ricomincia",{});scelto=null;await carica();apri("messaggi")})},"Sì, ricomincia")," ",el("button",{onclick:()=>conferma.replaceChildren()},"Annulla"))},"Ricomincia la simulazione da zero");
+  $("#v-impostazioni").replaceChildren(el("h2",{style:"margin-bottom:20px"},"Impostazioni"),
+    ...scelte("analisi","Analisi dei messaggi","Chi legge il testo e decide categoria, priorità e "+S.ambiente.oggetto.plurale+"."),el("p",{style:"margin:-14px 0 30px"},ri," ",stato),
+    ...scelte("embedding","Embedding","Servono per i messaggi simili e per la ricerca per somiglianza."),
+    el("h3",{},"Archivio di prova"),el("p",{},da0," ",S.in_coda?el("button",{disabled:!!simulando,onclick:prova(async()=>{await api("/api/simula/tutti",{});await carica()})},"Ricevi subito tutti"):""),el("p",{},conferma),
+    el("h3",{style:"margin-top:28px"},"Esporta"),el("p",{},el("a",{href:"/api/esporta.csv"},"Scarica i messaggi catalogati (CSV)")),
+    el("p",{},"Cartella delle note, apribile con Obsidian: ",el("code",{style:"overflow-wrap:anywhere"},S.cartella_note)))}
+
+/* simulazione */
+async function passo(){try{const r=await api("/api/simula/prossimo",{});if(r.id==null)return ferma();if(vista==="messaggi"&&!["testo","cat","pri","ogg","cli"].some(i=>$("#f-"+i).value))scelto=r.id;await carica();if(!S.in_coda)return ferma();if(simulando)simulando=setTimeout(passo,1500)}catch(e){ferma();avvisa(e.message)}}
+function ferma(){clearTimeout(simulando);simulando=null;$("#simula").textContent="Simula ricezione";mostra()}
+$("#simula").onclick=prova(async()=>{if(simulando)return ferma();if(!S.in_coda){apri("impostazioni");return avvisa("I messaggi di prova sono già arrivati tutti. Per rivederli arrivare, ricomincia la simulazione qui sotto.")}simulando=1;$("#simula").textContent="Pausa";passo()});
+carica().then(()=>apri("messaggi")).catch(e=>avvisa(e.message));
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{"nota":"Clienti, persone e numeri inventati. I numeri usano il prefisso inesistente 000.",
+"clienti":[
+{"id":1,"ragione_sociale":"Edil Valdarbia Srl","tipo":"Impresa edile","citta":"Siena","paese":"IT","contatti":[{"id":1,"nome":"Moreno Batti","ruolo":"Capocantiere"},{"id":2,"nome":"Ilaria Sensi","ruolo":"Ufficio acquisti"}]},
+{"id":2,"ragione_sociale":"Noleggi Tirreno Srl","tipo":"Noleggiatore","citta":"Livorno","paese":"IT","contatti":[{"id":3,"nome":"Dario Fanucchi","ruolo":"Resp. officina"},{"id":4,"nome":"Katia Lunardi","ruolo":"Banco noleggio"}]},
+{"id":3,"ragione_sociale":"Intonaci Brenta di Zorzan & C.","tipo":"Intonacatore","citta":"Padova","paese":"IT","contatti":[{"id":5,"nome":"Loris Zorzan","ruolo":"Titolare"}]},
+{"id":4,"ragione_sociale":"Calcestruzzi Alto Lario Spa","tipo":"Centrale di betonaggio","citta":"Lecco","paese":"IT","contatti":[{"id":6,"nome":"Fabio Redaelli","ruolo":"Resp. impianto"},{"id":7,"nome":"Greta Molteni","ruolo":"Amministrazione"}]},
+{"id":5,"ragione_sociale":"Rent Adriatica Piattaforme Srl","tipo":"Noleggiatore","citta":"Pescara","paese":"IT","contatti":[{"id":8,"nome":"Nicola Di Febo","ruolo":"Tecnico"},{"id":9,"nome":"Simona Marrone","ruolo":"Flotta"}]},
+{"id":6,"ragione_sociale":"Prefabbricati Molisani Srl","tipo":"Prefabbricazione","citta":"Termoli","paese":"IT","contatti":[{"id":10,"nome":"Antonio Colasurdo","ruolo":"Resp. produzione"}]},
+{"id":7,"ragione_sociale":"Ferramenta Edile Casentino","tipo":"Rivenditore","citta":"Bibbiena (AR)","paese":"IT","contatti":[{"id":11,"nome":"Rossella Ceccherini","ruolo":"Titolare"}]},
+{"id":8,"ragione_sociale":"Massetti Etna Snc","tipo":"Posatore massetti","citta":"Catania","paese":"IT","contatti":[{"id":12,"nome":"Salvo Privitera","ruolo":"Titolare"}]},
+{"id":9,"ragione_sociale":"Giardini & Scavi Oltrepò","tipo":"Movimento terra","citta":"Voghera (PV)","paese":"IT","contatti":[{"id":13,"nome":"Mattia Schiavi","ruolo":"Titolare"}]},
+{"id":10,"ragione_sociale":"Marmi e Pose Apuane","tipo":"Posatore","citta":"Carrara","paese":"IT","contatti":[{"id":14,"nome":"Giuliano Vatteroni","ruolo":"Titolare"}]},
+{"id":11,"ragione_sociale":"Trasporti Calcestruzzo Sabini","tipo":"Autotrasporto","citta":"Rieti","paese":"IT","contatti":[{"id":15,"nome":"Emanuele Rosati","ruolo":"Resp. mezzi"}]},
+{"id":12,"ragione_sociale":"Impresa Costruzioni Salento Srl","tipo":"Impresa edile","citta":"Lecce","paese":"IT","contatti":[{"id":16,"nome":"Pierluigi Greco","ruolo":"Geometra"},{"id":17,"nome":"Ada Perrone","ruolo":"RSPP"}]},
+{"id":13,"ragione_sociale":"Façades du Rhône SARL","tipo":"Intonacatore","citta":"Lyon","paese":"FR","contatti":[{"id":18,"nome":"Thierry Vallon","ruolo":"Chef d'atelier"}]},
+{"id":14,"ragione_sociale":"Northmoor Access Hire Ltd","tipo":"Noleggiatore","citta":"Leeds","paese":"UK","contatti":[{"id":19,"nome":"Callum Whitby","ruolo":"Workshop manager"}]},
+{"id":15,"ragione_sociale":"Morteros Levante SL","tipo":"Rivenditore","citta":"Valencia","paese":"ES","contatti":[{"id":20,"nome":"Inés Carrasquer","ruolo":"Posventa"}]},
+{"id":16,"ragione_sociale":"Restauri Umbri Coop","tipo":"Restauro","citta":"Foligno (PG)","paese":"IT","contatti":[{"id":21,"nome":"Chiara Bartolucci","ruolo":"Direttrice tecnica"}]},
+{"id":17,"ragione_sociale":null,"tipo":"Numero sconosciuto","citta":null,"paese":null,"contatti":[{"id":22,"nome":null,"ruolo":null}]}
+]}

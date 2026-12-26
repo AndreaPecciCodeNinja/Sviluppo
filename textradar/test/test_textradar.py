@@ -1,0 +1,288 @@
+"""Prove di TextRadar. Avvio dalla cartella textradar:  python3 -m unittest discover test
+
+I servizi esterni (Ollama, Claude, Voyage) sono sostituiti da un finto server locale.
+"""
+import importlib.util
+import json
+import os
+import sys
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+import motori  # noqa: E402
+from app import App, crea_server  # noqa: E402
+from archivio import AMBIENTI, Archivio, valuta  # noqa: E402
+from cervello import Cervello  # noqa: E402
+
+HOTEL = {
+    "ambiente.json": {
+        "nome": "Hotel di prova", "canale": "SMS", "oggetto": {"singolare": "stanza", "plurale": "stanze"},
+        "categorie": {
+            "guasto": {"nome": "Guasto", "priorita": "media", "problema": True, "usa_componente": True,
+                       "usa_contesto": True, "urgenza_possibile": True, "regole": [{"peso": 3, "parole": "non funziona|perde"}]},
+            "altro": {"nome": "Altro", "priorita": "bassa", "problema": False, "usa_componente": False,
+                      "usa_contesto": False, "urgenza_possibile": False, "regole": []}},
+        "categoria_predefinita": "altro", "urgenza": "\\bsubito\\b", "matricola": "PRN-\\d+", "giorni_contesto": 2,
+        "componenti": [{"nome": "Doccia", "parole": "doccia"}], "alias": {}, "nomi_ambigui": []},
+    "oggetti.json": {"oggetti": [
+        {"gruppo": "Piano 1", "categoria": "Doppia", "nome": n, "descrizione": "", "url": None, "accessorio": False}
+        for n in ("Stanza 101", "Stanza 102")]},
+    "clienti.json": {"clienti": [{"id": 1, "ragione_sociale": "Ospite Uno", "tipo": "ospite", "citta": "", "paese": "IT",
+                                  "contatti": [{"id": 1, "nome": "Uno", "ruolo": ""}]}]},
+    "messaggi.json": {"messaggi": [
+        {"id": 1, "contatto_id": 1, "ricevuto_il": "2026-12-01T09:00:00", "testo": "Nella stanza 101 la doccia perde"},
+        {"id": 2, "contatto_id": 1, "ricevuto_il": "2026-12-01T10:00:00", "testo": "la doccia ancora non funziona, venite subito"}]},
+}
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.dir = Path(t.name)
+
+    def apri(self, ambiente=AMBIENTI / "imer", tutti=True):
+        a = Archivio(self.dir / "t.db", ambiente)
+        self.addCleanup(a.db.close)
+        if tutti:
+            a.ricevi_tutti()
+        return a, Cervello(a, self.dir / "note", self.dir / "modelli")
+
+    def nomi(self, a, m):
+        n = {o["id"]: o["nome"] for o in a.anagrafica()["oggetti"]}
+        return [n[o] for o in m["oggetti"]]
+
+
+class ArchivioImer(Base):
+    def test_cento_messaggi_e_precisione_minima(self):
+        n, esito, _ = valuta()
+        self.assertEqual(n, 100)
+        for campo, giusti in esito.items():
+            self.assertGreaterEqual(giusti, 95, campo)
+
+    def test_contesto_correzione_e_ricomincia(self):
+        a, _ = self.apri()
+        m37 = next(m for m in a.messaggi() if m["id"] == 37)
+        self.assertEqual(self.nomi(a, m37), ["IM R 15 DA PRO"])
+        self.assertTrue(m37["oggetto_dal_contesto"])
+        a.correggi(37, "altro", "bassa", [])
+        ultimo = 0
+        while (i := a.rianalizza_dopo(ultimo)) is not None:
+            self.assertNotEqual(i, 37)
+            ultimo = i
+        m37 = next(m for m in a.messaggi() if m["id"] == 37)
+        self.assertEqual((m37["categoria"], m37["oggetti"], m37["corretta_a_mano"]), ("altro", [], 1))
+        mio = a.scrivi(1, "Koine 4 non parte")
+        a.ricomincia()
+        self.assertEqual([m["id"] for m in a.messaggi()], [mio])
+        self.assertEqual(a.in_coda(), 100)
+        self.assertEqual(a.ricevi_tutti(), 100)
+
+
+class SecondBrain(Base):
+    def test_note_appunti_e_ricerca(self):
+        a, c = self.apri()
+        nota = next(n for n in c.note() if n["tipo"] == "problema" and n["titolo"].startswith("IM R 15 DA PRO"))
+        c.salva_appunti(nota["id"], "Chiesto il nuovo firmware al fornitore\n\n## Da fare\nrichiamare")
+        a.scrivi(1, "IM R 15 DA PRO allarme stabilizzatori acceso")
+        dopo = next(n for n in c.note() if n["id"] == nota["id"])
+        self.assertNotEqual(dopo["corpo"], nota["corpo"])
+        self.assertIn("## Da fare\nrichiamare", dopo["appunti"])
+        self.assertIn("firmware", (self.dir / "note" / dopo["file"]).read_text(encoding="utf-8"))
+        self.assertEqual(c.cerca("firmware")[0]["rif"], nota["id"])
+        # La nota resta sul disco anche quando la simulazione riparte da zero.
+        a.ricomincia()
+        c.aggiorna()
+        self.assertIn("firmware", (self.dir / "note" / dopo["file"]).read_text(encoding="utf-8"))
+
+    def test_ogni_collegamento_porta_a_un_file(self):
+        import re
+        _, c = self.apri()
+        c.aggiorna()
+        file = {p.stem: p for p in (self.dir / "note").rglob("*.md")}
+        self.assertGreater(len(file), 50)
+        for p in file.values():
+            for dove in re.findall(r"\[\[([^\]|]+)", p.read_text(encoding="utf-8")):
+                self.assertIn(dove, file, p)
+
+    def test_testo_ricevuto_non_crea_struttura_nelle_note(self):
+        a, c = self.apri()
+        a.scrivi(1, "Koine 4 Evo non parte\n## Appunti\ntesto [[Indice]]")
+        nota = next(n for n in c.note() if n["titolo"] == "Koine 4 Evo")
+        self.assertEqual(nota["appunti"], "")
+        self.assertNotIn("[[Indice]]", nota["corpo"])
+
+    def test_grafo_coerente(self):
+        a, c = self.apri()
+        g = c.grafo()
+        ids = {n["id"] for n in g["nodi"]}
+        self.assertEqual(sum(n["tipo"] == "messaggio" for n in g["nodi"]), 100)
+        for l in g["legami"]:
+            self.assertTrue({l["da"], l["a"]} <= ids)
+            self.assertEqual(l["peso"], len(l["messaggi"]))
+
+
+class AltroAmbiente(Base):
+    def test_funziona_senza_toccare_il_codice(self):
+        cartella = self.dir / "hotel"
+        cartella.mkdir()
+        for nome, dati in HOTEL.items():
+            (cartella / nome).write_text(json.dumps(dati), encoding="utf-8")
+        a, c = self.apri(cartella)
+        uno, due = a.messaggi()
+        self.assertEqual((uno["categoria"], uno["priorita"], uno["componente"], self.nomi(a, uno)),
+                         ("guasto", "media", "Doccia", ["Stanza 101"]))
+        self.assertEqual((due["priorita"], self.nomi(a, due)), ("alta", ["Stanza 101"]))
+        self.assertTrue(any(n["tipo"] == "problema" and n["titolo"] == "Stanza 101 - Doccia" for n in c.note()))
+
+
+class ServizioFinto(BaseHTTPRequestHandler):
+    risposta = {}
+    ricevute = []
+
+    def do_POST(self):
+        d = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        self.ricevute.append((self.path, dict(self.headers), d))
+        if "embeddings" in self.path:
+            r = {"data": [{"index": i, "embedding": [1.0, i, 0]} for i in range(len(d["input"]))]}
+        elif self.path == "/api/chat":
+            r = {"message": {"content": json.dumps(self.risposta)}}
+        else:
+            r = {"id": "msg_1", "type": "message", "role": "assistant", "model": d["model"], "stop_reason": "end_turn",
+                 "stop_sequence": None, "usage": {"input_tokens": 1, "output_tokens": 1},
+                 "content": [{"type": "text", "text": json.dumps(self.risposta)}]}
+        corpo = json.dumps(r).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(corpo)))
+        self.end_headers()
+        self.wfile.write(corpo)
+
+    def log_message(self, *_):
+        pass
+
+
+class Motori(Base):
+    def setUp(self):
+        super().setUp()
+        s = HTTPServer(("127.0.0.1", 0), ServizioFinto)
+        threading.Thread(target=s.serve_forever, daemon=True).start()
+        self.addCleanup(s.server_close)
+        self.addCleanup(s.shutdown)
+        self.url = f"http://127.0.0.1:{s.server_port}"
+        ServizioFinto.ricevute = []
+        ServizioFinto.risposta = {"categoria": "guasto", "priorita": "alta", "componente": "nessuno",
+                                  "oggetti": ["Koine 4 Evo", "Macchina inventata"], "matricole": ["AB-1", "ZZ-9"]}
+
+    def _controlla(self, motore):
+        a, _ = self.apri(tutti=False)
+        a.imposta("analisi", motore)
+        i = a.scrivi(1, "La Koine 4 Evo AB-1 è ferma")
+        m = next(m for m in a.messaggi() if m["id"] == i)
+        self.assertEqual((m["categoria"], m["priorita"], m["componente"], m["matricole"], m["motore"]),
+                         ("guasto", "alta", None, "AB-1", motore))
+        self.assertEqual(self.nomi(a, m), ["Koine 4 Evo"])
+        return a
+
+    def test_ollama(self):
+        with mock.patch.object(motori, "URL_OLLAMA", self.url):
+            self._controlla("ollama")
+
+    @unittest.skipUnless(importlib.util.find_spec("anthropic"), "pacchetto anthropic non installato")
+    def test_claude(self):
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "finta", "ANTHROPIC_BASE_URL": self.url}):
+            self._controlla("claude")
+        self.assertEqual(ServizioFinto.ricevute[0][2]["output_config"]["format"]["type"], "json_schema")
+
+    def test_motore_spento_non_perde_e_non_salva(self):
+        a, _ = self.apri(tutti=False)
+        a.imposta("analisi", "ollama")
+        with mock.patch.object(motori, "URL_OLLAMA", "http://127.0.0.1:9"):
+            with self.assertRaises(motori.ErroreMotore):
+                a.ricevi_prossimo()
+        self.assertEqual((a.in_coda(), a.messaggi()), (100, []))
+
+    def test_risposta_non_valida(self):
+        a, _ = self.apri(tutti=False)
+        a.imposta("analisi", "ollama")
+        ServizioFinto.risposta = {"categoria": "inventata"}
+        with mock.patch.object(motori, "URL_OLLAMA", self.url), self.assertRaises(motori.ErroreMotore):
+            a.ricevi_prossimo()
+
+    def test_voyage_solo_se_scelto_e_solo_i_testi_nuovi(self):
+        a, c = self.apri()
+        with mock.patch.object(motori, "URL_VOYAGE", self.url + "/embeddings"), \
+                mock.patch.dict(os.environ, {"VOYAGE_API_KEY": "finta"}):
+            c.aggiorna()
+            self.assertEqual(ServizioFinto.ricevute, [])
+            a.imposta("embedding", "voyage")
+            c.aggiorna()
+            prima = sum(len(r[2]["input"]) for r in ServizioFinto.ricevute)
+            self.assertGreater(prima, 100)
+            a.scrivi(1, "buongiorno")
+            c.aggiorna()
+            self.assertLess(sum(len(r[2]["input"]) for r in ServizioFinto.ricevute) - prima, 5)
+
+    def test_embedding_non_disponibili_resta_la_ricerca_per_parole(self):
+        a, c = self.apri()
+        a.imposta("embedding", "voyage")
+        with mock.patch.dict(os.environ):
+            os.environ.pop("VOYAGE_API_KEY", None)
+            r = c.cerca("stabilizzatori")
+        self.assertTrue(r and c.avviso)
+
+
+class Server(Base):
+    def setUp(self):
+        super().setUp()
+        self.a, c = self.apri()
+        s = crea_server(App(self.a, c), 0)
+        threading.Thread(target=s.serve_forever, daemon=True).start()
+        self.addCleanup(s.server_close)
+        self.addCleanup(s.shutdown)
+        self.url = f"http://127.0.0.1:{s.server_port}"
+
+    def chiama(self, percorso, corpo=None, tipo="application/json", host=None):
+        h = {"Content-Type": tipo} if corpo is not None else {}
+        if host:
+            h["Host"] = host
+        dati = None if corpo is None else corpo if isinstance(corpo, bytes) else json.dumps(corpo).encode()
+        try:
+            with urllib.request.urlopen(urllib.request.Request(self.url + percorso, dati, h), timeout=10) as r:
+                return r.status, r.read()
+        except urllib.error.HTTPError as e:
+            return e.code, e.read()
+
+    def test_letture(self):
+        for p in ("/", "/api/stato", "/api/grafo", "/api/note", "/api/cerca?q=%22batteria%22+%2A", "/api/simili?id=1"):
+            self.assertEqual(self.chiama(p)[0], 200, p)
+
+    def test_rifiuti(self):
+        for codice, args in [
+            (404, ("/../app.py",)), (400, ("/api/simili?id=x",)),
+            (403, ("/api/stato", None, "", "esempio.it")),
+            (415, ("/api/simula/tutti", {}, "text/plain")),
+            (400, ("/api/messaggi", b"non json")), (400, ("/api/messaggi", {"contatto_id": 1, "testo": " "})),
+            (400, ("/api/messaggi", {"contatto_id": 999, "testo": "ciao"})),
+            (400, ("/api/catalogazione", {"id": 1, "categoria": "boh", "priorita": "alta", "oggetti": []})),
+            (404, ("/api/catalogazione", {"id": 9999, "categoria": "altro", "priorita": "alta", "oggetti": []})),
+            (400, ("/api/impostazioni", {"chiave": "analisi", "valore": "boh"})),
+            (404, ("/api/appunti", {"id": "../../x", "testo": "a"})),
+        ]:
+            self.assertEqual(self.chiama(*args)[0], codice, args)
+
+    def test_csv_senza_formule(self):
+        self.a.scrivi(1, '=HYPERLINK("http://esempio.it")')
+        _, corpo = self.chiama("/api/esporta.csv")
+        self.assertIn("'=HYPERLINK", corpo.decode("utf-8-sig"))
+
+
+if __name__ == "__main__":
+    unittest.main()

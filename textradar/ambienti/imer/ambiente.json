@@ -1,0 +1,415 @@
+{
+ "nome": "Imer International",
+ "canale": "WhatsApp",
+ "oggetto": {
+  "singolare": "macchina",
+  "plurale": "macchine"
+ },
+ "categorie": {
+  "guasto": {
+   "nome": "Guasto",
+   "priorita": "media",
+   "problema": true,
+   "usa_componente": true,
+   "usa_contesto": true,
+   "urgenza_possibile": true,
+   "regole": [
+    {
+     "peso": 3,
+     "parole": "\\b(guast\\w+|rott[oaie]|ferm[oaie]|fermat[oa]|bloccat[oaie]|blocco|inceppat\\w*|morta|avaria)\\b"
+    },
+    {
+     "peso": 3,
+     "parole": "\\bnon (\\w+ )?(\\w+ )?(parte|spinge|sale|scende|va|gira|risponde|muove|funziona|prende|stampa|carica|interviene|si muove|si avvia)\\b"
+    },
+    {
+     "peso": 3,
+     "parole": "\\b(allarme|errore|codice|fault|error|perde|perdita|perso olio|intasa\\w*|si blocca|si spegne|surriscalda|scalda|rumore|rallenta|vibra meno|stort[oa]|cade la tensione|puzza)\\b"
+    },
+    {
+     "peso": 2,
+     "parole": "\\b(problema|difetto|defaut|esce sempre|esce (una volta|poca)|mangiato|a singhiozzo)\\b"
+    },
+    {
+     "peso": 3,
+     "parole": "(won'?t|doesn'?t|not) (charge|start|work|respond)|\\b(stays red|stuck|broken)\\b"
+    },
+    {
+     "peso": 3,
+     "parole": "\\b(se bouche|bouche|panne|s'arrete|pression monte)\\b"
+    },
+    {
+     "peso": 3,
+     "parole": "\\b(no (arranca|mezcla|funciona)|se atasca|averia)\\b"
+    }
+   ]
+  },
+  "sicurezza": {
+   "nome": "Sicurezza",
+   "priorita": "alta",
+   "problema": true,
+   "usa_componente": true,
+   "usa_contesto": true,
+   "urgenza_possibile": false,
+   "regole": [
+    {
+     "peso": 6,
+     "parole": "\\b(incidente|infortuni\\w*|ferit[oi]|incident|injur\\w+|accident\\w*|herido)\\b"
+    },
+    {
+     "peso": 6,
+     "parole": "\\b(preso la scossa|scossa|folgorat\\w+|electric shock)\\b"
+    },
+    {
+     "peso": 6,
+     "parole": "(carico (e )?caduto|fune .{0,20}sfilacciat|stuck at height|bloccat\\w+ in quota)"
+    },
+    {
+     "peso": 5,
+     "parole": "(microinterruttore|carter di protezione|dispositivo di sicurezza)"
+    }
+   ]
+  },
+  "garanzia": {
+   "nome": "Garanzia e reclami",
+   "priorita": "media",
+   "problema": true,
+   "usa_componente": true,
+   "usa_contesto": true,
+   "urgenza_possibile": false,
+   "regole": [
+    {
+     "peso": 5,
+     "parole": "\\b(garanzia|garantia|garantie|warranty|reso|rimborso|reclamo)\\b"
+    },
+    {
+     "peso": 4,
+     "parole": "(non e serio|nessuno mi ha richiamato|difetto vostro)"
+    }
+   ]
+  },
+  "ricambi": {
+   "nome": "Ricambi",
+   "priorita": "bassa",
+   "problema": false,
+   "usa_componente": true,
+   "usa_contesto": false,
+   "urgenza_possibile": false,
+   "regole": [
+    {
+     "peso": 4,
+     "parole": "\\b(ricamb\\w+|repuestos|spare parts?|pieces detachees|statori|estatores|stators)\\b"
+    },
+    {
+     "peso": 4,
+     "parole": "\\b(mi|ci|vi)? ?(serv\\w+|mandi|necesitamos|commander)\\b.{0,45}\\b(dischi|disco|pompa|tubo|tubi|rotore|rulli|guarnizion\\w+|stator\\w*|filtr\\w+|raccordi|cinghi\\w+|batteri\\w+)\\b"
+    },
+    {
+     "peso": 1,
+     "parole": "\\b(a magazzino|spedizione espressa)\\b"
+    }
+   ]
+  },
+  "assistenza": {
+   "nome": "Assistenza programmata",
+   "priorita": "bassa",
+   "problema": false,
+   "usa_componente": true,
+   "usa_contesto": false,
+   "urgenza_possibile": false,
+   "regole": [
+    {
+     "peso": 5,
+     "parole": "\\b(tagliando|revisione|verifica periodica|manutenzione programmata|centro assistenza|servicing)\\b"
+    },
+    {
+     "peso": 4,
+     "parole": "\\b(programmare|fissare|in officina per|cambio olio|servirebbe un tecnico)\\b"
+    }
+   ]
+  },
+  "commerciale": {
+   "nome": "Richiesta commerciale",
+   "priorita": "bassa",
+   "problema": false,
+   "usa_componente": false,
+   "usa_contesto": false,
+   "urgenza_possibile": false,
+   "regole": [
+    {
+     "peso": 5,
+     "parole": "\\b(preventivo|offerta|listino|prezzo|quanto viene|permuta|demo|quote|devis|presupuesto)\\b"
+    },
+    {
+     "peso": 3,
+     "parole": "\\b(pronta consegna|vendete|valutando|incentiv\\w+|noleggio usato|quasi cambio|rispetto alla|differenza)\\b"
+    },
+    {
+     "peso": 2,
+     "parole": "\\b(quanto costa|usato)\\b"
+    }
+   ]
+  },
+  "consegna": {
+   "nome": "Consegna",
+   "priorita": "bassa",
+   "problema": false,
+   "usa_componente": false,
+   "usa_contesto": true,
+   "urgenza_possibile": false,
+   "regole": [
+    {
+     "peso": 5,
+     "parole": "\\b(consegn\\w+|ddt|spedizione|tracking|seguimiento|livraison|delivery|arrivat[aei]|doveva arrivare|ritiriamo|no ha llegado)\\b"
+    },
+    {
+     "peso": 2,
+     "parole": "\\b(ordinate|ordinati|trasporto|magazzino)\\b"
+    }
+   ]
+  },
+  "documentazione": {
+   "nome": "Documentazione",
+   "priorita": "bassa",
+   "problema": false,
+   "usa_componente": false,
+   "usa_contesto": false,
+   "urgenza_possibile": false,
+   "regole": [
+    {
+     "peso": 6,
+     "parole": "\\b(manuale|libretto|scheda (tecnica|di manutenzione)|dichiarazione ce|certificat[oi]|conformita|datasheet)\\b"
+    }
+   ]
+  },
+  "amministrazione": {
+   "nome": "Amministrazione",
+   "priorita": "bassa",
+   "problema": false,
+   "usa_componente": false,
+   "usa_contesto": false,
+   "urgenza_possibile": false,
+   "regole": [
+    {
+     "peso": 6,
+     "parole": "\\b(fattura|nota di credito|iban|estratto conto|scadenza della rata|invoice|factura|facture)\\b"
+    }
+   ]
+  },
+  "altro": {
+   "nome": "Altro",
+   "priorita": "bassa",
+   "problema": false,
+   "usa_componente": false,
+   "usa_contesto": true,
+   "urgenza_possibile": false,
+   "regole": [
+    {
+     "peso": 7,
+     "parole": "\\b(risolto|ripartit[oa]|riparat[oa]|ora spinge bene|tout fonctionne|bravissimo|buon natale|hai vinto|clicca qui)\\b"
+    },
+    {
+     "peso": 4,
+     "parole": "\\b(grazie mille|grazie a tutti|auguri a)\\b"
+    }
+   ]
+  }
+ },
+ "categoria_prevalente": "sicurezza",
+ "categoria_predefinita": "altro",
+ "urgenza": "\\b(urgente|subito|asap|sfilacciata|siamo fermi|cantiere bloccato|produzione bloccata|in attesa|gente sotto|non puo aspettare|bloccat[oa] durante|in autostrada|lo spengo)\\b",
+ "componenti": [
+  {
+   "nome": "Rotore / statore",
+   "parole": "\\b(stator\\w*|estator\\w*|rotor\\w*|rotore)\\b"
+  },
+  {
+   "nome": "Batterie e ricarica",
+   "parole": "\\b(batteri\\w+|baterias?|charg\\w+|caricabatterie|ricarica)\\b"
+  },
+  {
+   "nome": "Stabilizzatori e sensori",
+   "parole": "\\b(stabilizzator\\w*|outrigger|sensor\\w*|cella di carico|sovraccarico|microinterruttore)\\b"
+  },
+  {
+   "nome": "Impianto idraulico",
+   "parole": "\\b(olio|idraulic\\w+|compressore)\\b"
+  },
+  {
+   "nome": "Circuito acqua",
+   "parole": "\\b(acqua|water)\\b"
+  },
+  {
+   "nome": "Intasamento materiale",
+   "parole": "\\b(intasa\\w*|bouche|atasca|singhiozzo|manguera)\\b"
+  },
+  {
+   "nome": "Fune e sollevamento",
+   "parole": "\\b(fune|gancio|carico su)\\b"
+  },
+  {
+   "nome": "Trasmissione e tamburo",
+   "parole": "\\b(riduttore|tamburo|corona|cingol\\w+|retromarcia|rulli)\\b"
+  },
+  {
+   "nome": "Motore",
+   "parole": "\\b(motore?|si spegne|surriscalda)\\b"
+  },
+  {
+   "nome": "Quadro, comandi e software",
+   "parole": "\\b(quadro|inverter|display|radiocomando|telecomando|comandi|software|differenziale|scossa|tensione)\\b"
+  },
+  {
+   "nome": "Organi di taglio e mescolazione",
+   "parole": "\\b(disco|dischi|pal[ae]|miscelator\\w+|malaxeur|mezclador\\w*|taglia)\\b"
+  },
+  {
+   "nome": "Struttura e protezioni",
+   "parole": "\\b(parapetto|carter|carrello|braccio)\\b"
+  }
+ ],
+ "matricola": "\\b[A-Z]{2,4}\\d{0,3}-\\d{3,5}\\b",
+ "giorni_contesto": 7,
+ "alias": {
+  "Koine 4 Evo": [
+   "koine 4",
+   "4 evo"
+  ],
+  "Koine 35 Evo": [
+   "koine 35"
+  ],
+  "Mover 270D Evo": [
+   "mover 270d",
+   "mover"
+  ],
+  "Mover 190E Evo – 270E": [
+   "mover 190e",
+   "mover 270e"
+  ],
+  "Im 4080 – Im 5080": [
+   "im 4080",
+   "im 5080"
+  ],
+  "IM R 18 SA PRO – IM R 18 SA": [
+   "im r 18"
+  ],
+  "IM R 15 DA PRO": [
+   "im r 15"
+  ],
+  "Im R 23 Da Pro": [
+   "im r 23"
+  ],
+  "Small 50 Evo": [
+   "small 50"
+  ],
+  "Masonry 750 Plus": [
+   "masonry 750"
+  ],
+  "Combi 250-1000 Va": [
+   "combi 250/1000",
+   "combi 250-1000"
+  ],
+  "Combi 250-1500 Va": [
+   "combi 250/1500",
+   "combi 250-1500"
+  ],
+  "Combi 250 Va": [
+   "combi 250"
+  ],
+  "Combi 200 Va": [
+   "combi 200"
+  ],
+  "M400 Smart": [
+   "m400"
+  ],
+  "C350 Ipower": [
+   "c350"
+  ],
+  "Mix 120 Plus": [
+   "mix 120"
+  ],
+  "Mix 60 Plus": [
+   "mix 60"
+  ],
+  "Mix 360 R Plus": [
+   "mix 360"
+  ],
+  "Spin 30 Plus": [
+   "spin 30"
+  ],
+  "Speedcast 5.0": [
+   "speedcast"
+  ],
+  "IMERVIEW sistemi per la connettività": [
+   "imerview"
+  ],
+  "SISTEMI DI GESTIONE PER RMC": [
+   "software dell'impianto",
+   "software della centrale"
+  ],
+  "AUTOBETONIERE SUPER LEGGERE": [
+   "autobetoniera superleggera",
+   "autobetoniere superleggere",
+   "superleggera"
+  ],
+  "Semitrailer Truck Mixers": [
+   "semirimorchio betoniera",
+   "semitrailer"
+  ],
+  "Standard Truck Mixers": [
+   "standard truck mixer"
+  ],
+  "Piastre Vibranti Reversibili": [
+   "piastra vibrante reversibile"
+  ],
+  "Piastre Vibranti": [
+   "piastra vibrante"
+  ],
+  "Vibrocostipatori": [
+   "vibrocostipatore"
+  ],
+  "Airone 300 NEO": [
+   "airone 300"
+  ],
+  "AIRONE 200 NEO": [
+   "airone 200"
+  ],
+  "Orudnk 80-100-120-130 L": [
+   "orudnk 80 l",
+   "orudnk 100 l",
+   "orudnk 120 l",
+   "orudnk 130 l"
+  ],
+  "Orudnk 80-100-120-130 B": [
+   "orudnk 80 b",
+   "orudnk 100 b",
+   "orudnk 120 b",
+   "orudnk 130 b"
+  ],
+  "Oruday 100-110-125-130 L": [
+   "oruday 100 l",
+   "oruday 110 l",
+   "oruday 125 l",
+   "oruday 130 l"
+  ],
+  "Oruday 100-110-125-130 B": [
+   "oruday 100 b",
+   "oruday 110 b",
+   "oruday 125 b",
+   "oruday 130 b"
+  ]
+ },
+ "nomi_ambigui": [
+  "access",
+  "autobetoniere",
+  "deflettori",
+  "expert",
+  "explorer",
+  "impianto automatico",
+  "lance",
+  "leader",
+  "master",
+  "miscelatori",
+  "stampi"
+ ]
+}
