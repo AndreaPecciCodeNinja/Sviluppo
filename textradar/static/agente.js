@@ -514,8 +514,10 @@ function creaAgente(stato, api) {
   /* --- strumenti per un modello linguistico ----------------------------- */
   const CHIAVI = { agente: "segnalatore", cliente: "cliente", contatto: "contatto", tipo: "tipo", oggetto: "oggetto", problema: "sintomo", componente: "componente", categoria: "categoria", priorita: "priorita", paese: "paese", giorno: "giorno", settimana: "settimana", mese: "mese" };
   function valori(dim) { const { S, messaggi } = dati(); return dim === "sintomo" ? S.sintomi : dim === "categoria" ? Object.values(S.categorie).map(c => c.nome) : dim === "priorita" ? ["alta", "media", "bassa"] : raggruppa(messaggi, dim).map(x => x[0]); }
+  // i modelli scrivono anche «null» o «tutti» nei campi che vogliono lasciare vuoti
+  const testo = v => [].concat(v ?? []).map(String).map(s => s.trim()).filter(s => s && !/^(tutt[ie]|null|none|undefined|qualsiasi|any|all|\*)$/i.test(s));
   function filtriDa(a = {}) {
-    const f = {}; const testo = v => [].concat(v ?? []).map(String).map(s => s.trim()).filter(s => s && !/^(tutt[ie]|null|none|undefined|qualsiasi|any|all|\*)$/i.test(s));
+    const f = {};
     for (const [k, dim] of Object.entries(CHIAVI)) { if (TEMPO.includes(dim)) continue; for (const v of testo(a[k])) {
       const giusto = valori(dim).find(x => norma(x) === norma(v)); if (giusto) { aggiungi(f, dim, [giusto]); continue; }
       const x = { t: norma(v), o: v.toUpperCase() }, g = nomiIn(x, {}, dim); if (g[dim]) { aggiungi(f, dim, g[dim]); continue; }
@@ -537,7 +539,7 @@ function creaAgente(stato, api) {
     const s = (name, description, properties, required, execute) => ({ name, description, inputSchema: { type: "object", properties, required }, execute }), limite = (v, d, m) => Math.min(m, Math.max(1, Math.round(+v) || d));
     return [
       s("conta_messaggi", "Conta i messaggi che rispettano i filtri e, con per, li raggruppa per una voce. Usalo per ogni numero o classifica. Nel risultato «messaggi» conta tutto e «problemi» solo le segnalazioni di problemi: se la domanda parla di problemi, usa «problemi». I filtri lasciati fuori non contano.", { ...F, per: { type: "string", enum: Object.keys(CHIAVI) }, e_per: { type: "string", enum: Object.keys(CHIAVI), description: "Seconda voce, per una tabella incrociata" } }, [], a => {
-        const f = filtriDa(a), ms = applica(f), r = { filtri: descrivi(f) || "nessuno", messaggi: ms.length, problemi: problemi(ms).length, problemi_priorita_alta: alte(ms).length }; const [per, ePer] = [a.per, a.e_per].filter(Boolean);
+        const f = filtriDa(a), ms = applica(f), r = { filtri: descrivi(f) || "nessuno", messaggi: ms.length, problemi: problemi(ms).length, problemi_priorita_alta: alte(ms).length }; const [per, ePer] = [a.per, a.e_per].flatMap(testo);
         for (const k of [per, ePer]) if (k && !Object.hasOwn(CHIAVI, k)) throw new Error(`Non si può raggruppare per «${k}». Valori possibili: ${Object.keys(CHIAVI).join(", ")}`);
         const d = CHIAVI[per], e = CHIAVI[ePer];
         if (d && e && d !== e) { const tab = x => { const t = incrocio(x, d, e, 15, 15); return Object.fromEntries(t.righe.map((k, i) => [k, Object.fromEntries(t.colonne.map((c, j) => [c, t.celle[i][j]]).filter(x => x[1]))])); };

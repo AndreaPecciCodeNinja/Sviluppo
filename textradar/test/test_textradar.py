@@ -525,7 +525,7 @@ const m = require(radice + "/web/motore.js")({ambiente: L("ambiente"), oggetti: 
   let passi = 0; const modello = await a.conModello(async c => passi++ ? {testo: c.turni.at(-1).risultati[0].testo, chiamate: [], grezzo: {}} :
     {testo: "", chiamate: [{id: "1", nome: "conta_messaggi", argomenti: {priorita: "alta"}}], grezzo: {}}, [], "Quanti urgenti?", {});
   console.log(JSON.stringify({risposte: f, modello, citati: a.citati("[messaggio 1042] e [messaggio 99999]"), sbagliato: await prova("conta_messaggi", {cliente: "Inesistente"}),
-    giorno: await prova("conta_messaggi", {giorno: "2026-12-10"}), gruppi: (await prova("conta_messaggi", {per: "cliente"})).gruppi, incrocio: await prova("conta_messaggi", {per: "priorita", e_per: "categoria"}), betoniere: (await prova("conta_messaggi", {tipo: "betoniere"})).problemi, istruzioni: a.istruzioni(), data: await prova("conta_messaggi", {giorno: "ieri"}), per: await prova("conta_messaggi", {per: "colore"}), solo: (await prova("conta_messaggi", {e_per: "cliente"})).per,
+    giorno: await prova("conta_messaggi", {giorno: "2026-12-10"}), gruppi: (await prova("conta_messaggi", {per: "cliente"})).gruppi, incrocio: await prova("conta_messaggi", {per: "priorita", e_per: "categoria"}), betoniere: (await prova("conta_messaggi", {tipo: "betoniere"})).problemi, istruzioni: a.istruzioni(), data: await prova("conta_messaggi", {giorno: "ieri"}), per: await prova("conta_messaggi", {per: "colore"}), solo: (await prova("conta_messaggi", {per: "null", e_per: "cliente"})).per, vuoto: (await prova("conta_messaggi", {per: "cliente", e_per: "none"})).per,
     breve: a.tendenza(a.applica({dal: "2026-12-20"}), {dal: "2026-12-20"}), lunga: a.tendenza(a.applica({}), {})}));
 })();"""
 
@@ -586,7 +586,7 @@ const m = require(radice + "/web/motore.js")({ambiente: L("ambiente"), oggetti: 
         self.assertIn("Errore: ", f["sbagliato"])
         self.assertIn("Errore: ", f["data"])
         self.assertIn("Errore: ", f["per"])
-        self.assertEqual(f["solo"], "cliente")
+        self.assertEqual((f["solo"], f["vuoto"]), ("cliente", "cliente"))
         # Il modello riceve messaggi e problemi di ogni voce, e i nomi comuni dei tipi: senza, sbagliava questi conteggi.
         for g in f["gruppi"]:
             suoi = [m for m in tutti if (cli[m["cliente_id"]]["ragione_sociale"] or "Numero sconosciuto") == g["nome"]]
