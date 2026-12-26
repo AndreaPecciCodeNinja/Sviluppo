@@ -7,7 +7,6 @@ La parte automatica si riscrive a ogni aggiornamento. Tutto ciò che sta sotto
 import hashlib
 import re
 import time
-import unicodedata
 from array import array
 from collections import Counter, defaultdict
 
@@ -298,10 +297,11 @@ Second brain di {self.a.ambiente['nome']}, costruito da {len(messaggi)} messaggi
 
     def _togli_vecchie(self, attesi):
         """Toglie solo le note generate qui, non più attuali e senza appunti dell'utente."""
-        forma = lambda f: unicodedata.normalize("NFC", f).casefold()
-        attesi = set(map(forma, attesi))
+        # Si confrontano i file, non i nomi: su macOS e Windows lo stesso file può avere maiuscole o accenti scritti diversamente.
+        chi = lambda p: (p.stat().st_dev, p.stat().st_ino)
+        attuali = {chi(p) for p in (self.cartella / f for f in attesi) if p.exists()}
         for p in self.cartella.rglob("*.md"):
-            if forma(p.relative_to(self.cartella).as_posix()) in attesi:
+            if chi(p) in attuali:
                 continue
             if p.read_text(encoding="utf-8").startswith(SEGNO) and not self._leggi_appunti(p):
                 p.unlink()

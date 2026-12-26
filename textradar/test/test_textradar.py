@@ -142,6 +142,15 @@ class ArchivioImer(Base):
         m = next(m for m in c.messaggi if m["id"] == 1058)
         nota.hardlink_to(dopo2[0])
         self.assertEqual(c._note_vecchie(dopo2[0].parent.name, m, dopo2[0].relative_to(c.cartella)), [])
+        attesi = {p.relative_to(c.cartella).as_posix() for p in c.cartella.rglob("*.md") if p != nota}
+        altra = next(p for p in c.cartella.rglob("*.md") if p != nota and p.name != p.name.upper())
+        maiuscola = altra.with_name(altra.stem.upper() + ".md")
+        diverso = not maiuscola.exists()  # vero solo dove maiuscole e minuscole fanno due file
+        if diverso:
+            maiuscola.write_text(altra.read_text(encoding="utf-8"), encoding="utf-8")
+        c._togli_vecchie(attesi)
+        self.assertTrue(nota.exists() and altra.exists())
+        self.assertEqual(maiuscola.exists(), not diverso)
 
     def test_contesto_correzione_e_ricomincia(self):
         a, _ = self.apri()
