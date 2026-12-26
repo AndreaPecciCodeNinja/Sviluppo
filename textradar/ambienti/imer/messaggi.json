@@ -1,0 +1,2687 @@
+{
+ "nota": "Messaggi inventati. Il campo atteso è la catalogazione corretta scritta a mano, usata solo per misurare la precisione.",
+ "messaggi": [
+  {
+   "id": 1,
+   "contatto_id": 1,
+   "ricevuto_il": "2026-11-30T07:12:00",
+   "testo": "Buongiorno, la koine 4 evo in cantiere a Monteroni non spinge più. Il materiale esce a singhiozzo e poi si blocca. Siamo fermi in 4 persone, potete chiamarmi?",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "Koine 4 Evo"
+    ]
+   }
+  },
+  {
+   "id": 2,
+   "contatto_id": 5,
+   "ricevuto_il": "2026-11-30T08:03:00",
+   "testo": "Ciao sono Loris, mi servono 2 statori e 1 rotore serie D per la Koine 4 Evo. Li avete a magazzino?",
+   "atteso": {
+    "categoria": "ricambi",
+    "priorita": "bassa",
+    "oggetti": [
+     "Koine 4 Evo"
+    ]
+   }
+  },
+  {
+   "id": 3,
+   "contatto_id": 9,
+   "ricevuto_il": "2026-11-30T09:20:00",
+   "testo": "Buongiorno, dobbiamo programmare la verifica periodica di 3 IM R 15 DA PRO entro fine gennaio. Che date avete libere?",
+   "atteso": {
+    "categoria": "assistenza",
+    "priorita": "bassa",
+    "oggetti": [
+     "IM R 15 DA PRO"
+    ]
+   }
+  },
+  {
+   "id": 4,
+   "contatto_id": 22,
+   "ricevuto_il": "2026-11-30T09:41:00",
+   "testo": "Ciao Marco sei arrivato? Io sono al bar di fronte",
+   "atteso": {
+    "categoria": "altro",
+    "priorita": "bassa",
+    "oggetti": []
+   }
+  },
+  {
+   "id": 5,
+   "contatto_id": 11,
+   "ricevuto_il": "2026-11-30T10:15:00",
+   "testo": "Buongiorno, mi mandate il listino rivenditori aggiornato di Minibeta e Syntesi? Ho un cliente che ne vuole 5",
+   "atteso": {
+    "categoria": "commerciale",
+    "priorita": "bassa",
+    "oggetti": [
+     "Minibeta",
+     "Syntesi"
+    ]
+   }
+  },
+  {
+   "id": 6,
+   "contatto_id": 6,
+   "ricevuto_il": "2026-11-30T11:02:00",
+   "testo": "URGENTE impianto ORUDNK 100 L fermo, il nastro di carico non parte e il quadro segna allarme inverter. Ho 6 autobetoniere in attesa",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "Orudnk 80-100-120-130 L"
+    ]
+   }
+  },
+  {
+   "id": 7,
+   "contatto_id": 6,
+   "ricevuto_il": "2026-11-30T11:04:00",
+   "testo": "abbiamo provato a resettare 2 volte, riparte 10 secondi e va di nuovo in blocco",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "Orudnk 80-100-120-130 L"
+    ]
+   }
+  },
+  {
+   "id": 8,
+   "contatto_id": 19,
+   "ricevuto_il": "2026-11-30T13:30:00",
+   "testo": "Hi, we have an IM 90 AC that won't charge. Charger light stays red, batteries are 8 months old. Any idea?",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Serie Im 90 Ac"
+    ]
+   }
+  },
+  {
+   "id": 9,
+   "contatto_id": 13,
+   "ricevuto_il": "2026-11-30T17:48:00",
+   "testo": "Salve vorrei sapere la differenza di prezzo tra Taurus 700 a benzina e il Taurus 700 electric, e se c'è qualche incentivo",
+   "atteso": {
+    "categoria": "commerciale",
+    "priorita": "bassa",
+    "oggetti": [
+     "Taurus 700",
+     "Taurus 700 Electric"
+    ]
+   }
+  },
+  {
+   "id": 10,
+   "contatto_id": 3,
+   "ricevuto_il": "2026-12-01T07:35:00",
+   "testo": "Buongiorno, abbiamo un Taurus 700 Electric che la mattina con il freddo non parte. Dopo un'oretta al caldo in officina va. Le batterie segnano 80%",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Taurus 700 Electric"
+    ]
+   }
+  },
+  {
+   "id": 11,
+   "contatto_id": 12,
+   "ricevuto_il": "2026-12-01T08:10:00",
+   "testo": "bongiorno il mover 270d evo perde olio dal compressore, tanto. lo spengo o posso finire il massetto??",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "Mover 270D Evo"
+    ]
+   }
+  },
+  {
+   "id": 12,
+   "contatto_id": 12,
+   "ricevuto_il": "2026-12-01T08:26:00",
+   "testo": "ho spento. pero ho il cantiere bloccato e domani arrivano i piastrellisti",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "Mover 270D Evo"
+    ]
+   }
+  },
+  {
+   "id": 13,
+   "contatto_id": 2,
+   "ricevuto_il": "2026-12-01T09:00:00",
+   "testo": "Buongiorno, non abbiamo ancora ricevuto la fattura dei ricambi ritirati il 18 novembre. Potete rimandarla? Grazie",
+   "atteso": {
+    "categoria": "amministrazione",
+    "priorita": "bassa",
+    "oggetti": []
+   }
+  },
+  {
+   "id": 14,
+   "contatto_id": 17,
+   "ricevuto_il": "2026-12-01T09:44:00",
+   "testo": "Buongiorno, sono la RSPP di Costruzioni Salento. Ieri con l'elevatore ETR 200 NEO la fune si è sfilacciata e il carico è caduto da 3 metri. Nessun ferito ma ho fermato la macchina. Chi devo contattare?",
+   "atteso": {
+    "categoria": "sicurezza",
+    "priorita": "alta",
+    "oggetti": [
+     "ETR 200 NEO"
+    ]
+   }
+  },
+  {
+   "id": 15,
+   "contatto_id": 14,
+   "ricevuto_il": "2026-12-01T10:12:00",
+   "testo": "Ciao mi serve la pompa dell'acqua per la Combi 250/1000 VA, la mia non tira più. Quanto costa?",
+   "atteso": {
+    "categoria": "ricambi",
+    "priorita": "bassa",
+    "oggetti": [
+     "Combi 250-1000 Va"
+    ]
+   }
+  },
+  {
+   "id": 16,
+   "contatto_id": 18,
+   "ricevuto_il": "2026-12-01T10:55:00",
+   "testo": "Bonjour, notre Koine 4 Evo se bouche toutes les 20 minutes avec un enduit monocouche. Le rotor est neuf. Avez-vous une solution ?",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Koine 4 Evo"
+    ]
+   }
+  },
+  {
+   "id": 17,
+   "contatto_id": 8,
+   "ricevuto_il": "2026-12-01T11:31:00",
+   "testo": "ciao, IM R 15 DA PRO matr. IMR15-2207 allarme stabilizzatori sempre acceso anche in piano. non mi fa salire il braccio",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "IM R 15 DA PRO"
+    ]
+   }
+  },
+  {
+   "id": 18,
+   "contatto_id": 16,
+   "ricevuto_il": "2026-12-01T14:20:00",
+   "testo": "Buon pomeriggio, mi servirebbe il manuale in pdf e la dichiarazione CE dell'ETR 200 NEO",
+   "atteso": {
+    "categoria": "documentazione",
+    "priorita": "bassa",
+    "oggetti": [
+     "ETR 200 NEO"
+    ]
+   }
+  },
+  {
+   "id": 19,
+   "contatto_id": 10,
+   "ricevuto_il": "2026-12-01T15:05:00",
+   "testo": "Salve, vorremmo fissare il tagliando annuale della VIBROCAST 2000. Preferibilmente tra Natale e Capodanno che siamo chiusi",
+   "atteso": {
+    "categoria": "assistenza",
+    "priorita": "bassa",
+    "oggetti": [
+     "VIBROCAST 2000"
+    ]
+   }
+  },
+  {
+   "id": 20,
+   "contatto_id": 15,
+   "ricevuto_il": "2026-12-01T16:40:00",
+   "testo": "Buonasera, su una autobetoniera superleggera 9 mc il tamburo rallenta in scarico quando è pieno. Il riduttore scalda parecchio",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "AUTOBETONIERE SUPER LEGGERE"
+    ]
+   }
+  },
+  {
+   "id": 21,
+   "contatto_id": 21,
+   "ricevuto_il": "2026-12-02T08:05:00",
+   "testo": "Buongiorno, per un restauro ci serve una macchina per stuccature con malta di calce, quantità piccole. La Small 50 Evo va bene? Mi fate un preventivo?",
+   "atteso": {
+    "categoria": "commerciale",
+    "priorita": "bassa",
+    "oggetti": [
+     "Small 50 Evo"
+    ]
+   }
+  },
+  {
+   "id": 22,
+   "contatto_id": 5,
+   "ricevuto_il": "2026-12-02T08:40:00",
+   "testo": "La koine 4 mi ha mangiato un altro statore in 3 settimane!! uso sempre lo stesso materiale. secondo me c'è qualcosa che non va sul miscelatore",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Koine 4 Evo"
+    ]
+   }
+  },
+  {
+   "id": 23,
+   "contatto_id": 5,
+   "ricevuto_il": "2026-12-02T08:42:00",
+   "testo": "questo me lo passate in garanzia vero? perche il precedente l ho pagato io",
+   "atteso": {
+    "categoria": "garanzia",
+    "priorita": "media",
+    "oggetti": [
+     "Koine 4 Evo"
+    ]
+   }
+  },
+  {
+   "id": 24,
+   "contatto_id": 4,
+   "ricevuto_il": "2026-12-02T09:15:00",
+   "testo": "Buongiorno, avete novità sulla consegna delle due IM 4080? Erano previste per il 28 novembre",
+   "atteso": {
+    "categoria": "consegna",
+    "priorita": "bassa",
+    "oggetti": [
+     "Im 4080 – Im 5080"
+    ]
+   }
+  },
+  {
+   "id": 25,
+   "contatto_id": 20,
+   "ricevuto_il": "2026-12-02T10:02:00",
+   "testo": "Hola, necesitamos repuestos para la Koine 35 Evo: 4 estatores y 2 mezcladores. ¿Plazo de entrega?",
+   "atteso": {
+    "categoria": "ricambi",
+    "priorita": "bassa",
+    "oggetti": [
+     "Koine 35 Evo"
+    ]
+   }
+  },
+  {
+   "id": 26,
+   "contatto_id": 6,
+   "ricevuto_il": "2026-12-02T10:30:00",
+   "testo": "Il vostro tecnico è stato bravissimo, impianto ripartito ieri sera. Grazie a tutti",
+   "atteso": {
+    "categoria": "altro",
+    "priorita": "bassa",
+    "oggetti": [
+     "Orudnk 80-100-120-130 L"
+    ]
+   }
+  },
+  {
+   "id": 27,
+   "contatto_id": 22,
+   "ricevuto_il": "2026-12-02T12:14:00",
+   "testo": "Hai vinto un buono da 500 euro! Clicca qui per riscattare il premio",
+   "atteso": {
+    "categoria": "altro",
+    "priorita": "bassa",
+    "oggetti": []
+   }
+  },
+  {
+   "id": 28,
+   "contatto_id": 19,
+   "ricevuto_il": "2026-12-02T13:05:00",
+   "testo": "We had an incident today: IM R 20 DA stuck at height with an operator in the basket, emergency lowering didn't respond for 10 min. Operator ok. Machine is quarantined. Please call me asap",
+   "atteso": {
+    "categoria": "sicurezza",
+    "priorita": "alta",
+    "oggetti": [
+     "IM R 20 DA"
+    ]
+   }
+  },
+  {
+   "id": 29,
+   "contatto_id": 1,
+   "ricevuto_il": "2026-12-02T16:50:00",
+   "testo": "ok grazie, col rotore nuovo la macchina ora spinge bene 👍",
+   "atteso": {
+    "categoria": "altro",
+    "priorita": "bassa",
+    "oggetti": [
+     "Koine 4 Evo"
+    ]
+   }
+  },
+  {
+   "id": 30,
+   "contatto_id": 13,
+   "ricevuto_il": "2026-12-02T18:22:00",
+   "testo": "Buonasera, dove trovo un centro assistenza vicino a Voghera?",
+   "atteso": {
+    "categoria": "assistenza",
+    "priorita": "bassa",
+    "oggetti": []
+   }
+  },
+  {
+   "id": 31,
+   "contatto_id": 3,
+   "ricevuto_il": "2026-12-03T07:20:00",
+   "testo": "Una IM 80 AC non sale oltre i 4 metri, poi va in sovraccarico. In cestello c'è solo una persona. Cella di carico?",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Serie Im 80 Ac"
+    ]
+   }
+  },
+  {
+   "id": 32,
+   "contatto_id": 10,
+   "ricevuto_il": "2026-12-03T08:33:00",
+   "testo": "Buongiorno, Speedcast 5.0 fermo in mezzo al capannone. Ha perso olio da un tubo idraulico e non si muove più. Produzione bloccata",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "Speedcast 5.0"
+    ]
+   }
+  },
+  {
+   "id": 33,
+   "contatto_id": 11,
+   "ricevuto_il": "2026-12-03T09:10:00",
+   "testo": "Salve, delle 6 Rollbeta ordinate ne sono arrivate 5. Mi controllate il ddt?",
+   "atteso": {
+    "categoria": "consegna",
+    "priorita": "bassa",
+    "oggetti": [
+     "Rollbeta"
+    ]
+   }
+  },
+  {
+   "id": 34,
+   "contatto_id": 7,
+   "ricevuto_il": "2026-12-03T09:48:00",
+   "testo": "Buongiorno, è possibile spostare la scadenza della rata del 31/12 al 31/01? Vi lascio la mail se serve qualcosa per iscritto",
+   "atteso": {
+    "categoria": "amministrazione",
+    "priorita": "bassa",
+    "oggetti": []
+   }
+  },
+  {
+   "id": 35,
+   "contatto_id": 12,
+   "ricevuto_il": "2026-12-03T10:05:00",
+   "testo": "quanto viene un mover 270E trifase usato o a noleggio? intanto che aspetto la riparazione",
+   "atteso": {
+    "categoria": "commerciale",
+    "priorita": "bassa",
+    "oggetti": [
+     "Mover 190E Evo – 270E"
+    ]
+   }
+  },
+  {
+   "id": 36,
+   "contatto_id": 18,
+   "ricevuto_il": "2026-12-03T11:25:00",
+   "testo": "On a changé la gâchée comme vous avez dit, c'est mieux mais la pression monte encore à 35 bar puis elle s'arrête",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Koine 4 Evo"
+    ]
+   }
+  },
+  {
+   "id": 37,
+   "contatto_id": 8,
+   "ricevuto_il": "2026-12-03T14:10:00",
+   "testo": "aggiornamento: ho pulito i sensori ma l'allarme torna. il codice sul display è E14",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "IM R 15 DA PRO"
+    ]
+   }
+  },
+  {
+   "id": 38,
+   "contatto_id": 16,
+   "ricevuto_il": "2026-12-03T15:32:00",
+   "testo": "Geom. Greco: la Mix 120 Plus fa un rumore metallico forte quando gira a vuoto, sembra una pala che tocca il fondo",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Mix 120 Plus"
+    ]
+   }
+  },
+  {
+   "id": 39,
+   "contatto_id": 14,
+   "ricevuto_il": "2026-12-03T17:05:00",
+   "testo": "la Masonry 750 Plus taglia storto, 4 mm su 60 cm. il disco e nuovo, ho regolato il carrello ma niente",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Masonry 750 Plus"
+    ]
+   }
+  },
+  {
+   "id": 40,
+   "contatto_id": 9,
+   "ricevuto_il": "2026-12-04T08:15:00",
+   "testo": "Buongiorno, ci servono i certificati di conformità di IM C 25 DT e IM R 23 DA PRO per una gara. Entro martedì se possibile",
+   "atteso": {
+    "categoria": "documentazione",
+    "priorita": "bassa",
+    "oggetti": [
+     "IM C 25 DT",
+     "Im R 23 Da Pro"
+    ]
+   }
+  },
+  {
+   "id": 41,
+   "contatto_id": 2,
+   "ricevuto_il": "2026-12-04T08:50:00",
+   "testo": "Buongiorno, chiediamo offerta per n. 2 Airone 300 NEO con consegna a Siena. Pagamento 60 gg",
+   "atteso": {
+    "categoria": "commerciale",
+    "priorita": "bassa",
+    "oggetti": [
+     "Airone 300 NEO"
+    ]
+   }
+  },
+  {
+   "id": 42,
+   "contatto_id": 15,
+   "ricevuto_il": "2026-12-04T09:22:00",
+   "testo": "Ciao servono i rulli del tamburo e la guarnizione della tramoggia per una autobetoniera standard truck mixer del 2019",
+   "atteso": {
+    "categoria": "ricambi",
+    "priorita": "bassa",
+    "oggetti": [
+     "Standard Truck Mixers"
+    ]
+   }
+  },
+  {
+   "id": 43,
+   "contatto_id": 3,
+   "ricevuto_il": "2026-12-04T10:40:00",
+   "testo": "Altro Taurus 700 electric stesso problema dell'altra volta: sotto zero le batterie al litio vanno in blocco. A questo punto è un difetto vostro?",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Taurus 700 Electric"
+    ]
+   }
+  },
+  {
+   "id": 44,
+   "contatto_id": 21,
+   "ricevuto_il": "2026-12-04T11:15:00",
+   "testo": "Buongiorno 😊",
+   "atteso": {
+    "categoria": "altro",
+    "priorita": "bassa",
+    "oggetti": []
+   }
+  },
+  {
+   "id": 45,
+   "contatto_id": 21,
+   "ricevuto_il": "2026-12-04T11:16:00",
+   "testo": "volevo dirvi che la Small 50 Evo in prova perde acqua dal raccordo della lancia",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Small 50 Evo"
+    ]
+   }
+  },
+  {
+   "id": 46,
+   "contatto_id": 6,
+   "ricevuto_il": "2026-12-04T14:02:00",
+   "testo": "Il software dell'impianto non stampa più le bolle da stamattina, dopo un aggiornamento di Windows. Le ricette si vedono",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "SISTEMI DI GESTIONE PER RMC"
+    ]
+   }
+  },
+  {
+   "id": 47,
+   "contatto_id": 20,
+   "ricevuto_il": "2026-12-04T16:30:00",
+   "testo": "Buenas tardes, un cliente devuelve una Step 120 monofase nueva: el motor no arranca desde el primer día. ¿Cómo gestionamos la garantía?",
+   "atteso": {
+    "categoria": "garanzia",
+    "priorita": "media",
+    "oggetti": [
+     "Step 120 Monofase"
+    ]
+   }
+  },
+  {
+   "id": 48,
+   "contatto_id": 13,
+   "ricevuto_il": "2026-12-05T09:30:00",
+   "testo": "ho preso a noleggio un taurus 500 e il cingolo sinistro esce sempre in pendenza. si puo tendere?",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Taurus 500"
+    ]
+   }
+  },
+  {
+   "id": 49,
+   "contatto_id": 1,
+   "ricevuto_il": "2026-12-07T07:05:00",
+   "testo": "G 500 fermo al quinto piano col carico su, non scende. Che si fa??? c'è gente sotto",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "G 500"
+    ]
+   }
+  },
+  {
+   "id": 50,
+   "contatto_id": 1,
+   "ricevuto_il": "2026-12-07T07:31:00",
+   "testo": "Risolto, era saltato il differenziale. Scusate l'agitazione",
+   "atteso": {
+    "categoria": "altro",
+    "priorita": "bassa",
+    "oggetti": [
+     "G 500"
+    ]
+   }
+  },
+  {
+   "id": 51,
+   "contatto_id": 17,
+   "ricevuto_il": "2026-12-07T08:45:00",
+   "testo": "Buongiorno, sto ancora aspettando una risposta sull'incidente dell'ETR 200 NEO del 30 novembre. Devo chiudere il verbale e mi serve l'esito dell'analisi della fune",
+   "atteso": {
+    "categoria": "sicurezza",
+    "priorita": "alta",
+    "oggetti": [
+     "ETR 200 NEO"
+    ]
+   }
+  },
+  {
+   "id": 52,
+   "contatto_id": 4,
+   "ricevuto_il": "2026-12-07T09:30:00",
+   "testo": "Le due piattaforme sono arrivate, ma una ha il parapetto ammaccato dal trasporto. Vi mando le foto",
+   "atteso": {
+    "categoria": "consegna",
+    "priorita": "bassa",
+    "oggetti": [
+     "Im 4080 – Im 5080"
+    ]
+   }
+  },
+  {
+   "id": 53,
+   "contatto_id": 12,
+   "ricevuto_il": "2026-12-07T10:10:00",
+   "testo": "sono 6 giorni che ho il mover fermo e nessuno mi ha richiamato. non è serio. il compressore ha meno di 1 anno",
+   "atteso": {
+    "categoria": "garanzia",
+    "priorita": "media",
+    "oggetti": [
+     "Mover 270D Evo"
+    ]
+   }
+  },
+  {
+   "id": 54,
+   "contatto_id": 10,
+   "ricevuto_il": "2026-12-07T11:20:00",
+   "testo": "Per lo Speedcast ci serve il tubo idraulico di mandata, codice sulla targhetta 41-0887. Spedizione espressa",
+   "atteso": {
+    "categoria": "ricambi",
+    "priorita": "bassa",
+    "oggetti": [
+     "Speedcast 5.0"
+    ]
+   }
+  },
+  {
+   "id": 55,
+   "contatto_id": 19,
+   "ricevuto_il": "2026-12-07T12:40:00",
+   "testo": "Two of our IM R 15 DA PRO show outrigger sensor fault E14 on level ground. Is there a known issue or a software update?",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "IM R 15 DA PRO"
+    ]
+   }
+  },
+  {
+   "id": 56,
+   "contatto_id": 5,
+   "ricevuto_il": "2026-12-07T15:15:00",
+   "testo": "dimmi una cosa, la Koine Dual rispetto alla 4 evo consuma meno statori? quasi quasi cambio",
+   "atteso": {
+    "categoria": "commerciale",
+    "priorita": "bassa",
+    "oggetti": [
+     "Koine Dual",
+     "Koine 4 Evo"
+    ]
+   }
+  },
+  {
+   "id": 57,
+   "contatto_id": 11,
+   "ricevuto_il": "2026-12-08T10:20:00",
+   "testo": "Buongiorno anche se è festa, un cliente ha perso il libretto della Riobeta 140. Si può scaricare da qualche parte?",
+   "atteso": {
+    "categoria": "documentazione",
+    "priorita": "bassa",
+    "oggetti": [
+     "Riobeta 140"
+    ]
+   }
+  },
+  {
+   "id": 58,
+   "contatto_id": 14,
+   "ricevuto_il": "2026-12-09T08:12:00",
+   "testo": "mi mandi 2 dischi diamantati per la masonry 750 e uno per la M400 Smart",
+   "atteso": {
+    "categoria": "ricambi",
+    "priorita": "bassa",
+    "oggetti": [
+     "Masonry 750 Plus",
+     "M400 Smart"
+    ]
+   }
+  },
+  {
+   "id": 59,
+   "contatto_id": 8,
+   "ricevuto_il": "2026-12-09T08:55:00",
+   "testo": "IM C 30 DT in cantiere a Chieti, motore diesel si spegne sotto carico. il cliente ha il ponteggio smontato e non puo aspettare",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "IM C 30 DT"
+    ]
+   }
+  },
+  {
+   "id": 60,
+   "contatto_id": 3,
+   "ricevuto_il": "2026-12-09T09:40:00",
+   "testo": "Ci servirebbe un tecnico per la revisione di 4 forbici: 3 IM 80 AC e una IM 122 AC. Meglio la settimana prossima",
+   "atteso": {
+    "categoria": "assistenza",
+    "priorita": "bassa",
+    "oggetti": [
+     "Serie Im 80 Ac",
+     "Serie Im 122 Ac"
+    ]
+   }
+  },
+  {
+   "id": 61,
+   "contatto_id": 2,
+   "ricevuto_il": "2026-12-09T10:22:00",
+   "testo": "La fattura 2481 riporta un importo diverso dall'ordine: 1.340 invece di 1.180 euro. Potete verificare ed emettere nota di credito?",
+   "atteso": {
+    "categoria": "amministrazione",
+    "priorita": "media",
+    "oggetti": []
+   }
+  },
+  {
+   "id": 62,
+   "contatto_id": 16,
+   "ricevuto_il": "2026-12-09T11:50:00",
+   "testo": "La Booster 15 si intasa in uscita col calcestruzzo fibrorinforzato. Tubo da 65. È il materiale o la macchina?",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Booster 15"
+    ]
+   }
+  },
+  {
+   "id": 63,
+   "contatto_id": 15,
+   "ricevuto_il": "2026-12-09T14:30:00",
+   "testo": "Semirimorchio betoniera fermo in autostrada A1 altezza Orte, il tamburo non gira e ho 10 metri di calcestruzzo dentro!! ditemi come scaricare",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "Semitrailer Truck Mixers"
+    ]
+   }
+  },
+  {
+   "id": 64,
+   "contatto_id": 15,
+   "ricevuto_il": "2026-12-09T14:52:00",
+   "testo": "Fatto con la pompa di emergenza, grazie mille per la telefonata",
+   "atteso": {
+    "categoria": "altro",
+    "priorita": "bassa",
+    "oggetti": [
+     "Semitrailer Truck Mixers"
+    ]
+   }
+  },
+  {
+   "id": 65,
+   "contatto_id": 6,
+   "ricevuto_il": "2026-12-10T07:50:00",
+   "testo": "Buongiorno, da programmare la sostituzione delle piastre di usura della mescolatrice planetaria ORU MS. Due giorni di fermo a gennaio",
+   "atteso": {
+    "categoria": "assistenza",
+    "priorita": "bassa",
+    "oggetti": [
+     "Oru Ms"
+    ]
+   }
+  },
+  {
+   "id": 66,
+   "contatto_id": 18,
+   "ricevuto_il": "2026-12-10T09:05:00",
+   "testo": "Bonjour, je voudrais commander 3 stators série D et un malaxeur pour la Koine 4 Evo. Merci",
+   "atteso": {
+    "categoria": "ricambi",
+    "priorita": "bassa",
+    "oggetti": [
+     "Koine 4 Evo"
+    ]
+   }
+  },
+  {
+   "id": 67,
+   "contatto_id": 13,
+   "ricevuto_il": "2026-12-10T09:45:00",
+   "testo": "Ho visto il Taurus 1000 in fiera. Lo avete in pronta consegna? prendete in permuta il mio vecchio dumper?",
+   "atteso": {
+    "categoria": "commerciale",
+    "priorita": "bassa",
+    "oggetti": [
+     "TAURUS 1000"
+    ]
+   }
+  },
+  {
+   "id": 68,
+   "contatto_id": 9,
+   "ricevuto_il": "2026-12-10T10:30:00",
+   "testo": "Salve, terza IM R 15 DA PRO della flotta con allarme stabilizzatori. Matricole IMR15-2207, IMR15-2214 e ora IMR15-2231. Serve una soluzione definitiva",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "IM R 15 DA PRO"
+    ]
+   }
+  },
+  {
+   "id": 69,
+   "contatto_id": 21,
+   "ricevuto_il": "2026-12-10T11:40:00",
+   "testo": "Buongiorno, un nostro operaio ha preso la scossa toccando il carrello della segatrice C350 Ipower. Sta bene. La macchina era collegata a un quadro con salvavita. L'abbiamo messa da parte",
+   "atteso": {
+    "categoria": "sicurezza",
+    "priorita": "alta",
+    "oggetti": [
+     "C350 Ipower"
+    ]
+   }
+  },
+  {
+   "id": 70,
+   "contatto_id": 10,
+   "ricevuto_il": "2026-12-10T14:15:00",
+   "testo": "La VIBROCAST 2000 vibra meno da un lato, i pozzetti escono con le pareti irregolari. Scarti al 15%",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "VIBROCAST 2000"
+    ]
+   }
+  },
+  {
+   "id": 71,
+   "contatto_id": 20,
+   "ricevuto_il": "2026-12-10T16:05:00",
+   "testo": "Buenas, el pedido de repuestos aún no ha llegado. ¿Me pasa el número de seguimiento?",
+   "atteso": {
+    "categoria": "consegna",
+    "priorita": "bassa",
+    "oggetti": []
+   }
+  },
+  {
+   "id": 72,
+   "contatto_id": 22,
+   "ricevuto_il": "2026-12-10T19:50:00",
+   "testo": "Buonasera, ho visto le vostre betoniere online. Vendete anche ai privati? Devo fare un muretto in giardino",
+   "atteso": {
+    "categoria": "commerciale",
+    "priorita": "bassa",
+    "oggetti": []
+   }
+  },
+  {
+   "id": 73,
+   "contatto_id": 1,
+   "ricevuto_il": "2026-12-11T07:18:00",
+   "testo": "Rieccoci, Koine 4 Evo di nuovo intasata, stessa storia di 2 settimane fa. Il display dà errore flusso acqua",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Koine 4 Evo"
+    ]
+   }
+  },
+  {
+   "id": 74,
+   "contatto_id": 5,
+   "ricevuto_il": "2026-12-11T08:25:00",
+   "testo": "per finire la settimana la 4 evo non prende acqua in modo regolare, l'impasto esce una volta liquido e una duro",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Koine 4 Evo"
+    ]
+   }
+  },
+  {
+   "id": 75,
+   "contatto_id": 12,
+   "ricevuto_il": "2026-12-11T09:12:00",
+   "testo": "mover riparato, il tecnico Ciccio è un mostro. ve lo devo dire",
+   "atteso": {
+    "categoria": "altro",
+    "priorita": "bassa",
+    "oggetti": [
+     "Mover 270D Evo"
+    ]
+   }
+  },
+  {
+   "id": 76,
+   "contatto_id": 7,
+   "ricevuto_il": "2026-12-11T10:00:00",
+   "testo": "Buongiorno, mi confermate il nuovo IBAN? Ho ricevuto una mail con coordinate diverse e non vorrei fosse una truffa",
+   "atteso": {
+    "categoria": "amministrazione",
+    "priorita": "bassa",
+    "oggetti": []
+   }
+  },
+  {
+   "id": 77,
+   "contatto_id": 4,
+   "ricevuto_il": "2026-12-11T11:33:00",
+   "testo": "Il gruppo elettrogeno Silentstar da 20 kva si avvia ma dopo 5 min cade la tensione. Cliente noleggio incavolato",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Silentstar"
+    ]
+   }
+  },
+  {
+   "id": 78,
+   "contatto_id": 16,
+   "ricevuto_il": "2026-12-14T08:20:00",
+   "testo": "Buongiorno, l'Airone 200 NEO doveva arrivare venerdì. Il cantiere apre domani, a che punto siamo?",
+   "atteso": {
+    "categoria": "consegna",
+    "priorita": "media",
+    "oggetti": [
+     "AIRONE 200 NEO"
+    ]
+   }
+  },
+  {
+   "id": 79,
+   "contatto_id": 8,
+   "ricevuto_il": "2026-12-14T09:05:00",
+   "testo": "IM R 13 T radiocomando perde il segnale a più di 10 metri. batterie telecomando nuove",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Im R 13 T"
+    ]
+   }
+  },
+  {
+   "id": 80,
+   "contatto_id": 19,
+   "ricevuto_il": "2026-12-14T10:45:00",
+   "testo": "Following up on the IM 90 AC charging fault. New charger didn't fix it. Batteries failed the load test after 8 months, we want them replaced under warranty",
+   "atteso": {
+    "categoria": "garanzia",
+    "priorita": "media",
+    "oggetti": [
+     "Serie Im 90 Ac"
+    ]
+   }
+  },
+  {
+   "id": 81,
+   "contatto_id": 11,
+   "ricevuto_il": "2026-12-14T11:20:00",
+   "testo": "Un cliente mi riporta una Syntesi comprata a settembre, corona dentata rotta. Mi dite come fare il reso?",
+   "atteso": {
+    "categoria": "garanzia",
+    "priorita": "media",
+    "oggetti": [
+     "Syntesi"
+    ]
+   }
+  },
+  {
+   "id": 82,
+   "contatto_id": 17,
+   "ricevuto_il": "2026-12-14T15:00:00",
+   "testo": "Ricevuta la vostra relazione sulla fune dell'ETR 200, grazie. Mi manca solo la scheda di manutenzione aggiornata con gli intervalli di controllo",
+   "atteso": {
+    "categoria": "documentazione",
+    "priorita": "bassa",
+    "oggetti": [
+     "ETR 200 NEO"
+    ]
+   }
+  },
+  {
+   "id": 83,
+   "contatto_id": 14,
+   "ricevuto_il": "2026-12-15T08:38:00",
+   "testo": "combi 250/1000 pompa cambiata ma l'acqua esce poca lo stesso e il disco si surriscalda",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Combi 250-1000 Va"
+    ]
+   }
+  },
+  {
+   "id": 84,
+   "contatto_id": 3,
+   "ricevuto_il": "2026-12-15T09:50:00",
+   "testo": "Terzo caso sui Taurus 700 electric: stamattina -3 gradi, macchina morta. Avete un kit per scaldare le batterie?",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Taurus 700 Electric"
+    ]
+   }
+  },
+  {
+   "id": 85,
+   "contatto_id": 13,
+   "ricevuto_il": "2026-12-15T12:05:00",
+   "testo": "mi giri la scheda tecnica del taurus 1000? larghezza cingoli e altezza di scarico",
+   "atteso": {
+    "categoria": "documentazione",
+    "priorita": "bassa",
+    "oggetti": [
+     "TAURUS 1000"
+    ]
+   }
+  },
+  {
+   "id": 86,
+   "contatto_id": 6,
+   "ricevuto_il": "2026-12-15T14:22:00",
+   "testo": "Vorremmo una demo di Imerview per controllare da remoto i due impianti. A chi mi rivolgo?",
+   "atteso": {
+    "categoria": "commerciale",
+    "priorita": "bassa",
+    "oggetti": [
+     "IMERVIEW sistemi per la connettività"
+    ]
+   }
+  },
+  {
+   "id": 87,
+   "contatto_id": 10,
+   "ricevuto_il": "2026-12-16T07:42:00",
+   "testo": "Buongiorno, sulla Vibrocast 2000 il carter di protezione si apre con la macchina in moto, il microinterruttore non interviene. Abbiamo fermato la linea",
+   "atteso": {
+    "categoria": "sicurezza",
+    "priorita": "alta",
+    "oggetti": [
+     "VIBROCAST 2000"
+    ]
+   }
+  },
+  {
+   "id": 88,
+   "contatto_id": 2,
+   "ricevuto_il": "2026-12-16T09:15:00",
+   "testo": "I due Airone 300 NEO li ritiriamo noi col nostro camion. Che orari fa il magazzino?",
+   "atteso": {
+    "categoria": "consegna",
+    "priorita": "bassa",
+    "oggetti": [
+     "Airone 300 NEO"
+    ]
+   }
+  },
+  {
+   "id": 89,
+   "contatto_id": 21,
+   "ricevuto_il": "2026-12-16T10:28:00",
+   "testo": "Buongiorno, la frattazzatrice Speedy si surriscalda dopo 10 minuti e puzza di bruciato",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Speedy"
+    ]
+   }
+  },
+  {
+   "id": 90,
+   "contatto_id": 9,
+   "ricevuto_il": "2026-12-16T11:45:00",
+   "testo": "Sulle IM R 15 DA PRO siamo a 3 macchine su 5 con lo stesso difetto. Chiediamo l'intervento in garanzia e il rimborso dei giorni di mancato noleggio",
+   "atteso": {
+    "categoria": "garanzia",
+    "priorita": "media",
+    "oggetti": [
+     "IM R 15 DA PRO"
+    ]
+   }
+  },
+  {
+   "id": 91,
+   "contatto_id": 18,
+   "ricevuto_il": "2026-12-16T14:35:00",
+   "testo": "Merci beaucoup, tout fonctionne maintenant. Bonne fin d'année à toute l'équipe !",
+   "atteso": {
+    "categoria": "altro",
+    "priorita": "bassa",
+    "oggetti": [
+     "Koine 4 Evo"
+    ]
+   }
+  },
+  {
+   "id": 92,
+   "contatto_id": 15,
+   "ricevuto_il": "2026-12-17T08:10:00",
+   "testo": "Buongiorno, vorrei portare la superleggera in officina per controllo riduttore e cambio olio. Lunedì 21 va bene?",
+   "atteso": {
+    "categoria": "assistenza",
+    "priorita": "bassa",
+    "oggetti": [
+     "AUTOBETONIERE SUPER LEGGERE"
+    ]
+   }
+  },
+  {
+   "id": 93,
+   "contatto_id": 20,
+   "ricevuto_il": "2026-12-17T10:50:00",
+   "testo": "Hola, la Koine 35 Evo de un cliente no mezcla bien, el mortero sale seco y se atasca la manguera",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Koine 35 Evo"
+    ]
+   }
+  },
+  {
+   "id": 94,
+   "contatto_id": 1,
+   "ricevuto_il": "2026-12-17T16:12:00",
+   "testo": "Dopo pranzo si è fermata di nuovo. Uguale a prima",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Koine 4 Evo"
+    ]
+   }
+  },
+  {
+   "id": 95,
+   "contatto_id": 4,
+   "ricevuto_il": "2026-12-18T09:25:00",
+   "testo": "Piastra vibrante reversibile diesel non va in retromarcia. Rientrata stamattina dal noleggio",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Piastre Vibranti Reversibili"
+    ]
+   }
+  },
+  {
+   "id": 96,
+   "contatto_id": 12,
+   "ricevuto_il": "2026-12-18T11:00:00",
+   "testo": "mi servono 20 metri di tubo per il mover e i raccordi. passo a prenderli io da un rivenditore a catania?",
+   "atteso": {
+    "categoria": "ricambi",
+    "priorita": "bassa",
+    "oggetti": [
+     "Mover 270D Evo"
+    ]
+   }
+  },
+  {
+   "id": 97,
+   "contatto_id": 16,
+   "ricevuto_il": "2026-12-21T08:48:00",
+   "testo": "Braccio Gerris 800 bloccato durante il getto, versione a batterie. Non risponde ai comandi e il getto è a metà. Chiamatemi subito",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "Gerris 800"
+    ]
+   }
+  },
+  {
+   "id": 98,
+   "contatto_id": 11,
+   "ricevuto_il": "2026-12-22T10:35:00",
+   "testo": "Buon Natale a tutto lo staff IMER da Rossella e famiglia! 🎄",
+   "atteso": {
+    "categoria": "altro",
+    "priorita": "bassa",
+    "oggetti": []
+   }
+  },
+  {
+   "id": 99,
+   "contatto_id": 9,
+   "ricevuto_il": "2026-12-22T15:20:00",
+   "testo": "Buonasera, stiamo valutando una IM C 40 DT per ampliare la flotta. Mi fate avere prezzo e tempi di consegna?",
+   "atteso": {
+    "categoria": "commerciale",
+    "priorita": "bassa",
+    "oggetti": [
+     "IM C 40 DT"
+    ]
+   }
+  },
+  {
+   "id": 100,
+   "contatto_id": 7,
+   "ricevuto_il": "2026-12-23T09:10:00",
+   "testo": "Buongiorno, per la chiusura dell'anno ci serve l'estratto conto aggiornato. Grazie e auguri",
+   "atteso": {
+    "categoria": "amministrazione",
+    "priorita": "bassa",
+    "oggetti": []
+   }
+  },
+  {
+   "id": 1001,
+   "contatto_id": 23,
+   "ricevuto_il": "2026-11-30T08:40:00",
+   "testo": "Buongiorno, sono passato da Edilizia Monferrina: la Syntesi presa a giugno fa saltare la corrente ogni volta che la caricano piena. A vuoto gira normale.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Syntesi"
+    ],
+    "cliente": "Edilizia Monferrina Srl"
+   }
+  },
+  {
+   "id": 1002,
+   "contatto_id": 24,
+   "ricevuto_il": "2026-11-30T10:50:00",
+   "testo": "Ciao, sono da Zorzan. Terzo statore consumato sulla Koine 4 Evo, dice che la pressione cala dopo un'ora di lavoro. Ho visto io il rotore, è rigato.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Koine 4 Evo"
+    ],
+    "cliente": "Intonaci Brenta di Zorzan & C."
+   }
+  },
+  {
+   "id": 1003,
+   "contatto_id": 25,
+   "ricevuto_il": "2026-11-30T12:20:00",
+   "testo": "Ciao a tutti, da Noleggi Tirreno due Taurus 700 Electric su cinque non tengono la carica col freddo. Fanucchi vuole sapere se è un problema noto.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Taurus 700 Electric"
+    ],
+    "cliente": "Noleggi Tirreno Srl"
+   }
+  },
+  {
+   "id": 1004,
+   "contatto_id": 23,
+   "ricevuto_il": "2026-11-30T15:25:00",
+   "testo": "Ferramenta Lodigiana mi segnala un Mix 80 rientrato da un cliente: il grilletto resta premuto e l'attrezzo non si spegne finché non stacchi la spina.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Mix 80"
+    ],
+    "cliente": "Ferramenta Lodigiana Srl"
+   }
+  },
+  {
+   "id": 1005,
+   "contatto_id": 26,
+   "ricevuto_il": "2026-11-30T16:30:00",
+   "testo": "Buonasera, da Impresa Costruzioni Salento il Mix 120 Plus gratta sul fondo del secchio e ha consumato una pala.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Mix 120 Plus"
+    ],
+    "cliente": "Impresa Costruzioni Salento Srl"
+   }
+  },
+  {
+   "id": 1006,
+   "contatto_id": 24,
+   "ricevuto_il": "2026-12-01T09:20:00",
+   "testo": "Nolo Tagliamento Quattro: la IM R 15 DA PRO segnala stabilizzatori non a terra anche quando lo sono. Errore E14.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "IM R 15 DA PRO"
+    ],
+    "cliente": "Nolo Tagliamento Quattro Srl"
+   }
+  },
+  {
+   "id": 1007,
+   "contatto_id": 27,
+   "ricevuto_il": "2026-12-01T10:20:00",
+   "testo": "Bonjour, visite chez Façades du Rhône ce matin : la Koine 4 Evo s'arrête toujours à 35 bars. Vallon a changé le rotor pour rien.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Koine 4 Evo"
+    ],
+    "cliente": "Façades du Rhône SARL"
+   }
+  },
+  {
+   "id": 1008,
+   "contatto_id": 25,
+   "ricevuto_il": "2026-12-01T10:35:00",
+   "testo": "Calcestruzzi Tre Pini, standard truck mixer da 9 metri: dal riduttore cola olio, c'è la chiazza sotto il mezzo ogni mattina.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Standard Truck Mixers"
+    ],
+    "cliente": "Calcestruzzi Tre Pini Srl"
+   }
+  },
+  {
+   "id": 1009,
+   "contatto_id": 23,
+   "ricevuto_il": "2026-12-01T11:10:00",
+   "testo": "Ho appena sentito Redaelli di Alto Lario. L'ORUDNK 100 L ha di nuovo il nastro che si arresta a metà carico, hanno camion in attesa. Chi può chiamarlo?",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "Orudnk 80-100-120-130 L"
+    ],
+    "cliente": "Calcestruzzi Alto Lario Spa"
+   }
+  },
+  {
+   "id": 1010,
+   "contatto_id": 29,
+   "ricevuto_il": "2026-12-01T11:55:00",
+   "testo": "Buenos días, estuve en Morteros Levante: la Koine 35 Evo de su cliente saca el mortero seco, el caudalímetro no marca nada.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Koine 35 Evo"
+    ],
+    "cliente": "Morteros Levante SL"
+   }
+  },
+  {
+   "id": 1011,
+   "contatto_id": 26,
+   "ricevuto_il": "2026-12-01T12:40:00",
+   "testo": "Ho in linea Privitera di Massetti Etna, il Mover 270D Evo butta olio dal compressore e lui è bloccato con mezza casa da fare. Chi lo segue?",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "Mover 270D Evo"
+    ],
+    "cliente": "Massetti Etna Snc"
+   }
+  },
+  {
+   "id": 1012,
+   "contatto_id": 28,
+   "ricevuto_il": "2026-12-01T14:10:00",
+   "testo": "Hi all, I was at Northmoor today. Their IM 90 AC drops out of charge after ten minutes, same as the one Callum reported.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Serie Im 90 Ac"
+    ],
+    "cliente": "Northmoor Access Hire Ltd"
+   }
+  },
+  {
+   "id": 1013,
+   "contatto_id": 24,
+   "ricevuto_il": "2026-12-01T16:05:00",
+   "testo": "Da Intonaci Adigetto la Small 50 Evo aspira aria e spruzza a colpi. Hanno rifatto le guarnizioni ma è uguale.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Small 50 Evo"
+    ],
+    "cliente": "Intonaci Adigetto Snc"
+   }
+  },
+  {
+   "id": 1014,
+   "contatto_id": 25,
+   "ricevuto_il": "2026-12-01T17:15:00",
+   "testo": "Rossella della Ferramenta Edile Casentino ha una Minibeta nuova con l'interruttore che non resta agganciato. Appena lo lasci si spegne.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Minibeta"
+    ],
+    "cliente": "Ferramenta Edile Casentino"
+   }
+  },
+  {
+   "id": 1015,
+   "contatto_id": 25,
+   "ricevuto_il": "2026-12-02T09:50:00",
+   "testo": "Da Vatteroni a Carrara. La Masonry 750 Plus taglia fuori squadra, ho misurato 5 mm su 60. La guida mi sembra piegata.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Masonry 750 Plus"
+    ],
+    "cliente": "Marmi e Pose Apuane"
+   }
+  },
+  {
+   "id": 1016,
+   "contatto_id": 26,
+   "ricevuto_il": "2026-12-02T10:15:00",
+   "testo": "Edilnolo Sannio: due IM 90 AC che non completano la ricarica, si fermano al 60 per cento.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Serie Im 90 Ac"
+    ],
+    "cliente": "Edilnolo Sannio Srl"
+   }
+  },
+  {
+   "id": 1017,
+   "contatto_id": 24,
+   "ricevuto_il": "2026-12-02T11:45:00",
+   "testo": "Nolo Tagliamento, una IM 80 AC scarica le batterie in mezza giornata. Le hanno misurate e sembrano buone, forse c'è un assorbimento.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Serie Im 80 Ac"
+    ],
+    "cliente": "Nolo Tagliamento Quattro Srl"
+   }
+  },
+  {
+   "id": 1018,
+   "contatto_id": 26,
+   "ricevuto_il": "2026-12-02T15:35:00",
+   "testo": "Prefabbricati Molisani, la Vibrocast 2000 fa pozzetti con i bordi sbriciolati. Colasurdo dice che un vibratore gira più piano degli altri.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "VIBROCAST 2000"
+    ],
+    "cliente": "Prefabbricati Molisani Srl"
+   }
+  },
+  {
+   "id": 1019,
+   "contatto_id": 23,
+   "ricevuto_il": "2026-12-02T17:30:00",
+   "testo": "Costruzioni Val Brembana, Taurus 700 a benzina: in salita col cassone pieno il motore cala di giri e muore. Hanno già cambiato candela e filtro.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Taurus 700"
+    ],
+    "cliente": "Costruzioni Val Brembana Snc"
+   }
+  },
+  {
+   "id": 1020,
+   "contatto_id": 23,
+   "ricevuto_il": "2026-12-03T09:35:00",
+   "testo": "Visita da Schiavi, Giardini & Scavi Oltrepò. Il cingolo del Taurus 500 continua a saltare anche dopo la regolazione. Secondo lui il tendicingolo è piegato.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Taurus 500"
+    ],
+    "cliente": "Giardini & Scavi Oltrepò"
+   }
+  },
+  {
+   "id": 1021,
+   "contatto_id": 25,
+   "ricevuto_il": "2026-12-03T12:05:00",
+   "testo": "Restauri Umbri: la Small 50 Evo gocciola dal raccordo della lancia, bagnano tutto il ponteggio.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Small 50 Evo"
+    ],
+    "cliente": "Restauri Umbri Coop"
+   }
+  },
+  {
+   "id": 1022,
+   "contatto_id": 29,
+   "ricevuto_il": "2026-12-03T12:30:00",
+   "testo": "Alquileres Turia tiene un Taurus 500 Electric que se apaga en las cuestas aunque la batería está al 80%.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Taurus 500 Electric"
+    ],
+    "cliente": "Alquileres Turia SL"
+   }
+  },
+  {
+   "id": 1023,
+   "contatto_id": 27,
+   "ricevuto_il": "2026-12-03T14:50:00",
+   "testo": "Bâtiment Garonne signale une panne sur l'IM R 15 DA PRO : défaut E14 sur les stabilisateurs, sol parfaitement plat.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "IM R 15 DA PRO"
+    ],
+    "cliente": "Bâtiment Garonne SARL"
+   }
+  },
+  {
+   "id": 1024,
+   "contatto_id": 24,
+   "ricevuto_il": "2026-12-03T15:10:00",
+   "testo": "Zorzan mi ha richiamata, sulla 4 Evo il flussimetro balla e l'impasto viene una volta duro e una volta brodo",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Koine 4 Evo"
+    ],
+    "cliente": "Intonaci Brenta di Zorzan & C."
+   }
+  },
+  {
+   "id": 1025,
+   "contatto_id": 26,
+   "ricevuto_il": "2026-12-03T16:45:00",
+   "testo": "Manufatti Sulcis: la Vibrocast 1000 non estrae bene, i blocchi restano attaccati e si rompono. Stanno buttando un pezzo su dieci.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "VIBROCAST 1000"
+    ],
+    "cliente": "Manufatti Sulcis Srl"
+   }
+  },
+  {
+   "id": 1026,
+   "contatto_id": 25,
+   "ricevuto_il": "2026-12-04T09:40:00",
+   "testo": "Edil Valdarbia, solita Koine 4 Evo intasata. Batti mi ha chiamato alle 7 con la squadra ferma. Serve qualcuno in giornata.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "Koine 4 Evo"
+    ],
+    "cliente": "Edil Valdarbia Srl"
+   }
+  },
+  {
+   "id": 1027,
+   "contatto_id": 24,
+   "ricevuto_il": "2026-12-04T10:25:00",
+   "testo": "Intonaci Adigetto, Koine 35 Evo: si è spaccato il giunto tra motoriduttore e miscelatore. Hanno 200 metri quadri da finire domani, è urgente.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "Koine 35 Evo"
+    ],
+    "cliente": "Intonaci Adigetto Snc"
+   }
+  },
+  {
+   "id": 1028,
+   "contatto_id": 26,
+   "ricevuto_il": "2026-12-04T12:10:00",
+   "testo": "Pavimenti Gargano ha il Mover 190E che si blocca con i tubi oltre i 60 metri. Sotto quella misura tutto ok.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Mover 190E Evo – 270E"
+    ],
+    "cliente": "Pavimenti Gargano Srl"
+   }
+  },
+  {
+   "id": 1029,
+   "contatto_id": 28,
+   "ricevuto_il": "2026-12-04T15:30:00",
+   "testo": "Penrose Plant Hire have an IM 80 AC that creeps down slowly when left raised overnight.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Serie Im 80 Ac"
+    ],
+    "cliente": "Penrose Plant Hire Ltd"
+   }
+  },
+  {
+   "id": 1030,
+   "contatto_id": 23,
+   "ricevuto_il": "2026-12-04T16:20:00",
+   "testo": "A Edilizia Monferrina l'ET 200 NEO si ferma a metà corsa in salita e riparte solo se premi due volte il pulsante. Lo usano tutti i giorni, chiedono quando passate.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "ET 200 NEO"
+    ],
+    "cliente": "Edilizia Monferrina Srl"
+   }
+  },
+  {
+   "id": 1031,
+   "contatto_id": 25,
+   "ricevuto_il": "2026-12-04T18:05:00",
+   "testo": "Trasporti Calcestruzzo Sabini, autobetoniera superleggera: il tamburo in scarico va a scatti. Rosati teme sia la pompa idraulica.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "AUTOBETONIERE SUPER LEGGERE"
+    ],
+    "cliente": "Trasporti Calcestruzzo Sabini"
+   }
+  },
+  {
+   "id": 1032,
+   "contatto_id": 26,
+   "ricevuto_il": "2026-12-07T08:25:00",
+   "testo": "Da Costruzioni Salento sull'altro ETR 200 NEO ho notato la fune sfilacciata vicino al gancio. L'ho detto alla Perrone, non lo usano finché non venite.",
+   "atteso": {
+    "categoria": "sicurezza",
+    "priorita": "alta",
+    "oggetti": [
+     "ETR 200 NEO"
+    ],
+    "cliente": "Impresa Costruzioni Salento Srl"
+   }
+  },
+  {
+   "id": 1033,
+   "contatto_id": 25,
+   "ricevuto_il": "2026-12-07T09:20:00",
+   "testo": "Rent Adriatica: altra IM R 15 DA PRO che non si stabilizza in automatico, bisogna fare tutto a mano. Marrone tiene il conto e siamo a quattro.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "IM R 15 DA PRO"
+    ],
+    "cliente": "Rent Adriatica Piattaforme Srl"
+   }
+  },
+  {
+   "id": 1034,
+   "contatto_id": 23,
+   "ricevuto_il": "2026-12-07T10:45:00",
+   "testo": "Vi avviso subito: da Costruzioni Val Brembana il freno dell'Airone 300 NEO non tiene, il secchio è sceso da solo di un piano. Per fortuna sotto non c'era nessuno. L'ho fatto mettere da parte.",
+   "atteso": {
+    "categoria": "sicurezza",
+    "priorita": "alta",
+    "oggetti": [
+     "Airone 300 NEO"
+    ],
+    "cliente": "Costruzioni Val Brembana Snc"
+   }
+  },
+  {
+   "id": 1035,
+   "contatto_id": 23,
+   "ricevuto_il": "2026-12-07T11:05:00",
+   "testo": "Matricola AIR-3182, comprato a settembre. Il titolare vuole una risposta entro sera",
+   "atteso": {
+    "categoria": "sicurezza",
+    "priorita": "alta",
+    "oggetti": [
+     "Airone 300 NEO"
+    ],
+    "cliente": "Costruzioni Val Brembana Snc"
+   }
+  },
+  {
+   "id": 1036,
+   "contatto_id": 26,
+   "ricevuto_il": "2026-12-07T12:55:00",
+   "testo": "Edilnolo Sannio, piastra vibrante con la frizione che slitta e non avanza più. Rientrata così da un noleggio.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Piastre Vibranti"
+    ],
+    "cliente": "Edilnolo Sannio Srl"
+   }
+  },
+  {
+   "id": 1037,
+   "contatto_id": 24,
+   "ricevuto_il": "2026-12-07T14:15:00",
+   "testo": "Situazione brutta da Nolo Tagliamento: Im R 23 Da Pro, la discesa di emergenza non ha funzionato e l'operatore è rimasto su venti minuti. Sta bene ma sono molto arrabbiati.",
+   "atteso": {
+    "categoria": "sicurezza",
+    "priorita": "alta",
+    "oggetti": [
+     "Im R 23 Da Pro"
+    ],
+    "cliente": "Nolo Tagliamento Quattro Srl"
+   }
+  },
+  {
+   "id": 1038,
+   "contatto_id": 24,
+   "ricevuto_il": "2026-12-07T14:35:00",
+   "testo": "la macchina è la matricola IMR23-0918, l'hanno tolta dal noleggio in attesa di voi",
+   "atteso": {
+    "categoria": "sicurezza",
+    "priorita": "alta",
+    "oggetti": [
+     "Im R 23 Da Pro"
+    ],
+    "cliente": "Nolo Tagliamento Quattro Srl"
+   }
+  },
+  {
+   "id": 1039,
+   "contatto_id": 25,
+   "ricevuto_il": "2026-12-07T16:40:00",
+   "testo": "Noleggi Tirreno, il Silentstar da 20 kva si spegne quando attaccano la gru. Prima ce la faceva.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Silentstar"
+    ],
+    "cliente": "Noleggi Tirreno Srl"
+   }
+  },
+  {
+   "id": 1040,
+   "contatto_id": 27,
+   "ricevuto_il": "2026-12-08T09:45:00",
+   "testo": "Client Bâtiment Garonne à l'arrêt : la Koine 35 Evo ne démarre plus, voyant rouge fixe. C'est urgent, quatre personnes attendent.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "Koine 35 Evo"
+    ],
+    "cliente": "Bâtiment Garonne SARL"
+   }
+  },
+  {
+   "id": 1041,
+   "contatto_id": 28,
+   "ricevuto_il": "2026-12-08T11:20:00",
+   "testo": "Urgent from Penrose: IM R 20 DA won't start and it's blocking a site entrance. They need a call back within the hour.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "IM R 20 DA"
+    ],
+    "cliente": "Penrose Plant Hire Ltd"
+   }
+  },
+  {
+   "id": 1042,
+   "contatto_id": 26,
+   "ricevuto_il": "2026-12-09T09:10:00",
+   "testo": "Prefabbricati Molisani: Speedcast 5.0 ferma un'altra volta, il tubo idraulico nuovo è scoppiato. Produzione bloccata e Colasurdo vuole parlare con un responsabile.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "Speedcast 5.0"
+    ],
+    "cliente": "Prefabbricati Molisani Srl"
+   }
+  },
+  {
+   "id": 1043,
+   "contatto_id": 26,
+   "ricevuto_il": "2026-12-09T09:40:00",
+   "testo": "mi dice adesso che anche la pompa fischia, magari è la pressione troppo alta",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "Speedcast 5.0"
+    ],
+    "cliente": "Prefabbricati Molisani Srl"
+   }
+  },
+  {
+   "id": 1044,
+   "contatto_id": 25,
+   "ricevuto_il": "2026-12-09T10:10:00",
+   "testo": "Calcestruzzi Tre Pini fermi: sull'Oruzenith Mid6 il portello del mescolatore non chiude e perde materiale. Hanno sei camion in fila.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "Oruzenith Mid6"
+    ],
+    "cliente": "Calcestruzzi Tre Pini Srl"
+   }
+  },
+  {
+   "id": 1045,
+   "contatto_id": 25,
+   "ricevuto_il": "2026-12-09T10:55:00",
+   "testo": "hanno tolto la crosta a mano, adesso chiude ma il finecorsa non dà il consenso",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "Oruzenith Mid6"
+    ],
+    "cliente": "Calcestruzzi Tre Pini Srl"
+   }
+  },
+  {
+   "id": 1046,
+   "contatto_id": 24,
+   "ricevuto_il": "2026-12-09T11:00:00",
+   "testo": "Intonaci Adigetto ha due Mix 120 Plus che scaldano tanto sull'impugnatura, uno ha iniziato a fare odore di plastica bruciata",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Mix 120 Plus"
+    ],
+    "cliente": "Intonaci Adigetto Snc"
+   }
+  },
+  {
+   "id": 1047,
+   "contatto_id": 23,
+   "ricevuto_il": "2026-12-09T14:55:00",
+   "testo": "Ferramenta Lodigiana ha tre Minibeta della stessa partita con il pignone che salta i denti. Una l'ho provata io, a carico pieno fa proprio un colpo secco.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Minibeta"
+    ],
+    "cliente": "Ferramenta Lodigiana Srl"
+   }
+  },
+  {
+   "id": 1048,
+   "contatto_id": 29,
+   "ricevuto_il": "2026-12-09T16:25:00",
+   "testo": "Alquileres Turia, la IM C 25 DT no arranca y está en medio de una obra parada. Es urgente, llamadles por favor.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "IM C 25 DT"
+    ],
+    "cliente": "Alquileres Turia SL"
+   }
+  },
+  {
+   "id": 1049,
+   "contatto_id": 25,
+   "ricevuto_il": "2026-12-10T09:15:00",
+   "testo": "Vatteroni mi racconta che la C350 Ipower ha dato la scossa a un ragazzo mentre la spostava. Niente di grave, ma non la usano più.",
+   "atteso": {
+    "categoria": "sicurezza",
+    "priorita": "alta",
+    "oggetti": [
+     "C350 Ipower"
+    ],
+    "cliente": "Marmi e Pose Apuane"
+   }
+  },
+  {
+   "id": 1050,
+   "contatto_id": 28,
+   "ricevuto_il": "2026-12-10T10:40:00",
+   "testo": "Northmoor again, third IM R 15 DA PRO showing the outrigger fault. Cleaning the sensors didn't help.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "IM R 15 DA PRO"
+    ],
+    "cliente": "Northmoor Access Hire Ltd"
+   }
+  },
+  {
+   "id": 1051,
+   "contatto_id": 26,
+   "ricevuto_il": "2026-12-10T11:15:00",
+   "testo": "Privitera ha di nuovo il Mover 270D Evo che non va in pressione, si ferma a 4 bar. Gli avevamo promesso il tecnico la settimana scorsa...",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Mover 270D Evo"
+    ],
+    "cliente": "Massetti Etna Snc"
+   }
+  },
+  {
+   "id": 1052,
+   "contatto_id": 23,
+   "ricevuto_il": "2026-12-10T12:30:00",
+   "testo": "Alto Lario: dopo l'ultimo aggiornamento il software della centrale mostra le umidità degli inerti a zero. Devono correggere le ricette a mano.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "SISTEMI DI GESTIONE PER RMC"
+    ],
+    "cliente": "Calcestruzzi Alto Lario Spa"
+   }
+  },
+  {
+   "id": 1053,
+   "contatto_id": 27,
+   "ricevuto_il": "2026-12-10T15:55:00",
+   "testo": "Chez Façades du Rhône le Mix 120 Plus chauffe et sent le brûlé après cinq minutes.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Mix 120 Plus"
+    ],
+    "cliente": "Façades du Rhône SARL"
+   }
+  },
+  {
+   "id": 1054,
+   "contatto_id": 24,
+   "ricevuto_il": "2026-12-10T16:50:00",
+   "testo": "Zorzan ha montato i pezzi nuovi e la Koine 4 Evo si intasa lo stesso dopo mezz'ora. Io farei uscire un tecnico, qui rischiamo di perderlo.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Koine 4 Evo"
+    ],
+    "cliente": "Intonaci Brenta di Zorzan & C."
+   }
+  },
+  {
+   "id": 1055,
+   "contatto_id": 23,
+   "ricevuto_il": "2026-12-11T09:50:00",
+   "testo": "Cliente Edilizia Monferrina, Koine 4 Evo: il display si accende ma il miscelatore non parte. Siamo a venerdì e hanno la facciata da chiudere, cantiere bloccato.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "Koine 4 Evo"
+    ],
+    "cliente": "Edilizia Monferrina Srl"
+   }
+  },
+  {
+   "id": 1056,
+   "contatto_id": 24,
+   "ricevuto_il": "2026-12-11T10:40:00",
+   "testo": "Seconda IM R 15 DA PRO di Nolo Tagliamento con lo stesso allarme sugli stabilizzatori. Matricola IMR15-2241. È un difetto di serie?",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "IM R 15 DA PRO"
+    ],
+    "cliente": "Nolo Tagliamento Quattro Srl"
+   }
+  },
+  {
+   "id": 1057,
+   "contatto_id": 25,
+   "ricevuto_il": "2026-12-11T11:25:00",
+   "testo": "Restauri Umbri, Spin 30 Plus: il mandrino ha gioco e la frusta sbatte contro il secchio",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Spin 30 Plus"
+    ],
+    "cliente": "Restauri Umbri Coop"
+   }
+  },
+  {
+   "id": 1058,
+   "contatto_id": 23,
+   "ricevuto_il": "2026-12-11T12:15:00",
+   "testo": "aggiornamento, hanno provato con un altro cavo e non cambia niente",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "Koine 4 Evo"
+    ],
+    "cliente": "Edilizia Monferrina Srl"
+   }
+  },
+  {
+   "id": 1059,
+   "contatto_id": 29,
+   "ricevuto_il": "2026-12-11T13:05:00",
+   "testo": "En Morteros Levante, otra Step 120 monofase con el motor quemado a los tres días de uso.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Step 120 Monofase"
+    ],
+    "cliente": "Morteros Levante SL"
+   }
+  },
+  {
+   "id": 1060,
+   "contatto_id": 26,
+   "ricevuto_il": "2026-12-11T14:30:00",
+   "testo": "Manufatti Sulcis, mescolatrice planetaria ORU MS: rumore di ferro nel riduttore e temperatura dell'olio alta",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Oru Ms"
+    ],
+    "cliente": "Manufatti Sulcis Srl"
+   }
+  },
+  {
+   "id": 1061,
+   "contatto_id": 23,
+   "ricevuto_il": "2026-12-14T08:50:00",
+   "testo": "Schiavi di Giardini & Scavi Oltrepò ha in prova un Taurus 700 Electric. Stamattina con la brina non dava segni di vita, poi in officina al caldo si è acceso. Mi pare di averlo già sentito da altri.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Taurus 700 Electric"
+    ],
+    "cliente": "Giardini & Scavi Oltrepò"
+   }
+  },
+  {
+   "id": 1062,
+   "contatto_id": 24,
+   "ricevuto_il": "2026-12-14T09:30:00",
+   "testo": "Step 120 Trifase di Intonaci Adigetto: gira al contrario anche invertendo le fasi. L'elettricista non ci capisce più niente.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Step 120 Trifase"
+    ],
+    "cliente": "Intonaci Adigetto Snc"
+   }
+  },
+  {
+   "id": 1063,
+   "contatto_id": 25,
+   "ricevuto_il": "2026-12-14T10:20:00",
+   "testo": "La Ferramenta Edile Casentino ha un'altra Syntesi con la corona rovinata, seconda in un mese. Rossella chiede se la ghisa è cambiata.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Syntesi"
+    ],
+    "cliente": "Ferramenta Edile Casentino"
+   }
+  },
+  {
+   "id": 1064,
+   "contatto_id": 26,
+   "ricevuto_il": "2026-12-14T11:50:00",
+   "testo": "Pavimenti Gargano: Booster 15, pompa dieci minuti e poi tappa in curva. Il calcestruzzo l'ho visto, è quello giusto.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Booster 15"
+    ],
+    "cliente": "Pavimenti Gargano Srl"
+   }
+  },
+  {
+   "id": 1065,
+   "contatto_id": 26,
+   "ricevuto_il": "2026-12-14T17:10:00",
+   "testo": "Il geometra Greco di Costruzioni Salento ha il Gerris 800 che non ruota più e domattina alle 6 ha il getto. Bisogna rispondergli stasera, è urgente.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "Gerris 800"
+    ],
+    "cliente": "Impresa Costruzioni Salento Srl"
+   }
+  },
+  {
+   "id": 1066,
+   "contatto_id": 25,
+   "ricevuto_il": "2026-12-15T09:05:00",
+   "testo": "Edil Valdarbia: il G 500 in discesa strattona e il cavo si accavalla sul tamburo. Lo usano con carichi leggeri per prudenza.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "G 500"
+    ],
+    "cliente": "Edil Valdarbia Srl"
+   }
+  },
+  {
+   "id": 1067,
+   "contatto_id": 26,
+   "ricevuto_il": "2026-12-15T10:45:00",
+   "testo": "Edilnolo Sannio, IM R 20 DA: il cestello si inclina lentamente da solo quando è tutto fuori. Non mi piace per niente, fatemi sapere.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "IM R 20 DA"
+    ],
+    "cliente": "Edilnolo Sannio Srl"
+   }
+  },
+  {
+   "id": 1068,
+   "contatto_id": 27,
+   "ricevuto_il": "2026-12-15T11:00:00",
+   "testo": "Bâtiment Garonne : le Taurus 700 Electric perd la moitié de son autonomie quand il gèle.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Taurus 700 Electric"
+    ],
+    "cliente": "Bâtiment Garonne SARL"
+   }
+  },
+  {
+   "id": 1069,
+   "contatto_id": 24,
+   "ricevuto_il": "2026-12-15T11:35:00",
+   "testo": "Cliente Nolo Tagliamento, IM C 25 DT: il joystick della traslazione risponde con due secondi di ritardo",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "IM C 25 DT"
+    ],
+    "cliente": "Nolo Tagliamento Quattro Srl"
+   }
+  },
+  {
+   "id": 1070,
+   "contatto_id": 28,
+   "ricevuto_il": "2026-12-15T13:15:00",
+   "testo": "Penrose's IM C 28 DT is leaking hydraulic oil from the turntable, about a litre a day.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "IM C 28 DT"
+    ],
+    "cliente": "Penrose Plant Hire Ltd"
+   }
+  },
+  {
+   "id": 1071,
+   "contatto_id": 23,
+   "ricevuto_il": "2026-12-15T15:40:00",
+   "testo": "Tagliasfalti Terra 450 di Costruzioni Val Brembana, la lama trema e il taglio viene ondulato. Il disco l'hanno sostituito due volte.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Terra 450"
+    ],
+    "cliente": "Costruzioni Val Brembana Snc"
+   }
+  },
+  {
+   "id": 1072,
+   "contatto_id": 29,
+   "ricevuto_il": "2026-12-15T16:00:00",
+   "testo": "Alquileres Turia: la IM 80 AC sube a tirones y hace un ruido fuerte en la bomba.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Serie Im 80 Ac"
+    ],
+    "cliente": "Alquileres Turia SL"
+   }
+  },
+  {
+   "id": 1073,
+   "contatto_id": 25,
+   "ricevuto_il": "2026-12-15T17:30:00",
+   "testo": "Sabini, il semirimorchio betoniera ha la tramoggia che vibra così tanto che si sono allentati i bulloni. Rosati ha le foto.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Semitrailer Truck Mixers"
+    ],
+    "cliente": "Trasporti Calcestruzzo Sabini"
+   }
+  },
+  {
+   "id": 1074,
+   "contatto_id": 26,
+   "ricevuto_il": "2026-12-16T09:30:00",
+   "testo": "Manufatti Sulcis mi rimanda il video della Vibrocast 1000. Adesso la tramoggia non si apre del tutto e il ciclo va in timeout.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "VIBROCAST 1000"
+    ],
+    "cliente": "Manufatti Sulcis Srl"
+   }
+  },
+  {
+   "id": 1075,
+   "contatto_id": 23,
+   "ricevuto_il": "2026-12-16T10:05:00",
+   "testo": "Un muratore ha riportato a Ferramenta Lodigiana una Rollbeta: il bicchiere non resta inclinato, il fermo salta via da solo.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Rollbeta"
+    ],
+    "cliente": "Ferramenta Lodigiana Srl"
+   }
+  },
+  {
+   "id": 1076,
+   "contatto_id": 25,
+   "ricevuto_il": "2026-12-16T12:50:00",
+   "testo": "Rent Adriatica, IM C 30 DT col diesel che si pianta quando alzi il braccio. L'altra volta avevano cambiato il filtro gasolio, evidentemente non era quello.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "IM C 30 DT"
+    ],
+    "cliente": "Rent Adriatica Piattaforme Srl"
+   }
+  },
+  {
+   "id": 1077,
+   "contatto_id": 24,
+   "ricevuto_il": "2026-12-16T15:20:00",
+   "testo": "Anche la Speedy di Zorzan dà noie: il piatto si arresta appena si appoggia al muro.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Speedy"
+    ],
+    "cliente": "Intonaci Brenta di Zorzan & C."
+   }
+  },
+  {
+   "id": 1078,
+   "contatto_id": 24,
+   "ricevuto_il": "2026-12-17T09:05:00",
+   "testo": "Ripassata da Intonaci Adigetto. La Koine 35 Evo va, però il compressore attacca e stacca di continuo.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Koine 35 Evo"
+    ],
+    "cliente": "Intonaci Adigetto Snc"
+   }
+  },
+  {
+   "id": 1079,
+   "contatto_id": 27,
+   "ricevuto_il": "2026-12-17T10:10:00",
+   "testo": "La Koine 4 Evo de Façades du Rhône fuit au niveau de la pompe à eau depuis lundi.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Koine 4 Evo"
+    ],
+    "cliente": "Façades du Rhône SARL"
+   }
+  },
+  {
+   "id": 1080,
+   "contatto_id": 23,
+   "ricevuto_il": "2026-12-17T11:20:00",
+   "testo": "Alto Lario è ferma da stamattina, l'ORUDNK 100 L non pesa più il cemento. La cella segna sempre 0. Redaelli è furioso, mandate qualcuno oggi.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "Orudnk 80-100-120-130 L"
+    ],
+    "cliente": "Calcestruzzi Alto Lario Spa"
+   }
+  },
+  {
+   "id": 1081,
+   "contatto_id": 26,
+   "ricevuto_il": "2026-12-17T13:20:00",
+   "testo": "Colasurdo dei Prefabbricati Molisani: la protezione della Vibrocast 2000 l'avete sistemata, però le vibrazioni sono ancora sbilanciate a sinistra.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "VIBROCAST 2000"
+    ],
+    "cliente": "Prefabbricati Molisani Srl"
+   }
+  },
+  {
+   "id": 1082,
+   "contatto_id": 25,
+   "ricevuto_il": "2026-12-17T14:25:00",
+   "testo": "Fanucchi di Noleggi Tirreno: anche il terzo Taurus 700 Electric stamattina a zero gradi era morto. Vuole il kit di riscaldamento o ce li ridà.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Taurus 700 Electric"
+    ],
+    "cliente": "Noleggi Tirreno Srl"
+   }
+  },
+  {
+   "id": 1083,
+   "contatto_id": 28,
+   "ricevuto_il": "2026-12-17T15:45:00",
+   "testo": "Safety issue at Northmoor: the emergency stop in the basket of the IM R 20 DA does nothing. Machine is quarantined.",
+   "atteso": {
+    "categoria": "sicurezza",
+    "priorita": "alta",
+    "oggetti": [
+     "IM R 20 DA"
+    ],
+    "cliente": "Northmoor Access Hire Ltd"
+   }
+  },
+  {
+   "id": 1084,
+   "contatto_id": 26,
+   "ricevuto_il": "2026-12-18T09:00:00",
+   "testo": "Pavimenti Gargano, rullo vibrante: va avanti ma indietro niente. Dicono che la leva è dura da una settimana.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Rullo Vibrante"
+    ],
+    "cliente": "Pavimenti Gargano Srl"
+   }
+  },
+  {
+   "id": 1085,
+   "contatto_id": 25,
+   "ricevuto_il": "2026-12-18T10:15:00",
+   "testo": "Da Vatteroni la Combi 250/1000 ha la pompa che gira ma non arriva acqua al disco. L'hanno già cambiata una volta.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Combi 250-1000 Va"
+    ],
+    "cliente": "Marmi e Pose Apuane"
+   }
+  },
+  {
+   "id": 1086,
+   "contatto_id": 29,
+   "ricevuto_il": "2026-12-18T12:45:00",
+   "testo": "El cliente de Morteros Levante con la Koine 4 Evo dice que se atasca cada media hora con mortero de cal.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Koine 4 Evo"
+    ],
+    "cliente": "Morteros Levante SL"
+   }
+  },
+  {
+   "id": 1087,
+   "contatto_id": 23,
+   "ricevuto_il": "2026-12-18T14:10:00",
+   "testo": "Il vibrocostipatore di Costruzioni Val Brembana batte debole e fuma nero. Ha 90 ore di lavoro, mi sembra poco.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Vibrocostipatori"
+    ],
+    "cliente": "Costruzioni Val Brembana Snc"
+   }
+  },
+  {
+   "id": 1088,
+   "contatto_id": 24,
+   "ricevuto_il": "2026-12-18T16:30:00",
+   "testo": "IM C 30 DT di Nolo Tagliamento impiantata in mezzo a un piazzale, i cingoli non si muovono e deve liberare l'area entro stasera. Urgente!",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "IM C 30 DT"
+    ],
+    "cliente": "Nolo Tagliamento Quattro Srl"
+   }
+  },
+  {
+   "id": 1089,
+   "contatto_id": 26,
+   "ricevuto_il": "2026-12-21T09:25:00",
+   "testo": "Massetti Etna, Mover 270D Evo fermo per la terza volta in un mese. Privitera sta per restituirlo, chiamatelo subito per favore.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "alta",
+    "oggetti": [
+     "Mover 270D Evo"
+    ],
+    "cliente": "Massetti Etna Snc"
+   }
+  },
+  {
+   "id": 1090,
+   "contatto_id": 23,
+   "ricevuto_il": "2026-12-21T10:30:00",
+   "testo": "Edilizia Monferrina, ancora la Syntesi: adesso il motore ronza ma la vasca non gira. L'avevo già segnalata a fine novembre.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Syntesi"
+    ],
+    "cliente": "Edilizia Monferrina Srl"
+   }
+  },
+  {
+   "id": 1091,
+   "contatto_id": 25,
+   "ricevuto_il": "2026-12-21T11:10:00",
+   "testo": "Calcestruzzi Tre Pini: il software dell'impianto si chiude da solo quando stampano il documento di trasporto. Succede due o tre volte al giorno.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "SISTEMI DI GESTIONE PER RMC"
+    ],
+    "cliente": "Calcestruzzi Tre Pini Srl"
+   }
+  },
+  {
+   "id": 1092,
+   "contatto_id": 24,
+   "ricevuto_il": "2026-12-21T14:45:00",
+   "testo": "Zorzan chiude l'anno così: 4 Evo con la pompa acqua che non aspira più. Vi prego di sentirlo prima delle feste.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Koine 4 Evo"
+    ],
+    "cliente": "Intonaci Brenta di Zorzan & C."
+   }
+  },
+  {
+   "id": 1093,
+   "contatto_id": 27,
+   "ricevuto_il": "2026-12-21T16:20:00",
+   "testo": "Toujours le défaut E14 chez Bâtiment Garonne, deuxième IM R 15 DA PRO concernée. Matricule IMR15-2260.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "IM R 15 DA PRO"
+    ],
+    "cliente": "Bâtiment Garonne SARL"
+   }
+  },
+  {
+   "id": 1094,
+   "contatto_id": 23,
+   "ricevuto_il": "2026-12-22T09:15:00",
+   "testo": "Gruppo elettrogeno Master, lo tiene Ferramenta Lodigiana per il noleggio. Parte al primo colpo ma alle prese escono 180 volt.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Master"
+    ],
+    "cliente": "Ferramenta Lodigiana Srl"
+   }
+  },
+  {
+   "id": 1095,
+   "contatto_id": 28,
+   "ricevuto_il": "2026-12-22T10:05:00",
+   "testo": "Penrose say the IM 122 AC steering pulls left and the tyre is wearing on one side.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Serie Im 122 Ac"
+    ],
+    "cliente": "Penrose Plant Hire Ltd"
+   }
+  },
+  {
+   "id": 1096,
+   "contatto_id": 29,
+   "ricevuto_il": "2026-12-22T11:30:00",
+   "testo": "Vuelve a fallar el Taurus 500 Electric de Alquileres Turia, ahora la pantalla se queda en negro.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Taurus 500 Electric"
+    ],
+    "cliente": "Alquileres Turia SL"
+   }
+  },
+  {
+   "id": 1097,
+   "contatto_id": 25,
+   "ricevuto_il": "2026-12-22T12:00:00",
+   "testo": "Bartolucci di Restauri Umbri lamenta che il Mix 60 Plus perde velocità sotto sforzo, secondo me sono le spazzole.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Mix 60 Plus"
+    ],
+    "cliente": "Restauri Umbri Coop"
+   }
+  },
+  {
+   "id": 1098,
+   "contatto_id": 26,
+   "ricevuto_il": "2026-12-22T16:15:00",
+   "testo": "Edilnolo Sannio: IM 122 AC non trasla quando è alzata oltre i due metri, a terra invece cammina bene.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "Serie Im 122 Ac"
+    ],
+    "cliente": "Edilnolo Sannio Srl"
+   }
+  },
+  {
+   "id": 1099,
+   "contatto_id": 26,
+   "ricevuto_il": "2026-12-23T10:20:00",
+   "testo": "Costruzioni Salento ha provato l'Airone 200 NEO appena arrivato e la pulsantiera funziona al contrario: premi su e scende.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "AIRONE 200 NEO"
+    ],
+    "cliente": "Impresa Costruzioni Salento Srl"
+   }
+  },
+  {
+   "id": 1100,
+   "contatto_id": 23,
+   "ricevuto_il": "2026-12-23T11:40:00",
+   "testo": "Schiavi (Oltrepò) mi dice che il Taurus 1000 appena consegnato tira a destra. In retromarcia peggiora.",
+   "atteso": {
+    "categoria": "guasto",
+    "priorita": "media",
+    "oggetti": [
+     "TAURUS 1000"
+    ],
+    "cliente": "Giardini & Scavi Oltrepò"
+   }
+  }
+ ]
+}
