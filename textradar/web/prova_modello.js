@@ -14,6 +14,14 @@ const DOMANDE = [
   ["Quanti problemi ci sono stati sulle betoniere?", /\b7\b|\bsette\b/i],
   ["Riassumi la situazione della ETR 200 NEO.", /ETR 200/, /fune|sollevamento|freno|discesa/i],
   ["Quante macchine difettose ha venduto Imer nel 2025?", /non (?:\S+ ){0,6}(?:dat|dic|dispon|possibil|poss|contengon|contien|risult|ho|ci sono)|nessun/i],
+  // Aggiunte dopo aver corretto gli errori sulle prime otto: misurano domande su cui l'agente non è stato adattato.
+  ["Quale tipo di macchina dà più problemi?", /Intonacatrici/, /\b31\b/],
+  ["Quanti problemi sulle piattaforme a forbice?", /\b10\b|\bdieci\b/i],
+  ["Quanti messaggi arrivano dalla Francia?", /\b11\b|\bundici\b/i],
+  ["Qual è il problema segnalato più spesso?", /Movimento o comandi irregolari/i, /\b19\b/],
+  ["Quali macchine creano problemi a Noleggi Tirreno?", /Taurus 700/, /Silentstar/],
+  ["Quanti problemi sono stati segnalati il 10 dicembre 2026?", /\b9\b|\bnove\b/i],
+  ["Quanti problemi urgenti ha segnalato Monica Tedeschi?", /\b4\b|\bquattro\b/i],
 ];
 
 async function turno(modello, { istruzioni, strumenti, turni }) {
