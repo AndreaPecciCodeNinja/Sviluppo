@@ -62,6 +62,7 @@ class Cervello:
             self._incorpora()
             self.avviso = None
         except motori.ErroreMotore as e:
+            self.vettori = {}  # non più allineati ai dati
             self._senza_embedding(e)
 
     def _senza_embedding(self, errore):
@@ -144,7 +145,7 @@ class Cervello:
             nota("oggetto", o, x["nome"], f"""
 {x['descrizione'] or ''}
 
-{x['gruppo']}, {link(x['categoria'])}. [Scheda sul sito]({x['url']})
+{x['gruppo']}, {link(x['categoria'])}.{' [Scheda sul sito](' + x['url'] + ')' if x['url'] else ''}
 
 {riga_numeri(ms)}
 
@@ -158,10 +159,10 @@ Problemi ricorrenti: {', '.join(map(link, problemi)) or 'nessuno'}
 {elenco(ms)}""")
         for cid, ms in per_cliente.items():
             c = self.clienti[cid]
-            persone = ", ".join(f"{p['nome']} ({p['ruolo']})" for p in self.contatti.values()
+            persone = ", ".join(p["nome"] + (f" ({p['ruolo']})" if p["ruolo"] else "") for p in self.contatti.values()
                                 if p["cliente_id"] == cid and p["nome"])
             nota("cliente", cid, ms[0]["cliente"], f"""
-{c['tipo']}{', ' + c['citta'] if c['citta'] else ''}{'. Contatti: ' + persone if persone else ''}
+{'. '.join(filter(None, [', '.join(filter(None, [c['tipo'], c['citta']])), persone and 'Contatti: ' + persone]))}
 
 {riga_numeri(ms)}
 
@@ -174,7 +175,7 @@ Problemi segnalati: {sintomi(ms)}{chi(ms)}
         for s, ms in per_segn.items():
             p = self.contatti[s]
             nota("segnalatore", s, p["nome"], f"""
-{p['ruolo']}, {p['cliente']}
+{', '.join(filter(None, [p['ruolo'], p['cliente']]))}
 
 {riga_numeri(ms)}
 
@@ -370,7 +371,7 @@ Second brain di {self.a.ambiente['nome']}, costruito da {len(messaggi)} messaggi
 
     def simili(self, messaggio_id, quanti=4):
         self.aggiorna()
-        mio = None if self.avviso else self.vettori.get(("messaggio", str(messaggio_id)))
+        mio = self.vettori.get(("messaggio", str(messaggio_id)))
         if mio is None:
             return []
         soglia = motori.SOGLIA_SIMILI[self.a.impostazione("embedding")]

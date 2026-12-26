@@ -193,18 +193,18 @@ function creaMotore(dati, memoria) {
 
     for (const [o, l] of perOggetto) {
       const x = oggetti[o - 1], p = l.filter(m => m.problema && m.componente);
-      nota("oggetto", o, x.nome, [x.descrizione || "", `${x.gruppo}, ${link(x.categoria)}. [Scheda sul sito](${x.url})`, numeri(l),
+      nota("oggetto", o, x.nome, [x.descrizione || "", `${x.gruppo}, ${link(x.categoria)}.${x.url ? ` [Scheda sul sito](${x.url})` : ""}`, numeri(l),
         `Clienti: ${diClienti(l)}${chi(l)}\nProblemi segnalati: ${sintomiDi(l)}\nComponenti: ${conta(p.map(m => m.componente))}\n` +
         `Problemi ricorrenti: ${ricorrenti.filter(r => r.o === o).map(r => link(r.titolo)).join(", ") || "nessuno"}`, "## Messaggi", elenco(l)]);
     }
     for (const [cid, l] of perCliente) {
-      const c = cliente.get(cid), persone = contatti.filter(p => p.cliente_id === cid && p.nome).map(p => `${p.nome} (${p.ruolo})`).join(", ");
-      nota("cliente", cid, l[0].cliente, [`${c.tipo}${c.citta ? ", " + c.citta : ""}${persone ? ". Contatti: " + persone : ""}`, numeri(l),
+      const c = cliente.get(cid), persone = contatti.filter(p => p.cliente_id === cid && p.nome).map(p => p.nome + (p.ruolo ? ` (${p.ruolo})` : "")).join(", ");
+      nota("cliente", cid, l[0].cliente, [[[c.tipo, c.citta].filter(Boolean).join(", "), persone && "Contatti: " + persone].filter(Boolean).join(". "), numeri(l),
         `${plurale}: ${macchine(l)}\nProblemi segnalati: ${sintomiDi(l)}${chi(l)}`, "## Messaggi", elenco(l)]);
     }
     for (const [s, l] of perSegn) {
       const p = contatto.get(s);
-      nota("segnalatore", s, p.nome, [`${p.ruolo}, ${p.cliente}`, numeri(l), `Clienti: ${diClienti(l)}\n${tipiN}: ${tipiDi(l)}\n` +
+      nota("segnalatore", s, p.nome, [[p.ruolo, p.cliente].filter(Boolean).join(", "), numeri(l), `Clienti: ${diClienti(l)}\n${tipiN}: ${tipiDi(l)}\n` +
         `${plurale}: ${macchine(l)}\nProblemi segnalati: ${sintomiDi(l)}`, "## Messaggi", elenco(l)]);
     }
     for (const [t, l] of perTipo)

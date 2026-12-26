@@ -5,6 +5,7 @@ I servizi esterni (Ollama, Claude, Voyage) sono sostituiti da un finto server lo
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -293,6 +294,7 @@ class Motori(Base):
         with mock.patch.object(motori, "incorpora", side_effect=motori.ErroreMotore("spento")):
             self.assertTrue(c.cerca("stabilizzatori"))  # cade solo la domanda: restano le parole
             self.assertEqual(c.avviso, "spento")
+            self.assertTrue(any(c.simili(m["id"]) for m in a.messaggi()))  # i vettori salvati valgono ancora
             a.scrivi(1, "buongiorno")
             c.aggiorna()
         self.assertEqual(c.simili(1), [])  # subito dopo non insiste
@@ -355,7 +357,7 @@ class MotoreWeb(unittest.TestCase):
     """La demo web deve dare gli stessi risultati della versione Python."""
     JS = """
 const creaMotore = require(process.argv[1] + "/web/motore.js"), fs = require("fs");
-const L = n => JSON.parse(fs.readFileSync(process.argv[1] + "/ambienti/imer/" + n + ".json"));
+const L = n => JSON.parse(fs.readFileSync(process.argv[2] + "/" + n + ".json"));
 const dati = {ambiente: L("ambiente"), oggetti: L("oggetti").oggetti, clienti: L("clienti").clienti, messaggi: L("messaggi").messaggi};
 let salvato = null; const memoria = {leggi: () => salvato, scrivi: t => salvato = t};
 (async () => {
@@ -380,9 +382,18 @@ let salvato = null; const memoria = {leggi: () => salvato, scrivi: t => salvato 
 
     def test_uguale_a_python(self):
         radice = Path(__file__).parent.parent
-        f = json.loads(subprocess.run(["node", "-e", self.JS, str(radice)], capture_output=True, text=True, check=True).stdout)
         with tempfile.TemporaryDirectory() as t:
-            a = Archivio(":memory:")
+            imer = Path(t) / "imer"  # con qualche campo facoltativo vuoto
+            shutil.copytree(radice / "ambienti" / "imer", imer)
+            for nome, svuota in (("oggetti", lambda d: d["oggetti"][0].update(url=None)),
+                                 ("clienti", lambda d: (d["clienti"][0].update(tipo=None), [p.update(ruolo=None) for c in d["clienti"]
+                                                        for p in c["contatti"][:1]]))):
+                d = json.loads((imer / f"{nome}.json").read_text())
+                svuota(d)
+                (imer / f"{nome}.json").write_text(json.dumps(d))
+            f = json.loads(subprocess.run(["node", "-e", self.JS, str(radice), str(imer)],
+                                          capture_output=True, text=True, check=True).stdout)
+            a = Archivio(":memory:", imer)
             a.ricevi_tutti()
             c = Cervello(a, Path(t) / "note")
             campi = ("id", "categoria", "priorita", "componente", "matricole", "confidenza", "oggetti", "oggetto_dal_contesto",
@@ -395,6 +406,7 @@ let salvato = null; const memoria = {leggi: () => salvato, scrivi: t => salvato 
             righe = lambda n: (n["titolo"], n["file"], [r for r in n["corpo"].split("\n") if r.strip()])
             web = {n["id"]: righe(n) for n in f["note"]}
             self.assertEqual({n["id"]: righe(n) for n in c.note()}, web)
+            self.assertFalse([n["id"] for n in c.note() if re.search(r"\bNone\b", n["corpo"])])
         self.assertTrue(f["cerca"])
         self.assertEqual(f["nuovo"], 1101)
         self.assertIn("\"'=1+1; la mover", f["csv"])
