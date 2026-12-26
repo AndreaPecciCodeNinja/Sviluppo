@@ -47,20 +47,20 @@ function creaAgente(stato, api) {
     const messaggi = S.messaggi.map(m => {
       const c = cli.get(m.cliente_id), giorno = m.ricevuto_il.slice(0, 10), problema = !!S.categorie[m.categoria].problema;
       return { id: m.id, testo: m.testo, il: m.ricevuto_il, giorno, problema, norma: norma(m.testo), matricole: m.matricole, v: {
-        segnalatore: m.segnalatore_id ? [con.get(m.segnalatore_id).nome] : [], cliente: [c.ragione_sociale || "Numero sconosciuto"],
+        canale: [m.canale].filter(Boolean), segnalatore: m.segnalatore_id ? [con.get(m.segnalatore_id).nome] : [], cliente: [c.ragione_sociale || "Numero sconosciuto"],
         contatto: [con.get(m.contatto_id).nome].filter(Boolean), tipo: unici(m.oggetti.map(o => ogg.get(o).categoria)), oggetto: m.oggetti.map(o => ogg.get(o).nome),
         sintomo: problema && m.sintomo ? [m.sintomo] : [], componente: problema && m.componente ? [m.componente] : [], categoria: [S.categorie[m.categoria].nome], priorita: [m.priorita],
         paese: [paese(c.paese)].filter(Boolean), citta: [c.citta].filter(Boolean), tipo_cliente: [c.tipo].filter(Boolean),
         giorno: [giorno], settimana: [lunedi(giorno)], mese: [giorno.slice(0, 7)] } };
     }).sort((a, b) => a.il < b.il ? -1 : a.il > b.il ? 1 : a.id - b.id);
-    D = { S, messaggi, oggi: messaggi.at(-1)?.giorno || new Date().toISOString().slice(0, 10), nomi: nomiDim(S) };
+    D = { S, messaggi, oggi: messaggi.at(-1)?.giorno || new Date().toISOString().slice(0, 10), nomi: nomiDim(S), piuCanali: new Set(messaggi.flatMap(m => m.v.canale)).size > 1 };
     D.voci = vocabolario(S, D);
     return D;
   }
   const nomiDim = S => ({ segnalatore: [S.nomi.segnalatore.singolare, S.nomi.segnalatore.plurale], cliente: ["cliente", "clienti"], contatto: ["contatto", "contatti"],
     tipo: [S.nomi.tipo.singolare, S.nomi.tipo.plurale], oggetto: [S.ambiente.oggetto.singolare, S.ambiente.oggetto.plurale], sintomo: ["problema segnalato", "problemi segnalati"],
     componente: ["componente", "componenti"], categoria: ["categoria", "categorie"], priorita: ["priorità", "priorità"], paese: ["paese", "paesi"], citta: ["città", "città"],
-    tipo_cliente: ["tipo di cliente", "tipi di cliente"], giorno: ["giorno", "giorni"], settimana: ["settimana", "settimane"], mese: ["mese", "mesi"] });
+    tipo_cliente: ["tipo di cliente", "tipi di cliente"], giorno: ["giorno", "giorni"], settimana: ["settimana", "settimane"], mese: ["mese", "mesi"], canale: ["canale", "canali"] });
   const TEMPO = ["giorno", "settimana", "mese"];
   const etichetta = (dim, k) => dim === "giorno" ? giornoIt(k) : dim === "settimana" ? `${breve(k)}-${breve(piu(k, 6))}` : dim === "mese" ? `${MESI[+k.slice(5) - 1]} ${k.slice(0, 4)}` : k;
 
@@ -111,6 +111,8 @@ function creaAgente(stato, api) {
     const codici = unici(S.clienti.map(c => c.paese).filter(Boolean));
     for (const c of codici) metti("paese", paese(c), c, { rx: PAESI[c]?.[1] || esc(norma(c)), peso: 250 });
     if (codici.length > 1) metti("paese", codici.filter(c => c !== "IT").map(paese), "", { rx: "(?:all')?ester[oi]|stranier\\w+", peso: 250 });
+
+    for (const c of S.connettori || []) if (c.gruppo === "messaggi") for (const a of c.alias || [c.nome]) metti("canale", c.nome, a, { peso: 280 + a.length });
 
     // Problemi, componenti e categorie: le espressioni dell'ambiente, poi le parole dei nomi.
     const muteS = new Set("durant lavor problem part tien soffr difettos esterno".split(" ")), muteC = new Set("impiant circuit material organ".split(" ")), muteK = new Set("richiest programmat altr".split(" "));
@@ -167,7 +169,7 @@ function creaAgente(stato, api) {
     const { S, nomi } = dati(), fr = l => unici(l).map(n => paroleDi(n).map(w => esc(radice(w)) + (w.length >= 4 ? "[a-z]?" : "[a-z]?")).join(" ")).join("|"), agenti = S.messaggi.some(m => m.segnalatore_id);
     const G = [["segnalatore", `${fr(nomi.segnalatore)}${agenti ? "|agent[ei]|venditor[ei]|commercial[ei]" : ""}`], ["tipo_cliente", "tip[oi] di client[ei]"], ["tipo", `${fr(nomi.tipo)}|tipologi[ae] di ${fr([nomi.oggetto[1]])}|tipologi[ae]`],
       ["oggetto", `${fr(nomi.oggetto)}|modell[oi]`], ["cliente", "client[ei]|aziend[ae]|impres[ae]"], ["componente", "component[ei]|part[ei] (?:difettos[ae]|della macchina)"], ["categoria", "categori[ae]"],
-      ["sintomo", "tip[oi] di problem[ai]|problem[ai](?: segnalat[oi])?|difett[oi]|anomali[ae]|malfunzionament[oi]|guast[oi]|inconvenient[ei]|gua[io]|rogn[ae]|grattacap[oi]"], ["priorita", "priorita|urgenza"], ["paese", "paes[ei]|nazion[ei]"], ["citta", "citta|zon[ae]"],
+      ["sintomo", "tip[oi] di problem[ai]|problem[ai](?: segnalat[oi])?|difett[oi]|anomali[ae]|malfunzionament[oi]|guast[oi]|inconvenient[ei]|gua[io]|rogn[ae]|grattacap[oi]"], ["priorita", "priorita|urgenza"], ["paese", "paes[ei]|nazion[ei]"], ["citta", "citta|zon[ae]"], ["canale", "canal[ei]|social"],
       ["giorno", "giorn[oi]|giornalier[oa]"], ["settimana", "settiman[ae]|settimanal[ei]"], ["mese", "mes[ei]|mensil[ei]"], ...(agenti ? [["segnalatore", "chi"]] : [["cliente", "chi"]])];
     // In "chi è il cliente" la voce chiesta è il cliente.
     if (/\bchi (?:e|sono) (?:il|i|gli|l'|la|le) ?(?:client|aziend|impres)/.test(t)) G.pop();
@@ -301,7 +303,7 @@ function creaAgente(stato, api) {
   const famiglia = (dim, v) => dati().voci.voci.some(x => x.dim === dim && x.valori.length === v.length && v.every(n => x.valori.includes(n)));
 
   /* --- calcoli, usati anche dalle dashboard ----------------------------- */
-  const DIM = ["segnalatore", "cliente", "contatto", "tipo", "oggetto", "sintomo", "componente", "categoria", "priorita", "paese", "citta", "tipo_cliente", ...TEMPO];
+  const DIM = ["segnalatore", "cliente", "contatto", "tipo", "oggetto", "sintomo", "componente", "categoria", "priorita", "paese", "citta", "tipo_cliente", "canale", ...TEMPO];
   function applica(f = {}) {
     const p = (f.parole || []).map(w => new RegExp(`(?<![a-z0-9])${esc(w)}`));
     return dati().messaggi.filter(m => (f.problemi == null || m.problema === f.problemi) && (!f.dal || m.giorno >= f.dal) && (!f.al || m.giorno <= f.al) &&
@@ -362,13 +364,13 @@ function creaAgente(stato, api) {
   const cosa = f => f.problemi ? ["problema", "problemi"] : ["messaggio", "messaggi"];
   const inFila = (v, dim, n = 4) => v.slice(0, n).map(([k, q]) => `${etichetta(dim, k)} (${q})`).join(", ") + (v.length > n ? ` e ${altreVoci(v.length - n)}` : "");
   const recenti = ms => [...ms].reverse(), ids = ms => ms.map(m => m.id);
-  const soggetto = f => { for (const d of ["oggetto", "tipo", "cliente", "segnalatore", "contatto", "sintomo", "componente", "categoria", "paese", "citta", "tipo_cliente"]) if (f[d]?.length) return f[d].length > 3 ? `${f[d].slice(0, 2).join(", ")} e ${altreVoci(f[d].length - 2)}` : f[d].join(", "); return null; };
+  const soggetto = f => { for (const d of ["oggetto", "tipo", "cliente", "segnalatore", "contatto", "sintomo", "componente", "categoria", "paese", "citta", "tipo_cliente", "canale"]) if (f[d]?.length) return f[d].length > 3 ? `${f[d].slice(0, 2).join(", ")} e ${altreVoci(f[d].length - 2)}` : f[d].join(", "); return null; };
 
   function profilo(f, ms) {
     const p = problemi(ms), r = [], s = soggetto(f), T = tendenza(ms, f), N = dati().nomi;
     r.push(`${s ? `**${s}**: ` : ""}${f.problemi ? "" : quanti(ms.length, "messaggio", "messaggi") + ", di cui "}${quanti(p.length, "problema", "problemi")}${p.length && !f.priorita ? ` (${alte(p).length} con priorità alta)` : ""}, dal ${giornoIt(ms[0].giorno)} al ${giornoIt(ms.at(-1).giorno)}.`);
     const riga = (dim, base, titolo) => { if (f[dim]?.length === 1) return; const v = raggruppa(base, dim); if (v.length) r.push(`- ${titolo || cap(N[dim][1])}: ${inFila(v, dim)}`); };
-    riga("sintomo", p); riga("componente", p); riga("tipo", p.length ? p : ms); riga("oggetto", p.length ? p : ms); riga("cliente", ms); riga("segnalatore", ms); if (!p.length) riga("categoria", ms);
+    riga("sintomo", p); riga("componente", p); riga("tipo", p.length ? p : ms); riga("oggetto", p.length ? p : ms); riga("cliente", ms); riga("segnalatore", ms); if (dati().piuCanali) riga("canale", ms); if (!p.length) riga("categoria", ms);
     const R = ricorrenti(p); if (R.length) r.push(`- Problemi ricorrenti: ${R.slice(0, 3).map(x => `${x.oggetto}, ${x.componente} (${x.ms.length})`).join("; ")}`);
     if (T && !f.dal && (T.ora || T.prima)) r.push(`- Andamento: ${quanti(T.ora, "problema", "problemi")} negli ultimi 7 giorni, ${T.prima} nei 7 precedenti`);
     const m = unici(p.flatMap(x => x.matricole ? x.matricole.split(", ") : [])); if (s && m.length && m.length <= 6) r.push(`- Matricole citate: ${m.join(", ")}`);
@@ -396,6 +398,8 @@ function creaAgente(stato, api) {
 
     const ms = applica(f), nome = cosa(f), base = applica({ ...(f.problemi ? { problemi: true } : {}), dal: f.dal, al: f.al }), ultimi = (l, n = 3) => { R.messaggi = ids(recenti(l)); R.mostra = n; };
     if (!ms.length && q.intento !== "ricerca") {
+      const spenti = (S.connettori || []).filter(c => f.canale?.includes(c.nome) && !c.acceso && !c.di_base).map(c => c.nome);
+      if (spenti.length) return di(`Nessun messaggio da ${spenti.join(", ")}: ${spenti.length === 1 ? "il connettore è spento" : "i connettori sono spenti"}. Puoi accendere i dati di prova nella pagina Connettori.`) && sugg(...esempi());
       di(`Nessun ${nome[0]} con queste caratteristiche.`);
       const parti = Object.keys(f).filter(k => k !== "problemi" && k !== "al"); if (parti.length > 1) for (const k of parti) { const g = { ...f }; delete g[k]; if (k === "dal") delete g.al; const n = applica(g).length; if (n) di(`- Senza ${k === "dal" ? "il periodo" : k === "parole" ? "le parole cercate" : k === "escludi" ? "le esclusioni" : `il filtro ${N[k][0]}`}: ${n}`); }
       return sugg(...esempi());
@@ -512,7 +516,7 @@ function creaAgente(stato, api) {
   const esegui = q => rispondiA({ gruppi: [], note: [], filtri: {}, ...q });
 
   /* --- strumenti per un modello linguistico ----------------------------- */
-  const CHIAVI = { agente: "segnalatore", cliente: "cliente", contatto: "contatto", tipo: "tipo", oggetto: "oggetto", problema: "sintomo", componente: "componente", categoria: "categoria", priorita: "priorita", paese: "paese", giorno: "giorno", settimana: "settimana", mese: "mese" };
+  const CHIAVI = { agente: "segnalatore", cliente: "cliente", contatto: "contatto", tipo: "tipo", oggetto: "oggetto", problema: "sintomo", componente: "componente", categoria: "categoria", priorita: "priorita", paese: "paese", canale: "canale", giorno: "giorno", settimana: "settimana", mese: "mese" };
   function valori(dim) { const { S, messaggi } = dati(); return dim === "sintomo" ? S.sintomi : dim === "categoria" ? Object.values(S.categorie).map(c => c.nome) : dim === "priorita" ? ["alta", "media", "bassa"] : raggruppa(messaggi, dim).map(x => x[0]); }
   // i modelli scrivono anche «null» o «tutti» nei campi che vogliono lasciare vuoti
   const testo = v => [].concat(v ?? []).map(String).map(s => s.trim()).filter(s => s && !/^(tutt[ie]|null|none|undefined|qualsiasi|any|all|\*)$/i.test(s));
@@ -535,7 +539,7 @@ function creaAgente(stato, api) {
   function strumenti() {
     const { nomi: N } = dati(), t = d => ({ type: "string", description: d });
     const F = { agente: t(`Nome di un ${N.segnalatore[0]}`), cliente: t("Nome del cliente"), tipo: t(cap(N.tipo[0])), oggetto: t(`Nome della ${N.oggetto[0]}`), problema: t("Problema segnalato"), componente: t("Componente"), categoria: t("Categoria del messaggio"),
-      priorita: { type: "string", enum: ["alta", "media", "bassa"] }, paese: t("Paese del cliente"), dal: t("Data iniziale, AAAA-MM-GG"), al: t("Data finale, AAAA-MM-GG"), solo_problemi: { type: "boolean", description: "true per escludere i messaggi che non segnalano problemi" }, parole: t("Parole che devono comparire nel testo del messaggio") };
+      priorita: { type: "string", enum: ["alta", "media", "bassa"] }, paese: t("Paese del cliente"), canale: t("Canale da cui arriva il messaggio"), dal: t("Data iniziale, AAAA-MM-GG"), al: t("Data finale, AAAA-MM-GG"), solo_problemi: { type: "boolean", description: "true per escludere i messaggi che non segnalano problemi" }, parole: t("Parole che devono comparire nel testo del messaggio") };
     const s = (name, description, properties, required, execute) => ({ name, description, inputSchema: { type: "object", properties, required }, execute }), limite = (v, d, m) => Math.min(m, Math.max(1, Math.round(+v) || d));
     return [
       s("conta_messaggi", "Conta i messaggi che rispettano i filtri e, con per, li raggruppa per una voce. Usalo per ogni numero o classifica. Nel risultato «messaggi» conta tutto e «problemi» solo le segnalazioni di problemi: se la domanda parla di problemi, usa «problemi». I filtri lasciati fuori non contano.", { ...F, per: { type: "string", enum: Object.keys(CHIAVI) }, e_per: { type: "string", enum: Object.keys(CHIAVI), description: "Seconda voce, per una tabella incrociata" } }, [], a => {
@@ -558,7 +562,7 @@ function creaAgente(stato, api) {
   }
   function istruzioni() {
     const { S, messaggi, oggi, nomi: N } = dati(), l = d => valori(d).join("; ");
-    return `Sei l'agente di TextRadar. Rispondi in italiano a domande sui messaggi ${S.ambiente.canale} ricevuti da ${S.ambiente.nome} e già catalogati, e ne fai analisi.
+    return `Sei l'agente di TextRadar. Rispondi in italiano a domande sui messaggi ${dati().piuCanali ? "" : S.ambiente.canale + " "}ricevuti da ${S.ambiente.nome} e già catalogati, e ne fai analisi.
 
 I dati: ${messaggi.length} messaggi, dal ${messaggi[0]?.giorno} al ${oggi}. "Oggi" e "ultima settimana" si contano da ${oggi}. Un ${N.segnalatore[0]} scrive per conto di un cliente.
 
@@ -580,7 +584,8 @@ ${Object.keys(S.lessico?.tipi || {}).length ? "- nomi comuni dei tipi: " + Objec
 - problema: ${l("sintomo")}
 - componente: ${l("componente")}
 - categoria: ${l("categoria")}
-- paese: ${l("paese")}`;
+- paese: ${l("paese")}
+- canale: ${l("canale")}`;
   }
   const inTesto = async (s, nome, arg) => { const x = s.find(x => x.name === nome); if (!x) return `Errore: lo strumento ${nome} non esiste.`; try { const r = JSON.stringify(await x.execute(arg && typeof arg === "object" ? arg : {})); return r.length > 30000 ? r.slice(0, 30000) + "… (tagliato)" : r; } catch (e) { return "Errore: " + e.message; } };
 

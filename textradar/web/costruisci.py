@@ -14,7 +14,7 @@ QUI = Path(__file__).parent
 RADICE = QUI.parent
 DESCRIZIONE = ("Demo di TextRadar: cataloga messaggi WhatsApp simulati, riconosce agente commerciale, cliente, tipo di "
                "macchina e problema segnalato, e li collega in note e in un grafo. Clienti e messaggi sono inventati. "
-               "Non è collegata a WhatsApp.")
+               "Connettori e agenti dedicati sono dimostrativi: nessun servizio esterno è collegato.")
 
 
 def costruisci(ambiente="imer"):
@@ -22,7 +22,10 @@ def costruisci(ambiente="imer"):
     dati = {"ambiente": leggi("ambiente.json")}
     for n in ("oggetti", "clienti", "messaggi"):
         dati[n] = leggi(n + ".json")[n]
-    for m in dati["messaggi"]:
+    # I connettori sono gli stessi per tutti; i loro dati simulati, se ci sono, stanno nell'ambiente.
+    dati["connettori"] = json.loads((RADICE / "connettori.json").read_text(encoding="utf-8"))["connettori"]
+    dati["esempi"] = leggi("connettori.json") if (RADICE / "ambienti" / ambiente / "connettori.json").exists() else None
+    for m in dati["messaggi"] + (dati["esempi"] or {"messaggi": []})["messaggi"]:
         m.pop("atteso", None)
     testo = json.dumps(dati, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     motore = (QUI / "motore.js").read_text(encoding="utf-8")

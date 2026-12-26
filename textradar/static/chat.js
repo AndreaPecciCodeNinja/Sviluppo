@@ -30,7 +30,7 @@ async function turnoHub(corpo){
 const testoDi=g=>g.modello??[g.r.capito&&`(${g.r.capito})`,...g.r.testo,...(g.r.voci?.righe||[]).map(([k,n])=>`- ${k}: ${n}`)].filter(Boolean).join("\n");
 async function invia(domanda,pronta){
   domanda=domanda.trim();if(!domanda||CH.ferma)return;
-  const m=pronta?"interno":motoreChat(),g={domanda,motore:m,passi:[]},prima=CH.prima;
+  const m=pronta?"interno":motoreChat(),g={domanda,motore:m==="automatico"?S.modelli.motore:m,passi:[]},prima=CH.prima;
   // Al modello arrivano le ultime domande e risposte come testo.
   const storia=CH.giri.filter(x=>x.r||x.modello).slice(-6).flatMap(x=>[{ruolo:"utente",testo:x.domanda},{ruolo:"agente",testo:testoDi(x)}]);
   CH.giri.push(g);CH.ferma=new AbortController();disChat();
@@ -57,7 +57,7 @@ function rispostaInterna(g){const r=g.r,A=ag(),drill=(titolo,extra)=>chiediPront
   return f}
 function elencoCitati(ids,n,titolo){const z=el("div",{class:"cartine"}),dis=q=>z.replaceChildren(titolo?el("p",{class:"muto"},titolo):"",...ids.slice(0,q).filter(i=>S._msg.has(i)).map(i=>cartaMessaggio(S._msg.get(i))),ids.length>q?el("button",{class:"testo",onclick:()=>dis(q+20)},ids.length-q>20?"Mostra altri 20":ids.length-q===1?"Mostra l'altro messaggio":`Mostra gli altri ${ids.length-q}`):"");dis(n);return z}
 function rispostaModello(g){const c=ag().citati(g.modello);return[...scrittura(g.modello.split("\n")),c.length?el("details",{},el("summary",{},c.length===1?"Il messaggio citato":`I ${c.length} messaggi citati`),elencoCitati(c,10)):"",el("div",{class:"piccolo"},el("p",{},`Risposta di ${nomeMotore(g.motore)}. Può sbagliare: controlla i messaggi citati.`))]}
-const nomeMotore=k=>S.motori.agente[k]?.nome||(k==="ollama"&&CH.locale?.nome)||"Claude";
+const nomeMotore=k=>k==="automatico"?S.motori.agente[S.modelli.motore].nome:S.motori.agente[k]?.nome||(k==="ollama"&&CH.locale?.nome)||"Claude";
 
 function disChat(){
   const z=$("#giri"),ultimo=CH.giri.at(-1);
@@ -70,9 +70,9 @@ function disChat(){
   if(vista==="chat")motoriChat();
   $("#pulisci").hidden=!CH.giri.length||!!CH.ferma;
   const e=z.lastElementChild;if(CH.giri.length&&e&&vista==="chat"){if(z.scrollHeight>z.clientHeight+1)z.scrollTop+=e.getBoundingClientRect().top-z.getBoundingClientRect().top-12;else if(innerWidth<=980)e.scrollIntoView({block:"start"})}}
-function motoriChat(){const voci=S.web?{interno:S.motori.agente.interno,...(CH.locale?{ollama:CH.locale}:{}),...(CH.campione?{claude:{nome:"Claude",dove:"cloud"}}:{})}:S.motori.agente,m=motoreChat(),z=$("#motore-chat");
+function motoriChat(){const voci=S.web?{interno:S.motori.agente.interno,...(CH.locale?{ollama:CH.locale}:{}),...(CH.campione?{claude:{nome:"Claude",dove:"cloud"}}:{})}:Object.fromEntries(Object.entries(S.motori.agente).filter(([k,v])=>v.dove!=="cloud"||S.modelli.cloud||k===S.impostazioni.agente)),m=motoreChat(),vero=m==="automatico"?S.modelli.motore:m,dove=(voci[vero]||S.motori.agente[vero]).dove,z=$("#motore-chat");
   z.replaceChildren(...(Object.keys(voci).length>1?[el("label",{htmlFor:"scegli-motore"},"Risponde"),el("select",{id:"scegli-motore",disabled:!!CH.ferma,onchange:prova(async e=>{const v=e.target.value;if(S.web)CH.motore=v;else{try{await api("/api/impostazioni",{chiave:"agente",valore:v})}finally{await carica()}}motoriChat()})},Object.entries(voci).map(([k,v])=>el("option",{value:k,selected:k===m},v.nome)))]:[el("span",{},"Risponde l'"+voci.interno.nome.toLowerCase())]),
-    el("span",{class:"muto"},m==="claude"?(S.web?"Usa il tuo account Claude. Domande e messaggi vengono inviati a Claude.":"In cloud: domande e messaggi escono da questo computer."):m==="ollama"?"In locale: domande e messaggi restano "+(S.web?"sul computer dell'Hub.":"su questo computer.")+" La prima risposta può essere lenta.":"Niente esce da "+(S.web?"questa pagina.":"questo computer.")))}
+    el("span",{class:"muto"},(m==="automatico"?`Adesso: ${nomeMotore(m)}. `:"")+(dove==="cloud"?(S.web?"Usa il tuo account Claude. Domande e messaggi vengono inviati a Claude.":"In cloud: domande e messaggi escono da questo computer."):vero!=="interno"?"In locale: domande e messaggi restano "+(S.web?"sul computer dell'Hub.":"su questo computer.")+" La prima risposta può essere lenta.":"Niente esce da "+(S.web?"questa pagina.":"questo computer."))))}
 function vChat(){cercaClaude();cercaLocale();disChat()}
 function avviaChat(){const a=$("#domanda textarea");
   $("#domanda").onsubmit=e=>{e.preventDefault();if(CH.ferma)return CH.ferma.abort();const t=a.value;if(!t.trim())return;a.value="";invia(t)};

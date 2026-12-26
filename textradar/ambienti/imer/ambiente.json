@@ -78,7 +78,7 @@
     },
     {
      "peso": 6,
-     "parole": "(freno\\b.{0,40}non tiene|discesa di emergenza|emergency (stop|lowering)|safety issue|fune sfilacciata)"
+     "parole": "(freno\\b.{0,40}non tiene|(scende|cala) da sol[oa]|discesa di emergenza|emergency (stop|lowering)|safety issue|fune sfilacciata)"
     }
    ]
   },
@@ -560,5 +560,19 @@
   "macchine per intonaco": [
    "Intonacatrici - pompe a vite eccentrica"
   ]
+ },
+ "agenti": {
+  "reparti": {
+   "guasto": "Assistenza tecnica",
+   "sicurezza": "Sicurezza prodotto",
+   "garanzia": "Assistenza tecnica",
+   "ricambi": "Ricambi",
+   "assistenza": "Assistenza tecnica",
+   "commerciale": "Ufficio vendite",
+   "consegna": "Logistica",
+   "documentazione": "Documentazione tecnica",
+   "amministrazione": "Amministrazione",
+   "altro": "Segreteria"
+  }
  }
 }

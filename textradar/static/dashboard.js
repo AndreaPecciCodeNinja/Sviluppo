@@ -2,7 +2,7 @@
 /* Dashboard di analisi. Tutti i calcoli arrivano da agente.js, gli stessi della chat. */
 let AG=null;const ag=()=>AG||=creaAgente(()=>S,api);
 const DASH={panoramica:"Panoramica",macchine:null,agenti:null,clienti:"Clienti",urgenze:"Urgenze"};
-const D={scheda:"panoramica",periodo:"",tipo:"",segnalatore:"",cliente:""};
+const D={scheda:"panoramica",periodo:"",tipo:"",segnalatore:"",cliente:"",canale:""},FILTRID=["periodo","tipo","segnalatore","cliente","canale"];
 const pct=x=>Math.round(x*100)+"%",plur=(n,a,b)=>`${n} ${n===1?a:b}`;
 
 /* suggerimento che segue il segno, con il mouse e con la tastiera */
@@ -12,12 +12,12 @@ function punta(e,testo){let t=$("#punta");if(!t)document.body.append(t=el("div",
 const conPunta=testo=>({onpointerenter:e=>punta(e,testo),onpointerleave:e=>punta(e),onfocus:e=>punta(e,testo),onblur:e=>punta(e)});
 
 /* finestra con i messaggi che stanno dietro a un numero */
-function cartaMessaggio(m,prima=()=>{}){return el("button",{class:"cartina",onclick:()=>{prima();apriMessaggio(m.id)}},el("span",{class:"su"},el("b",{},cli(m)),el("time",{},data(m.ricevuto_il))),seg(m)&&el("span",{class:"muto"},"Segnalato da "+seg(m)),el("span",{class:"testo-m"},m.testo),el("span",{class:"giu"},etichette(m)))}
+function cartaMessaggio(m,prima=()=>{}){const fermo=soloLettura();return el(fermo?"div":"button",{class:fermo?"cartina ferma":"cartina",onclick:fermo?null:()=>{prima();apriMessaggio(m.id)}},el("span",{class:"su"},el("b",{},cli(m)),el("time",{},data(m.ricevuto_il))),seg(m)&&el("span",{class:"muto"},"Segnalato da "+seg(m)),el("span",{class:"testo-m"},m.testo),el("span",{class:"giu"},etichette(m)))}
 function dettaglio(titolo,ms,domanda){
   $("#dettaglio")?.remove();const l=[...ms].reverse(),lista=el("div"),d=el("dialog",{id:"dettaglio","aria-label":titolo}),chiudi=()=>d.close();let n=20;
   const dis=()=>lista.replaceChildren(...l.slice(0,n).map(m=>cartaMessaggio(S._msg.get(m.id),chiudi)),l.length>n?el("button",{class:"testo",onclick:()=>{n+=50;dis()}},`Mostra altri ${Math.min(50,l.length-n)}`):"");dis();
   d.append(el("div",{class:"capo-d"},el("div",{},el("h2",{},titolo),el("div",{class:"muto"},plur(l.length,"messaggio","messaggi")+", dal più recente")),el("button",{onclick:chiudi},"Chiudi")),
-    domanda?el("p",{},el("button",{onclick:()=>{chiudi();chiediPronta(titolo,domanda)}},"Analizza nella chat")):"",lista);
+    domanda&&!soloLettura()?el("p",{},el("button",{onclick:()=>{chiudi();chiediPronta(titolo,domanda)}},"Analizza nella chat")):"",lista);
   d.onclick=e=>{if(e.target===d)chiudi()};d.onclose=()=>d.remove();document.body.append(d);punta();d.showModal()}
 
 /* grafici */
@@ -47,14 +47,15 @@ const riquadro=(titolo,sotto,corpo,largo)=>el("section",{class:largo?"riquadro l
 const numeriD=l=>el("div",{class:"numeriD"},l.map(([n,t,nota,vai])=>el(vai?"button":"div",{class:"numeroD",onclick:vai},el("span",{},t),el("b",{},n),nota&&el("span",{class:"muto"},nota))));
 
 /* pagina */
-function filtriDash(){const f={};if(D.periodo){const o=ag().dati().oggi;f.dal=ag().piu(o,1-D.periodo);f.al=o}for(const k of["tipo","segnalatore","cliente"])if(D[k])f[k]=[D[k]];return f}
+function filtriDash(){const f={};if(D.periodo){const o=ag().dati().oggi;f.dal=ag().piu(o,1-D.periodo);f.al=o}for(const k of FILTRID.slice(1))if(D[k])f[k]=[D[k]];return f}
 function vDashboard(){
   const A=ag(),N=A.dati().nomi,tutti=A.dati().messaggi,z=$("#v-dashboard"),nomiS={...DASH,macchine:cap(N.oggetto[1]),agenti:cap(N.segnalatore[1])};if(!tutti.some(m=>m.v.segnalatore.length)){delete nomiS.agenti;if(D.scheda==="agenti")D.scheda="panoramica"}
+  if(!A.dati().piuCanali)D.canale="";
   const scegli=(k,prima,voci)=>{if(D[k]&&!voci.some(v=>v[0]===D[k]))D[k]="";return el("select",{"aria-label":prima,onchange:e=>{D[k]=e.target.value;vDashboard()}},el("option",{value:""},prima),voci.map(([v,t])=>el("option",{value:v,selected:v===D[k]},t)))};
-  const nomi=dim=>A.raggruppa(tutti,dim).map(x=>[x[0],x[0]]).sort((a,b)=>a[1].localeCompare(b[1],"it")),f=filtriDash(),ms=A.applica(f),attivi=["periodo","tipo","segnalatore","cliente"].some(k=>D[k]);
+  const nomi=dim=>A.raggruppa(tutti,dim).map(x=>[x[0],x[0]]).sort((a,b)=>a[1].localeCompare(b[1],"it")),f=filtriDash(),ms=A.applica(f),attivi=FILTRID.some(k=>D[k]);
   const testa=[el("div",{class:"schede",role:"tablist","aria-label":"Dashboard"},Object.entries(nomiS).map(([k,t])=>el("button",{role:"tab","aria-selected":String(k===D.scheda),onclick:()=>{D.scheda=k;vDashboard();z.scrollTop=0}},t))),
-    el("div",{class:"filtriD"},scegli("periodo","Tutto il periodo",[["7","Ultimi 7 giorni"],["14","Ultimi 14 giorni"],["30","Ultimi 30 giorni"]]),scegli("tipo","Ogni "+N.tipo[0],nomi("tipo")),nomiS.agenti&&scegli("segnalatore","Ogni "+N.segnalatore[0],nomi("segnalatore")),scegli("cliente","Ogni cliente",nomi("cliente")),
-      attivi&&el("button",{class:"testo",onclick:()=>{for(const k of["periodo","tipo","segnalatore","cliente"])D[k]="";vDashboard()}},"Togli i filtri"),
+    el("div",{class:"filtriD"},scegli("periodo","Tutto il periodo",[["7","Ultimi 7 giorni"],["14","Ultimi 14 giorni"],["30","Ultimi 30 giorni"]]),scegli("tipo","Ogni "+N.tipo[0],nomi("tipo")),nomiS.agenti&&scegli("segnalatore","Ogni "+N.segnalatore[0],nomi("segnalatore")),scegli("cliente","Ogni cliente",nomi("cliente")),A.dati().piuCanali&&scegli("canale","Ogni canale",nomi("canale")),
+      attivi&&el("button",{class:"testo",onclick:()=>{for(const k of FILTRID)D[k]="";vDashboard()}},"Togli i filtri"),
       el("span",{class:"muto spinto"},tutti.length?`Periodo contato fino all'ultimo messaggio, ${A.giornoIt(A.dati().oggi)}`:""))];
   punta();if(!ms.length)return z.replaceChildren(...testa,el("p",{class:"vuoto"},tutti.length?"Nessun messaggio con questi filtri.":"Nessun messaggio ricevuto. Premi Simula ricezione per farli arrivare."));
   z.replaceChildren(...testa,...VISTED[D.scheda](contesto(A,N,f,ms)))}
@@ -78,7 +79,7 @@ const VISTED={
     el("div",{class:"griglia"},riquadro("Problemi nel tempo",`Per ${x.passo}, secondo la priorità.`,x.tempo(x.p,[ROSSO,BLU]),true),
       riquadro("In evidenza","Quello che si nota nei dati filtrati.",(l=>l.length?el("ul",{class:"evidenze"},l.map(s=>el("li",{},el("button",{onclick:()=>dettaglio(s.testo.replaceAll("**","").split(/: | è /)[0],s.ms)},grassetti(s.testo))))):el("p",{class:"muto"},"Troppo pochi problemi per trarne qualcosa."))(x.A.segnali(x.ms,x.f))),
       riquadro("Di cosa parlano i messaggi","Tutti i messaggi, per categoria.",x.barreDi("categoria",x.ms)),
-      riquadro("Problemi più segnalati",null,x.barreDi("sintomo")),riquadro("Problemi per "+x.N.tipo[0],null,x.barreDi("tipo")))],
+      riquadro("Problemi più segnalati",null,x.barreDi("sintomo")),riquadro("Problemi per "+x.N.tipo[0],null,x.barreDi("tipo")),x.A.dati().piuCanali?riquadro("Messaggi per canale","Da dove arrivano i messaggi.",x.barreDi("canale",x.ms)):null)],
   macchine:x=>{const r=x.A.ricorrenti(x.p);return[numeriD([[x.unici(x.p,"oggetto"),cap(x.N.oggetto[1])+" con problemi",`su ${S.oggetti.length} a catalogo`],[x.unici(x.p,"tipo"),cap(x.N.tipo[1])+" con problemi"],[r.length,"Problemi ricorrenti",`stessa ${x.N.oggetto[0]} e stesso componente`]]),legendaC([ROSSO,BLU]),
     el("div",{class:"griglia"},riquadro(`${cap(x.N.tipo[0])} e problema segnalato`,"Più il colore è pieno, più segnalazioni ci sono. Sono mostrati i valori più frequenti.",x.mappa("tipo","sintomo"),true),
       riquadro(`Le ${x.N.oggetto[1]} più segnalate`.replace(/^Le (?!macchine|stanze)/,""),"Numero di segnalazioni, non tasso di guasto.",x.barreDi("oggetto")),riquadro("Componenti coinvolti",`${x.p.filter(m=>!m.v.componente.length).length} problemi non nominano un componente.`,x.barreDi("componente")),

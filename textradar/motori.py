@@ -16,6 +16,10 @@ from catalogatore import PRIORITA, normalizza
 URL_OLLAMA = os.environ.get("OLLAMA_HOST_URL", "http://127.0.0.1:11434")
 MODELLO_OLLAMA = os.environ.get("TEXTRADAR_MODELLO_LOCALE", "llama3.1")
 MODELLO_CLAUDE = os.environ.get("TEXTRADAR_MODELLO_CLOUD", "claude-opus-5-6")
+URL_OPENAI = os.environ.get("TEXTRADAR_URL_OPENAI", "https://api.openai.com/v1")
+MODELLO_OPENAI = os.environ.get("TEXTRADAR_MODELLO_OPENAI", "gpt-6.2-sol")
+URL_VLLM = os.environ.get("TEXTRADAR_URL_VLLM", "http://127.0.0.1:8000/v1")
+MODELLO_VLLM = os.environ.get("TEXTRADAR_MODELLO_VLLM", "")  # vuoto: il primo che il server dichiara
 URL_VOYAGE = os.environ.get("TEXTRADAR_URL_VOYAGE", "https://api.voyageai.com/v1/embeddings")
 MODELLO_VOYAGE = "voyage-4"
 MODELLO_FASTEMBED = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
@@ -23,7 +27,10 @@ MODELLO_FASTEMBED = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
 ANALISI = {
     "regole": {"nome": "Regole dell'ambiente", "dove": "locale", "nota": "Subito pronto, niente da installare."},
     "ollama": {"nome": f"Modello locale ({MODELLO_OLLAMA})", "dove": "locale", "nota": "Richiede Ollama acceso sul computer."},
+    "vllm": {"nome": "Modello locale (vLLM)", "dove": "locale", "nota": "Richiede un server vLLM acceso. Adatto a molti messaggi insieme."},
     "claude": {"nome": "Claude", "dove": "cloud", "nota": "Richiede il pacchetto anthropic e un accesso API."},
+    "openai": {"nome": "ChatGPT (OpenAI)", "dove": "cloud", "nota": "Richiede la variabile OPENAI_API_KEY."},
+    "automatico": {"nome": "Scelta automatica", "dove": "automatico", "nota": "Sceglie tra due modelli in base a quanti messaggi arrivano. Le regole sono qui sotto."},
 }
 EMBEDDING = {
     "parole": {"nome": "Somiglianza di parole", "dove": "locale", "nota": "Subito pronto. Trova parole simili, non sinonimi."},
@@ -35,8 +42,29 @@ EMBEDDING = {
 AGENTE = {
     "interno": {"nome": "Analista interno", "dove": "locale", "nota": "Subito pronto. Conta, confronta e cita i messaggi, ma capisce solo domande sui dati catalogati."},
     "ollama": {"nome": f"Modello locale ({MODELLO_OLLAMA})", "dove": "locale", "nota": "Richiede Ollama acceso sul computer e un modello che sappia usare strumenti."},
+    "vllm": {"nome": "Modello locale (vLLM)", "dove": "locale", "nota": "Richiede un server vLLM avviato con --enable-auto-tool-choice e --tool-call-parser."},
     "claude": {"nome": "Claude", "dove": "cloud", "nota": "Richiede il pacchetto anthropic e un accesso API."},
+    "openai": {"nome": "ChatGPT (OpenAI)", "dove": "cloud", "nota": "Richiede la variabile OPENAI_API_KEY."},
+    "automatico": {"nome": "Scelta automatica", "dove": "automatico", "nota": "Usa la stessa scelta tra due modelli dell'analisi."},
 }
+
+# Scelta automatica: sotto la soglia di messaggi al mese lavora il primo modello, sopra il secondo.
+POCHI = ("ollama", "vllm")
+MOLTI = ("claude", "openai", "vllm")
+SOGLIA = 1000
+
+
+def in_cloud(motore):
+    return any(e.get(motore, {}).get("dove") == "cloud" for e in (ANALISI, EMBEDDING, AGENTE))
+
+
+def scegli_modello(messaggi, soglia, pochi, molti, cloud):
+    """Quale modello lavora con questi volumi, e perché. La stessa regola è in static/agenti.js."""
+    if messaggi <= soglia:
+        return {"motore": pochi, "perche": "sotto"}
+    if in_cloud(molti) and not cloud:
+        return {"motore": pochi, "perche": "cloud_spento"}
+    return {"motore": molti, "perche": "sopra"}
 
 
 def nomi(ambiente):
@@ -141,9 +169,57 @@ def _chiedi_claude(istruzioni, testo, schema):
     return next(b.text for b in r.content if b.type == "text")
 
 
+def _openai(**richiesta):
+    """Un passo con la Responses API. store=False: OpenAI non conserva la risposta per richiamarla."""
+    chiave = os.environ.get("OPENAI_API_KEY")
+    if not chiave:
+        raise ErroreMotore("Accesso a OpenAI non configurato: imposta OPENAI_API_KEY.")
+    try:
+        r = _post(f"{URL_OPENAI}/responses", {"model": MODELLO_OPENAI, "store": False, **richiesta},
+                  {"Authorization": f"Bearer {chiave}"}, attesa=600)
+    except urllib.error.HTTPError as e:
+        raise ErroreMotore({401: "Accesso a OpenAI rifiutato: controlla la chiave API.",
+                            429: "OpenAI: troppe richieste o credito esaurito. Riprova tra poco."}.get(
+                                e.code, f"OpenAI ha risposto con errore {e.code}.")) from e
+    except OSError as e:
+        raise ErroreMotore("OpenAI non è raggiungibile: controlla la connessione.") from e
+    parti = [p for x in r.get("output", []) if x["type"] == "message" for p in x["content"]]
+    if any(p["type"] == "refusal" for p in parti):
+        raise ErroreMotore("ChatGPT non ha voluto rispondere a questa richiesta.")
+    if r.get("status") != "completed":
+        raise ErroreMotore(f"ChatGPT non ha completato la risposta ({r.get('status')}).")
+    return "".join(p["text"] for p in parti if p["type"] == "output_text"), r["output"]
+
+
+def _chiedi_openai(istruzioni, testo, schema):
+    return _openai(instructions=istruzioni, input=[{"role": "user", "content": testo}], reasoning={"effort": "low"},
+                   text={"format": {"type": "json_schema", "name": "catalogazione", "strict": True, "schema": schema}})[0]
+
+
+def _vllm(attesa=120, **richiesta):
+    testata = {"Authorization": f"Bearer {os.environ['VLLM_API_KEY']}"} if os.environ.get("VLLM_API_KEY") else {}
+    try:
+        modello = MODELLO_VLLM
+        if not modello:
+            with urllib.request.urlopen(urllib.request.Request(f"{URL_VLLM}/models", headers=testata), timeout=10) as r:
+                modello = json.load(r)["data"][0]["id"]
+        return _post(f"{URL_VLLM}/chat/completions", {"model": modello, "temperature": 0, **richiesta},
+                     testata, attesa=attesa)["choices"][0]["message"]
+    except urllib.error.HTTPError as e:
+        raise ErroreMotore(f"vLLM ha risposto con errore {e.code}. Per la chat il server va avviato con "
+                           "--enable-auto-tool-choice e --tool-call-parser.") from e
+    except OSError as e:
+        raise ErroreMotore(f"vLLM non risponde su {URL_VLLM}. Avvialo e riprova.") from e
+
+
+def _chiedi_vllm(istruzioni, testo, schema):
+    return _vllm(messages=[{"role": "system", "content": istruzioni}, {"role": "user", "content": testo}],
+                 response_format={"type": "json_schema", "json_schema": {"name": "catalogazione", "strict": True, "schema": schema}})["content"]
+
+
 def analizza_con_modello(motore, ambiente, oggetti, trova_oggetti, testo, precedente):
     """Stesso risultato di Catalogatore.cataloga, ottenuto da un modello linguistico."""
-    chiedi = {"ollama": _chiedi_ollama, "claude": _chiedi_claude}[motore]
+    chiedi = {"ollama": _chiedi_ollama, "vllm": _chiedi_vllm, "claude": _chiedi_claude, "openai": _chiedi_openai}[motore]
     grezzo = chiedi(_istruzioni(ambiente, [o["nome"] for o in oggetti]),
                     _testo_utente(testo, precedente), _schema(ambiente))
     try:
@@ -178,7 +254,7 @@ def turno_agente(motore, istruzioni, strumenti, turni):
     turni: {"ruolo": "utente", "testo"}, {"ruolo": "agente", "testo" oppure "grezzo"},
            {"ruolo": "strumenti", "risultati": [{"id", "nome", "testo"}]}
     grezzo è la risposta del modello, da rimandare senza toccarla."""
-    return {"ollama": _turno_ollama, "claude": _turno_claude}[motore](istruzioni, strumenti, turni)
+    return {"ollama": _turno_ollama, "vllm": _turno_vllm, "claude": _turno_claude, "openai": _turno_openai}[motore](istruzioni, strumenti, turni)
 
 
 def _turno_ollama(istruzioni, strumenti, turni):
@@ -194,6 +270,46 @@ def _turno_ollama(istruzioni, strumenti, turni):
     chiamate = [{"id": str(i), "nome": c["function"]["name"], "argomenti": c["function"].get("arguments") or {}}
                 for i, c in enumerate(m.get("tool_calls") or [])]
     return {"testo": m.get("content") or "", "chiamate": chiamate, "grezzo": m}
+
+
+def _argomenti(testo):
+    """Gli argomenti arrivano come testo JSON. Se sono sbagliati lo strumento riceve un oggetto vuoto."""
+    try:
+        v = json.loads(testo or "{}")
+        return v if isinstance(v, dict) else {}
+    except ValueError:
+        return {}
+
+
+def _turno_vllm(istruzioni, strumenti, turni):
+    messaggi = [{"role": "system", "content": istruzioni}]
+    for t in turni:
+        if t["ruolo"] == "strumenti":
+            messaggi += [{"role": "tool", "tool_call_id": r["id"], "content": r["testo"]} for r in t["risultati"]]
+        else:
+            messaggi.append(t.get("grezzo") or {"role": "user" if t["ruolo"] == "utente" else "assistant", "content": t["testo"]})
+    m = _vllm(attesa=600, messages=messaggi, tool_choice="auto", tools=[
+        {"type": "function", "function": {"name": s["nome"], "description": s["descrizione"], "parameters": s["schema"]}} for s in strumenti])
+    chiamate = m.get("tool_calls") or []
+    grezzo = {"role": "assistant", "content": m.get("content") or "", **({"tool_calls": chiamate} if chiamate else {})}
+    return {"testo": grezzo["content"], "grezzo": grezzo,
+            "chiamate": [{"id": c["id"], "nome": c["function"]["name"], "argomenti": _argomenti(c["function"].get("arguments"))} for c in chiamate]}
+
+
+def _turno_openai(istruzioni, strumenti, turni):
+    ingresso = []
+    for t in turni:
+        if t["ruolo"] == "strumenti":
+            ingresso += [{"type": "function_call_output", "call_id": r["id"], "output": r["testo"]} for r in t["risultati"]]
+        elif t.get("grezzo"):
+            ingresso += t["grezzo"]
+        else:
+            ingresso.append({"role": "user" if t["ruolo"] == "utente" else "assistant", "content": t["testo"]})
+    # strict=False: gli strumenti hanno filtri facoltativi, che la modalità rigida non ammette.
+    testo, uscita = _openai(instructions=istruzioni, input=ingresso, reasoning={"effort": "medium"}, tools=[
+        {"type": "function", "name": s["nome"], "description": s["descrizione"], "parameters": s["schema"], "strict": False} for s in strumenti])
+    return {"testo": testo, "grezzo": uscita,
+            "chiamate": [{"id": x["call_id"], "nome": x["name"], "argomenti": _argomenti(x["arguments"])} for x in uscita if x["type"] == "function_call"]}
 
 
 def _turno_claude(istruzioni, strumenti, turni):

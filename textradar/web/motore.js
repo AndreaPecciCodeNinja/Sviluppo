@@ -1,7 +1,7 @@
 "use strict";
 /* Motore di TextRadar per la versione web: le stesse regole di catalogatore.py, archivio.py e cervello.py,
    eseguite nel browser. Risponde alle stesse richieste di app.py, così l'interfaccia è una sola.
-   dati: { ambiente, oggetti, clienti, messaggi }   memoria: { leggi(), scrivi(testo) } */
+   dati: { ambiente, oggetti, clienti, messaggi, connettori, esempi }   memoria: { leggi(), scrivi(testo) } */
 function creaMotore(dati, memoria) {
   const A = dati.ambiente, DIM = 512, ORE_SEGUITO = 4, SOGLIA_PROBLEMA = 2, SOGLIA_SIMILI = 0.35;
   const PRIORITA = ["alta", "media", "bassa"];
@@ -89,11 +89,18 @@ function creaMotore(dati, memoria) {
   }
 
   /* --- archivio -------------------------------------------------------- */
-  const prova = dati.messaggi.map(({ id, contatto_id, testo, ricevuto_il }) => ({ id, contatto_id, testo, ricevuto_il, origine: "archivio" }));
+  const prova = dati.messaggi.map(({ id, contatto_id, testo, ricevuto_il }) => ({ id, contatto_id, testo, ricevuto_il, origine: "archivio", canale: A.canale }));
   const ordine = (a, b) => a.ricevuto_il < b.ricevuto_il ? -1 : a.ricevuto_il > b.ricevuto_il ? 1 : a.id - b.id;
-  let manuali = [], schede = new Map(), appunti = {}, versione = 0;
+  let manuali = [], schede = new Map(), appunti = {}, accesi = [], versione = 0;
+  // Messaggi e schede simulati dei connettori: entrano nell'archivio solo quando il connettore viene acceso.
+  const connettori = dati.connettori || [], esempi = dati.esempi || { messaggi: [], schede: [] };
+  const nomeCanale = Object.fromEntries(connettori.filter(c => c.gruppo === "messaggi").map(c => [c.id, c.nome]));
+  const provaCanali = esempi.messaggi.map(({ id, contatto_id, testo, ricevuto_il, canale }) => ({ id, contatto_id, testo, ricevuto_il, origine: "archivio", canale: nomeCanale[canale], connettore: canale }));
+  const statoConnettori = () => connettori.map(c => ({ ...c, acceso: accesi.includes(c.id), di_base: c.nome === A.canale,
+    esempi: esempi.messaggi.filter(m => m.canale === c.id).length + esempi.schede.filter(s => s.connettore === c.id).length }));
+  const schedeGestionali = () => esempi.schede.filter(s => accesi.includes(s.connettore)).map(s => ({ ...s, oggetto_id: oggetti.find(o => o.nome === s.oggetto)?.id ?? null }));
 
-  const tutti = () => [...prova, ...manuali];
+  const tutti = () => [...prova, ...provaCanali.filter(m => accesi.includes(m.connettore)).map(({ connettore, ...m }) => m), ...manuali];
   const inCoda = () => tutti().filter(m => !schede.has(m.id)).sort(ordine);
   const ore = (da, a) => (new Date(a) - new Date(da)) / 36e5;
   // Se chi scrive segnala per altri, cliente_id è il cliente citato nel testo, o quello del messaggio che sta continuando.
@@ -103,17 +110,18 @@ function creaMotore(dati, memoria) {
       const s = schede.get(m.id), r = { ...m, ...s, oggetti: [...s.oggetti], segnalatore_id: null, cliente_id: contatto.get(m.contatto_id).cliente_id };
       if (!segnalatori.has(m.contatto_id)) return r;
       r.segnalatore_id = m.contatto_id;
-      let citato = clienteCitato(m.testo); const p = ultimo.get(m.contatto_id);
+      let citato = clienteCitato(m.testo); const p = ultimo.get(m.contatto_id + m.canale);
       if (!citato && p && siToccano(r.oggetti, p.oggetti) && (r.oggetto_dal_contesto || ore(p.ricevuto_il, r.ricevuto_il) <= ORE_SEGUITO)) citato = p.cliente_id;
       r.cliente_id = citato || r.cliente_id;
-      if (r.oggetti.length) ultimo.set(m.contatto_id, r);
+      if (r.oggetti.length) ultimo.set(m.contatto_id + m.canale, r);
       return r;
     });
   }
-  const salva = () => { versione++; memoria.scrivi(JSON.stringify({ manuali, schede: [...schede], appunti })); };
+  const salva = () => { versione++; memoria.scrivi(JSON.stringify({ manuali, schede: [...schede], appunti, accesi })); };
 
+  // L'ultimo messaggio dello stesso contatto, sullo stesso canale, che nomina un oggetto.
   function precedente(m) {
-    const p = tutti().filter(x => x.contatto_id === m.contatto_id && x.id !== m.id && x.ricevuto_il <= m.ricevuto_il && schede.get(x.id)?.oggetti.length)
+    const p = tutti().filter(x => x.contatto_id === m.contatto_id && x.canale === m.canale && x.id !== m.id && x.ricevuto_il <= m.ricevuto_il && schede.get(x.id)?.oggetti.length)
       .sort(ordine).at(-1);
     if (!p) return null;
     const passate = ore(p.ricevuto_il, m.ricevuto_il), { oggetti, priorita, categoria, sintomo } = schede.get(p.id);
@@ -124,11 +132,13 @@ function creaMotore(dati, memoria) {
 
   function riprendi() {
     try {
-      const s = JSON.parse(memoria.leggi()), noti = new Set([...prova, ...s.manuali].map(m => m.id));
+      const s = JSON.parse(memoria.leggi()), noti = new Set([...prova, ...provaCanali, ...s.manuali].map(m => m.id));
       const buoni = s.manuali.every(m => contatto.has(m.contatto_id) && typeof m.testo === "string" && m.ricevuto_il) &&
         s.schede.every(([id, c]) => noti.has(id) && A.categorie[c.categoria] && PRIORITA.includes(c.priorita) && c.oggetti.every(o => nomeOggetto.has(o)));
       if (!buoni) return false;
-      manuali = s.manuali; schede = new Map(s.schede); appunti = s.appunti || {};
+      const base = new Set(statoConnettori().filter(c => c.esempi && !c.di_base).map(c => c.id));
+      accesi = (Array.isArray(s.accesi) ? s.accesi : []).filter(x => base.has(x));
+      manuali = s.manuali.map(m => ({ canale: A.canale, ...m })); schede = new Map(s.schede); appunti = s.appunti || {};
       // Le schede salvate prima che esistesse il problema segnalato si rifanno; quelle corrette a mano si completano.
       const vecchie = s.schede.filter(([, c]) => c.sintomo === undefined);
       for (const [id, c] of vecchie)
@@ -161,10 +171,10 @@ function creaMotore(dati, memoria) {
   }
 
   function scriviNote(messaggi) {
-    const perOggetto = gruppi(), perCliente = gruppi(), perComp = gruppi(), coppie = gruppi(), perSegn = gruppi(), perTipo = gruppi(), perSint = gruppi(), note = [];
+    const perOggetto = gruppi(), perCliente = gruppi(), perComp = gruppi(), coppie = gruppi(), perSegn = gruppi(), perTipo = gruppi(), perSint = gruppi(), perCanale = gruppi(), note = [];
     for (const m of messaggi) {
       const comp = m.problema && m.componente;
-      perCliente.metti(m.cliente_id, m);
+      perCliente.metti(m.cliente_id, m); perCanale.metti(m.canale, m);
       if (m.segnalatore_id) perSegn.metti(m.segnalatore_id, m);
       for (const t of m.tipi) perTipo.metti(t, m);
       if (m.problema && m.sintomo) perSint.metti(m.sintomo, m);
@@ -185,7 +195,7 @@ function creaMotore(dati, memoria) {
     const tipiDi = l => conta(l.flatMap(m => m.tipi)), sintomiDi = l => conta(l.filter(m => m.problema && m.sintomo).map(m => m.sintomo));
     const chi = l => l.some(m => m.segnalatore) ? `\n${segnalatoriN}: ${conta(l.filter(m => m.segnalatore).map(m => m.segnalatore))}` : "";
     const cartelle = { oggetto: plurale, cliente: "Clienti", componente: "Componenti", problema: "Problemi ricorrenti",
-      sintomo: "Problemi segnalati", tipo: tipiN, segnalatore: segnalatoriN, indice: "" };
+      sintomo: "Problemi segnalati", tipo: tipiN, segnalatore: segnalatoriN, canale: "Canali", indice: "" };
     const nota = (tipo, rif, titolo, righe) => {
       const id = `${tipo}:${rif}`;
       note.push({ id, tipo, titolo, file: [cartelle[tipo], nomeFile(titolo) + ".md"].filter(Boolean).join("/"),
@@ -221,11 +231,14 @@ function creaMotore(dati, memoria) {
         `${link(nomeOggetto.get(o))} ha ${l.length} segnalazioni su ${link(comp)}, da ${nClienti} ${nClienti === 1 ? "cliente" : "clienti"}, tra il ${giorno(date[0])} e il ${giorno(date.at(-1))}.`,
         `Clienti: ${diClienti(l)}${matricole.length ? "\nMatricole: " + matricole.join(", ") : ""}`, "## Messaggi", elenco(l)]);
     }
+    const piuCanali = perCanale.size > 1; // con un canale solo, dirlo non aggiunge niente
+    if (piuCanali) for (const [c, l] of perCanale)
+      nota("canale", c, c, [numeri(l), `Clienti: ${diClienti(l)}${chi(l)}\n${plurale}: ${macchine(l)}\nProblemi segnalati: ${sintomiDi(l)}`, "## Messaggi", elenco(l)]);
     const sezione = (tipo, titolo) => { const voci = note.filter(n => n.tipo === tipo).sort((a, b) => a.titolo.localeCompare(b.titolo, "it"));
       return `## ${titolo}\n\n${voci.map(n => "- " + link(n.titolo)).join("\n") || "Nessuna nota."}`; };
-    nota("indice", "indice", "Indice", [`Second brain di ${A.nome}, costruito da ${messaggi.length} messaggi ${A.canale}.`,
+    nota("indice", "indice", "Indice", [`Second brain di ${A.nome}, costruito da ${messaggi.length} messaggi ${piuCanali ? `ricevuti da ${perCanale.size} canali` : A.canale}.`,
       sezione("problema", "Problemi ricorrenti"), sezione("sintomo", "Problemi segnalati"), ...(perSegn.size ? [sezione("segnalatore", segnalatoriN)] : []),
-      sezione("cliente", "Clienti"), sezione("tipo", tipiN), sezione("oggetto", plurale), sezione("componente", "Componenti")]);
+      sezione("cliente", "Clienti"), ...(piuCanali ? [sezione("canale", "Canali")] : []), sezione("tipo", tipiN), sezione("oggetto", plurale), sezione("componente", "Componenti")]);
     return note.sort((a, b) => a.titolo.localeCompare(b.titolo, "it"));
   }
 
@@ -286,9 +299,11 @@ function creaMotore(dati, memoria) {
       if (!nodi.has(id)) nodi.set(id, { id, tipo, nome, messaggi: 0, problemi: 0 });
       const n = nodi.get(id); n.messaggi++; n.problemi += m.problema ? 1 : 0; return id; };
     const lega = (da, a, m) => { const k = da + "\n" + a; if (!legami.has(k)) legami.set(k, { da, a, ids: new Set() }); legami.get(k).ids.add(m.id); };
+    const piuCanali = new Set(cervello().messaggi.map(m => m.canale)).size > 1;
     for (const m of cervello().messaggi) {
       const c = nodo("cliente", m.cliente_id, m.cliente, m), capi = [c];
       if (m.segnalatore_id) { const s = nodo("segnalatore", m.segnalatore_id, m.segnalatore, m); capi.push(s); lega(s, c, m); }
+      if (piuCanali) { const k = nodo("canale", m.canale, m.canale, m); capi.push(k); lega(k, c, m); }
       const tipi = new Map(m.tipi.map(t => [t, nodo("tipo", t, t, m)]));
       const problemi = ["sintomo", "componente"].filter(t => m.problema && m[t]).map(t => nodo(t, m[t], m[t], m));
       for (const o of m.oggetti) { const x = nodo("oggetto", o, nomeOggetto.get(o), m); capi.push(x); lega(c, x, m);
@@ -303,23 +318,23 @@ function creaMotore(dati, memoria) {
 
   function csv() {
     const cella = v => { v = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(v) && !/^\+[\d ]+$/.test(v)) v = "'" + v; return /[;"\n\r]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v; };
-    return [["id", "ricevuto_il", nomi.segnalatore.singolare, "cliente", "contatto", "telefono", "testo", "categoria", "priorita", nomi.tipo.singolare, "problema segnalato", "componente", A.oggetto.plurale, "matricole", "motore", "corretta_a_mano"],
+    return [["id", "ricevuto_il", nomi.segnalatore.singolare, "cliente", "contatto", "telefono", "testo", "categoria", "priorita", nomi.tipo.singolare, "problema segnalato", "componente", A.oggetto.plurale, "matricole", "motore", "corretta_a_mano", "canale"],
       ...ricevuti().map(m => { const c = contatto.get(m.contatto_id); return [m.id, m.ricevuto_il, m.segnalatore_id && c.nome, cliente.get(m.cliente_id).ragione_sociale, c.nome, c.telefono, m.testo, A.categorie[m.categoria].nome,
-        m.priorita, [...new Set(m.oggetti.map(o => oggetti[o - 1].categoria))].join(", "), m.sintomo, m.componente, m.oggetti.map(o => nomeOggetto.get(o)).join(", "), m.matricole, m.motore, m.corretta_a_mano ? "sì" : "no"]; })]
+        m.priorita, [...new Set(m.oggetti.map(o => oggetti[o - 1].categoria))].join(", "), m.sintomo, m.componente, m.oggetti.map(o => nomeOggetto.get(o)).join(", "), m.matricole, m.motore, m.corretta_a_mano ? "sì" : "no", m.canale]; })]
       .map(r => r.map(cella).join(";")).join("\r\n");
   }
 
   /* --- richieste ------------------------------------------------------- */
   const leggi = {
     "/api/stato": () => ({
-      web: true, ambiente: { nome: A.nome, canale: A.canale, oggetto: A.oggetto },
+      web: true, ruolo: "standard", ambiente: { nome: A.nome, canale: A.canale, oggetto: A.oggetto },
       categorie: Object.fromEntries(Object.entries(A.categorie).map(([k, v]) => [k, { nome: v.nome, problema: v.problema }])),
       lessico: { oggetti: A.alias, nomi_ambigui: A.nomi_ambigui, tipi: A.alias_tipi || {}, sintomi: A.sintomi || [], componenti: A.componenti,
         clienti: Object.fromEntries(dati.clienti.filter(c => c.alias?.length).map(c => [c.id, c.alias])) },
       segnalatori: [...segnalatori].sort((a, b) => a - b),
       motori: { agente: { interno: { nome: "Analista interno", dove: "locale", nota: "" } }, analisi: { regole: { nome: "Regole dell'ambiente", dove: "locale", nota: "" } }, embedding: { parole: { nome: "Somiglianza di parole", dove: "locale", nota: "" } } },
       impostazioni: { agente: "interno", analisi: "regole", embedding: "parole" }, messaggi: ricevuti(), in_coda: inCoda().length, oggetti, contatti,
-      clienti, nomi, sintomi: sintomi.map(s => s[0]) }),
+      clienti, connettori: statoConnettori(), schede: schedeGestionali(), agenti: A.agenti || {}, nomi, sintomi: sintomi.map(s => s[0]) }),
     "/api/grafo": grafo,
     "/api/note": () => ({ note: cervello().note }),
     "/api/cerca": q => ({ risultati: cerca((q.get("q") || "").slice(0, 300)) }),
@@ -329,14 +344,23 @@ function creaMotore(dati, memoria) {
   const scrivi = {
     "/api/simula/prossimo": () => { const m = inCoda()[0]; if (m) ricevi(m); return { id: m?.id ?? null }; },
     "/api/simula/tutti": () => ({ ricevuti: riceviTutti() }),
-    "/api/simula/ricomincia": () => { for (const m of prova) schede.delete(m.id); return {}; },
+    "/api/simula/ricomincia": () => { for (const m of [...prova, ...provaCanali]) schede.delete(m.id); return {}; },
     "/api/messaggi": d => {
       const testo = typeof d.testo === "string" ? d.testo.trim() : "";
       if (!testo || testo.length > 4000) errore("Scrivi un testo tra 1 e 4000 caratteri.");
       if (!contatto.has(d.contatto_id)) errore("Contatto sconosciuto.");
-      const ora = new Date(), m = { id: Math.max(...tutti().map(x => x.id)) + 1, contatto_id: d.contatto_id, testo,
+      if (d.canale != null && d.canale !== A.canale && !Object.values(nomeCanale).includes(d.canale)) errore("Canale sconosciuto.");
+      const ora = new Date(), m = { id: Math.max(...tutti().map(x => x.id)) + 1, contatto_id: d.contatto_id, testo, canale: d.canale || A.canale,
         ricevuto_il: new Date(ora - ora.getTimezoneOffset() * 6e4).toISOString().slice(0, 19), origine: "manuale" };
       manuali.push(m); ricevi(m); return { id: m.id }; },
+    "/api/connettori": d => {
+      const c = statoConnettori().find(x => x.id === d.id);
+      if (typeof d.acceso !== "boolean") errore("Connettore non valido.");
+      if (!c || c.di_base || !c.esempi) errore("Questo connettore non ha dati di prova.");
+      accesi = accesi.filter(x => x !== c.id).concat(d.acceso ? c.id : []);
+      const suoi = provaCanali.filter(m => m.connettore === c.id).sort(ordine);
+      if (d.acceso) suoi.filter(m => !schede.has(m.id)).forEach(ricevi); else suoi.forEach(m => schede.delete(m.id));
+      return {}; },
     "/api/catalogazione": d => {
       const s = schede.get(d.id); if (!s) errore("Messaggio non trovato.");
       if (!A.categorie[d.categoria] || !PRIORITA.includes(d.priorita) || !d.oggetti.every(o => nomeOggetto.has(o)) ||

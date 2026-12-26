@@ -4,7 +4,7 @@ TextRadar riceve messaggi di testo, li cataloga e ne costruisce un second brain 
 
 Il primo ambiente è un archivio di prova per Imer International SpA, con 200 messaggi WhatsApp simulati: 100 di clienti e 100 segnalazioni di malfunzionamenti inviate da 7 agenti commerciali.
 
-**I dati di prova sono inventati.** Clienti, persone, numeri di telefono, matricole e problemi non sono reali. Sono reali solo i nomi delle macchine, letti da imergroup.com il 26 dicembre 2026 (150 voci, 29 categorie). L'app non è collegata a WhatsApp.
+**I dati di prova sono inventati.** Clienti, persone, numeri di telefono, matricole e problemi non sono reali. Sono reali solo i nomi delle macchine, letti da imergroup.com il 26 dicembre 2026 (150 voci, 29 categorie). L'app non è collegata a WhatsApp né ad altri servizi.
 
 ## Avvio
 
@@ -26,6 +26,8 @@ Il browser si apre su http://127.0.0.1:8765. L'app risponde solo al computer su 
 - **Cerca**: ricerca per parole e per somiglianza, in messaggi e note.
 - **Grafo**: collegamenti tra agenti commerciali, clienti, tipi di macchina e problemi segnalati. Con le caselle aggiungi macchine, componenti e singoli messaggi. Se scegli un nodo si accende tutto quello che compare nei suoi messaggi.
 - **Note**: una nota Markdown per ogni agente, cliente, tipo di macchina, macchina, problema segnalato, componente e problema ricorrente. La cartella si apre anche con Obsidian. La parte sotto `## Appunti` è tua e non viene mai riscritta.
+- **Connettori**: 11 canali di messaggi e 3 gestionali, tutti dimostrativi. Vedi sotto.
+- **Agenti dedicati**: sette agenti che lavorano sull'archivio di prova. Vedi sotto.
 - **Simula ricezione**: fa arrivare i messaggi uno alla volta. Per ripartire usa Impostazioni, Ricomincia la simulazione da zero.
 
 ## Analisi in locale o in cloud
@@ -36,15 +38,47 @@ Si sceglie in Impostazioni. All'inizio tutto è locale.
 |---|---|---|---|
 | Analisi | Regole dell'ambiente | locale | niente |
 | Analisi | Modello con Ollama | locale | Ollama acceso e `ollama pull llama3.1` |
+| Analisi | Modello con vLLM | locale | un server vLLM acceso |
 | Analisi | Claude | cloud | `pip install anthropic`, poi `ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart` |
+| Analisi | ChatGPT | cloud | variabile `OPENAI_API_KEY` |
 | Chat | Analista interno | locale | niente |
 | Chat | Modello con Ollama | locale | come sopra, con un modello che sappia usare strumenti |
-| Chat | Claude | cloud | come sopra |
+| Chat | Modello con vLLM | locale | vLLM avviato con `--enable-auto-tool-choice` e `--tool-call-parser` |
+| Chat | Claude, ChatGPT | cloud | come sopra |
 | Embedding | Somiglianza di parole | locale | niente |
 | Embedding | Modello multilingue | locale | `pip install fastembed` (al primo uso scarica circa 240 MB) |
 | Embedding | Voyage AI | cloud | variabile `VOYAGE_API_KEY` |
 
-Con un motore in cloud il testo dei messaggi esce dal computer, e i servizi si pagano a consumo. Con gli embedding in cloud escono anche le note, compresi i tuoi appunti, e le domande che scrivi in Cerca. Per usare altri modelli: `TEXTRADAR_MODELLO_LOCALE`, `TEXTRADAR_MODELLO_CLOUD`.
+I servizi in cloud si possono scegliere solo dopo averli permessi in Impostazioni. Con la **scelta automatica** il modello dipende da quanti messaggi arrivano al mese: fino alla soglia (1.000 all'inizio) lavora Ollama o vLLM, oltre lavora Claude, ChatGPT o vLLM. Se il cloud non è permesso, resta locale anche oltre la soglia. Si contano i messaggi degli ultimi 30 giorni in archivio.
+
+Con un motore in cloud il testo dei messaggi esce dal computer, e i servizi si pagano a consumo. Con gli embedding in cloud escono anche le note, compresi i tuoi appunti, e le domande che scrivi in Cerca. Per usare altri modelli: `TEXTRADAR_MODELLO_LOCALE`, `TEXTRADAR_MODELLO_VLLM`, `TEXTRADAR_MODELLO_CLOUD`, `TEXTRADAR_MODELLO_OPENAI`. L'indirizzo di vLLM si cambia con `TEXTRADAR_URL_VLLM`.
+
+## Connettori
+
+Nessuno è collegato a un servizio vero. Accendendone uno, i suoi dati inventati entrano nell'archivio; spegnendolo, escono. `connettori.json` dice per ciascuno che cosa legge, che cosa serve per collegarlo e quali limiti ha, con la fonte.
+
+- Canali: WhatsApp, posta elettronica, Messenger, Facebook, Instagram, LinkedIn, X, Telegram, sito web, Microsoft Teams, messaggistica aziendale.
+- Gestionali: CRM generico, SAP, Business Central. Portano schede: trattative, macchine vendute, garanzie, giacenze.
+
+## Agenti dedicati
+
+Usano regole spiegate nella pagina, senza AI, e non inviano niente a nessuno. Per ognuno la pagina elenca i dati che servirebbero nella versione reale.
+
+- **Sito web**: accoglie chi scrive, fa poche domande e mette la richiesta in archivio.
+- **Assistenza**: informazioni che mancano, casi simili, garanzia, ricambi, bozza di risposta.
+- **Messaggistica aziendale**: smista i messaggi ai reparti (`agenti.reparti` in `ambiente.json`) e prepara un riepilogo per ciascuno.
+- **Manutenzione predittiva**: ordina le macchine da controllare. Si basa sulle segnalazioni, non sui sensori: non prevede la data di un guasto.
+- **Supporto agenti commerciali**: prepara le visite.
+- **Raccomandazioni B2C**: alternative e accessori accanto a un prodotto. Senza storico degli acquisti si basa sul catalogo e sui messaggi.
+- **Anomaly detection**: avvisa quando una voce riceve molte più segnalazioni del solito. Con meno di due settimane di storico non dà avvisi.
+
+## Utenti in sola lettura
+
+`python3 app.py --sola-lettura` avvia l'app con le sole pagine Dashboard e Problemi e l'esportazione. Il server rifiuta tutto il resto, comprese chat e note. Accessi con nome e password non esistono ancora.
+
+## Indicatori per un cruscotto esterno
+
+`python3 app.py --riepilogo FILE` scrive in JSON i totali: messaggi, problemi, priorità alta, problemi ricorrenti, ultimi 7 giorni, macchine più segnalate. Non contiene nomi di clienti né testi, e dice che sono dati di prova. Con l'app accesa gli stessi dati sono in `/api/riepilogo`.
 
 ## Chat
 
@@ -52,7 +86,7 @@ L'analista interno riconosce il tipo di domanda e calcola la risposta sui dati c
 
 Un modello linguistico capisce domande più libere. Non riceve l'archivio intero: chiede i dati con sei strumenti di sola lettura (`static/agente.js`) e vede i messaggi che questi restituiscono. Può sbagliare, quindi i messaggi citati si aprono con un clic. Nella demo web aperta dentro Claude si può scegliere Claude, con l'account di chi guarda.
 
-Su 60 domande scritte prima di provarle, l'analista interno ha risposto bene a circa 7 su 10 al primo tentativo. Quasi tutti gli errori trovati sono stati corretti, ma su domande nuove aspettatevi un risultato simile. Con un modello vero, gemma4 su Ollama, 13 risposte su 15 hanno passato la prova di `web/prova_modello.js`; llama3.1 e qwen2.5:7b si erano fermati a 3 su 8. Il modello può comunque sbagliare un conteggio: i numeri importanti vanno controllati.
+Su 60 domande scritte prima di provarle, l'analista interno ha risposto bene a circa 7 su 10 al primo tentativo. Quasi tutti gli errori trovati sono stati corretti, ma su domande nuove aspettatevi un risultato simile. Con un modello vero, gemma4 su Ollama, 14 risposte su 15 hanno passato la prova di `web/prova_modello.js`; llama3.1 e qwen2.5:7b si erano fermati a 3 su 8. Il modello può comunque sbagliare un conteggio: i numeri importanti vanno controllati.
 
 ## Demo web
 
@@ -74,7 +108,7 @@ Sono numeri ottimistici, perché le regole sono state scritte guardando questi s
 
 ## Aggiungere un ambiente
 
-Crea `ambienti/<nome>/` con quattro file, prendendo `ambienti/imer/` come modello, e avvia con `--ambiente <nome>`:
+Crea `ambienti/<nome>/` con quattro file (più `connettori.json`, facoltativo, con i dati di prova dei connettori), prendendo `ambienti/imer/` come modello, e avvia con `--ambiente <nome>`:
 
 - `ambiente.json`: categorie, parole chiave, componenti, come si chiama l'oggetto (macchina, stanza, contratto). Facoltativi: `sintomi`, l'elenco dei problemi da riconoscere (vale il primo che corrisponde), `categoria_sintomi`, `tipo_oggetto` e `segnalatore`
 - `oggetti.json`: l'elenco da riconoscere nei testi
@@ -89,4 +123,4 @@ Il codice non va modificato.
 python3 -m unittest discover test
 ```
 
-Con Node installato, le prove confrontano anche il motore web con quello Python. Ollama, Claude e Voyage sono provati contro un server finto, non contro i servizi veri.
+Con Node installato, le prove confrontano anche il motore web con quello Python. Ollama, vLLM, Claude, ChatGPT e Voyage sono provati contro un server finto, non contro i servizi veri.

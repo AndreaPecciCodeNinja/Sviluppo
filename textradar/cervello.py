@@ -15,7 +15,7 @@ import motori
 SEGNO = "<!-- textradar -->"
 TITOLO_APPUNTI = "## Appunti"
 CARTELLE = {"oggetto": None, "cliente": "Clienti", "componente": "Componenti",
-            "sintomo": "Problemi segnalati", "problema": "Problemi ricorrenti", "messaggio": "Messaggi", "indice": ""}
+            "sintomo": "Problemi segnalati", "problema": "Problemi ricorrenti", "canale": "Canali", "messaggio": "Messaggi", "indice": ""}
 SOGLIA_PROBLEMA = 2
 ATTESA_EMBEDDING = 30  # secondi prima di riprovare un motore di embedding che non risponde
 
@@ -91,9 +91,10 @@ class Cervello:
         plurale = self.a.ambiente["oggetto"]["plurale"].capitalize()
         tipi, segnalatori = voci["tipo"]["plurale"].capitalize(), voci["segnalatore"]["plurale"].capitalize()
         cartelle = dict(CARTELLE, oggetto=plurale, tipo=tipi, segnalatore=segnalatori)
-        per_oggetto, per_cliente, per_comp, coppie, per_segn, per_tipo, per_sint = (defaultdict(list) for _ in range(7))
+        per_oggetto, per_cliente, per_comp, coppie, per_segn, per_tipo, per_sint, per_canale = (defaultdict(list) for _ in range(8))
         for m in messaggi:
             per_cliente[m["cliente_id"]].append(m)
+            per_canale[m["canale"]].append(m)
             if m["segnalatore_id"]:
                 per_segn[m["segnalatore_id"]].append(m)
             for t in m["tipi"]:
@@ -106,6 +107,7 @@ class Cervello:
                     coppie[(o, m["componente"])].append(m)
             if m["problema"] and m["componente"]:
                 per_comp[m["componente"]].append(m)
+        self.piu_canali = len(per_canale) > 1  # con un canale solo, dirlo non aggiunge niente
         ricorrenti = {k: v for k, v in coppie.items() if len(v) >= SOGLIA_PROBLEMA}
 
         nome = lambda o: self.oggetti[o]["nome"]
@@ -232,11 +234,23 @@ Clienti: {clienti(ms)}
 
 {elenco(ms)}""")
 
+        for c, ms in per_canale.items() if self.piu_canali else ():
+            nota("canale", c, c, f"""
+{riga_numeri(ms)}
+
+Clienti: {clienti(ms)}{chi(ms)}
+{plurale}: {macchine(ms)}
+Problemi segnalati: {sintomi(ms)}
+
+## Messaggi
+
+{elenco(ms)}""")
+
         def sezione(tipo, titolo):
             voci = sorted((n for n in note if n["tipo"] == tipo), key=lambda n: n["titolo"].lower())
             return f"## {titolo}\n\n" + ("\n".join(f"- {link(n['titolo'])}" for n in voci) or "Nessuna nota.")
         nota("indice", "indice", "Indice", f"""
-Second brain di {self.a.ambiente['nome']}, costruito da {len(messaggi)} messaggi {self.a.ambiente['canale']}.
+Second brain di {self.a.ambiente['nome']}, costruito da {len(messaggi)} messaggi {self.a.ambiente['canale'] if not self.piu_canali else 'ricevuti da ' + str(len(per_canale)) + ' canali'}.
 
 {sezione('problema', 'Problemi ricorrenti')}
 
@@ -245,6 +259,8 @@ Second brain di {self.a.ambiente['nome']}, costruito da {len(messaggi)} messaggi
 {sezione('segnalatore', segnalatori) if per_segn else ''}
 
 {sezione('cliente', 'Clienti')}
+
+{sezione('canale', 'Canali') if self.piu_canali else ''}
 
 {sezione('tipo', tipi)}
 
@@ -261,7 +277,7 @@ Second brain di {self.a.ambiente['nome']}, costruito da {len(messaggi)} messaggi
             f = f"{cartelle['messaggio']}/{m['file']}.md"
             attesi.add(f)
             legami = [link(x) for x in (m["segnalatore"], m["cliente"], *m["tipi"], *map(nome, m["oggetti"]),
-                                        m["problema"] and m["sintomo"]) if x]
+                                        m["problema"] and m["sintomo"], self.piu_canali and m["canale"]) if x]
             if m["problema"] and m["componente"]:
                 legami.append(link(m["componente"]))
             vecchie = self._note_vecchie(cartelle["messaggio"], m, f)
@@ -413,6 +429,10 @@ Second brain di {self.a.ambiente['nome']}, costruito da {len(messaggi)} messaggi
                 s = nodo("segnalatore", m["segnalatore_id"], m["segnalatore"], m)
                 capi.append(s)
                 legami[(s, c)].add(m["id"])
+            if self.piu_canali:
+                k = nodo("canale", m["canale"], m["canale"], m)
+                capi.append(k)
+                legami[(k, c)].add(m["id"])
             tipi = {t: nodo("tipo", t, t, m) for t in m["tipi"]}
             capi += tipi.values()
             problemi = [nodo(t, m[t], m[t], m) for t in ("sintomo", "componente") if m["problema"] and m[t]]
