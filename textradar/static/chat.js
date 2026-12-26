@@ -60,7 +60,7 @@ function rispostaInterna(g){const r=g.r,A=ag(),drill=(titolo,extra)=>chiediPront
   return f}
 function elencoCitati(ids,n,titolo){const z=el("div",{class:"cartine"}),dis=q=>z.replaceChildren(titolo?el("p",{class:"muto"},titolo):"",...ids.slice(0,q).filter(i=>S._msg.has(i)).map(i=>cartaMessaggio(S._msg.get(i))),ids.length>q?el("button",{class:"testo",onclick:()=>dis(q+20)},ids.length-q>20?"Mostra altri 20":ids.length-q===1?"Mostra l'altro messaggio":`Mostra gli altri ${ids.length-q}`):"");dis(n);return z}
 function rispostaModello(g){const c=ag().citati(g.modello);return[...scrittura(g.modello.split("\n")),c.length?el("details",{},el("summary",{},c.length===1?"Il messaggio citato":`I ${c.length} messaggi citati`),elencoCitati(c,10)):"",el("div",{class:"piccolo"},el("p",{},`Risposta di ${nomeMotore(g.motore)}. Può sbagliare: controlla i messaggi citati.`))]}
-const nomeMotore=k=>k==="automatico"?nomeMotore(veroMotore(k)):S.motori.agente[k]?.nome||CH.hub?.[k]?.nome||"Claude";
+const nomeMotore=k=>k==="automatico"?nomeMotore(veroMotore(k)):S.motori.agente[k]?.nome||CH.hub?.[k]?.nome||MODELLI[k];
 
 function disChat(){
   const z=$("#giri"),ultimo=CH.giri.at(-1);
@@ -75,13 +75,15 @@ function disChat(){
   const e=z.lastElementChild;if(CH.giri.length&&e&&vista==="chat"){if(z.scrollHeight>z.clientHeight+1)z.scrollTop+=e.getBoundingClientRect().top-z.getBoundingClientRect().top-12;else if(innerWidth<=980)e.scrollIntoView({block:"start"})}}
 // Le voci che si possono scegliere. Quelle non pronte si vedono lo stesso, con il motivo.
 const NEL_HUB=(nome,dove)=>({nome,dove,pronto:false,manca:"solo nell'Hub"});
-function vociChat(){if(!S.web)return Object.fromEntries(Object.entries(S.motori.agente).map(([k,v])=>[k,v.dove==="cloud"&&!S.modelli.cloud&&k!==S.impostazioni.agente?{...v,pronto:false,manca:"permetti il cloud in Impostazioni"}:v]));
+// La scelta automatica è pronta solo se lo è il modello che userebbe adesso.
+function conAutomatica(voci){const k=veroMotore("automatico"),v=voci[k];
+  return{...voci,automatico:{nome:"Scelta automatica",dove:"automatico",...(v&&v.pronto!==false?{}:{pronto:false,manca:v?`${v.nome}: ${v.manca}`:`${MODELLI[k]} non c'è nell'Hub`})}}}
+function vociChat(){if(!S.web)return conAutomatica(Object.fromEntries(Object.entries(S.motori.agente).map(([k,v])=>[k,v.dove==="cloud"&&!S.modelli.cloud&&k!==S.impostazioni.agente?{...v,pronto:false,manca:"permetti il cloud in Impostazioni"}:v])));
   const h=CH.hub||{ollama:NEL_HUB("Ollama locale","locale"),claude:NEL_HUB("Claude","cloud"),openai:NEL_HUB("ChatGPT","cloud")};
-  const k=veroMotore("automatico"),auto=h[k]?.pronto?{}:{pronto:false,manca:`${h[k]?.nome||MODELLI[k]}: ${h[k]?.manca||"non disponibile"}`};
-  return{interno:S.motori.agente.interno,...h,...(CH.hub?{automatico:{nome:"Scelta automatica",dove:"automatico",...auto}}:{}),...(CH.campione?{claude:{nome:"Claude",dove:"cloud"}}:{})}}
-function motoriChat(){const voci=vociChat(),m=motoreChat(),vero=veroMotore(m),dove=(voci[vero]||S.motori.agente[vero]).dove,z=$("#motore-chat");
+  const voci={interno:S.motori.agente.interno,...h,...(CH.campione?{claude:{nome:"Claude",dove:"cloud"}}:{})};return CH.hub?conAutomatica(voci):voci}
+function motoriChat(){const voci=vociChat(),m=motoreChat(),vero=veroMotore(m),dove=IN_CLOUD.includes(vero)?"cloud":"locale",z=$("#motore-chat");
   z.replaceChildren(el("label",{htmlFor:"scegli-motore"},"Risponde"),el("select",{id:"scegli-motore",disabled:!!CH.ferma,onchange:prova(async e=>{const v=e.target.value;if(S.web)CH.motore=v;else{try{await api("/api/impostazioni",{chiave:"agente",valore:v})}finally{await carica()}}motoriChat()})},Object.entries(voci).map(([k,v])=>el("option",{value:k,selected:k===m,disabled:v.pronto===false},v.pronto===false?`${v.nome} (${v.manca})`:v.nome))),
-    el("span",{class:"muto"},(m==="automatico"?`Adesso: ${nomeMotore(m)}. `:"")+(dove==="cloud"?(CH.campione?"Usa il tuo account Claude. Domande e messaggi vengono inviati a Claude.":S.web?`In cloud: questa chat e i messaggi letti per rispondere vengono inviati ${vero==="openai"?"a OpenAI":"ad Anthropic"}.`:"In cloud: domande e messaggi escono da questo computer."):vero!=="interno"?"In locale: domande e messaggi restano "+(S.web?"sul computer dell'Hub.":"su questo computer.")+" La prima risposta può essere lenta.":"Niente esce da "+(S.web?"questa pagina.":"questo computer."))))}
+    el("span",{class:"muto"},(voci[m]?.pronto===false?`Non disponibile (${voci[m].manca}): scegli un altro modello. `:"")+(m==="automatico"?`Adesso: ${nomeMotore(m)}. `:"")+(dove==="cloud"?(m==="claude"&&CH.campione?"Usa il tuo account Claude. Domande e messaggi vengono inviati a Claude.":S.web?`In cloud: questa chat e i messaggi letti per rispondere vengono inviati ${vero==="openai"?"a OpenAI":"ad Anthropic"}.`:"In cloud: domande e messaggi escono da questo computer."):vero!=="interno"?"In locale: domande e messaggi restano "+(S.web?"sul computer dell'Hub.":"su questo computer.")+" La prima risposta può essere lenta.":"Niente esce da "+(S.web?"questa pagina.":"questo computer."))))}
 function vChat(){cercaClaude();cercaHub();disChat()}
 function avviaChat(){const a=$("#domanda textarea");
   $("#domanda").onsubmit=e=>{e.preventDefault();if(CH.ferma)return CH.ferma.abort();const t=a.value;if(!t.trim())return;a.value="";invia(t)};
