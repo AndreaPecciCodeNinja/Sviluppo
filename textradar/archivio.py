@@ -43,7 +43,7 @@ CREATE TABLE embedding (
   tipo TEXT NOT NULL, rif TEXT NOT NULL, motore TEXT NOT NULL, impronta TEXT NOT NULL,
   vettore BLOB NOT NULL, PRIMARY KEY (tipo, rif, motore));
 CREATE TABLE impostazioni (chiave TEXT PRIMARY KEY, valore TEXT NOT NULL);
-INSERT INTO impostazioni VALUES ('analisi','regole'), ('embedding','parole');
+INSERT INTO impostazioni VALUES ('analisi','regole'), ('embedding','parole'), ('agente','interno');
 """
 
 
@@ -68,6 +68,8 @@ class Archivio:
         elif "sintomo" not in {r["name"] for r in self.db.execute("PRAGMA table_info(catalogazioni)")}:
             self.db.execute("ALTER TABLE catalogazioni ADD COLUMN sintomo TEXT")
             vecchio = True
+        self.db.execute("INSERT OR IGNORE INTO impostazioni VALUES ('agente','interno')")  # database nati prima della chat
+        self.db.commit()
         self._carica()
         self._elenco_oggetti = self._righe("SELECT id, nome FROM oggetti WHERE accessorio = 0")
         clienti = _json(cartella, "clienti.json")["clienti"]
@@ -79,6 +81,11 @@ class Archivio:
                                     (self.catalogatore.sintomo(r["testo"], r["categoria"]), r["id"]))
         # I contatti di questi clienti (per esempio gli agenti di vendita) scrivono per conto di altri.
         self.segnalatori = {p["id"] for c in clienti if c.get("segnala_per_altri") for p in c["contatti"]}
+        # Come si nominano le cose in questo ambiente: serve all'agente per capire le domande.
+        self.lessico = {
+            "oggetti": self.ambiente["alias"], "nomi_ambigui": self.ambiente["nomi_ambigui"], "tipi": self.ambiente.get("alias_tipi", {}),
+            "clienti": {str(c["id"]): c["alias"] for c in clienti if c.get("alias")},
+            "sintomi": self.ambiente.get("sintomi", []), "componenti": self.ambiente["componenti"]}
         self.versione = 0  # cresce a ogni modifica: dice al second brain quando rifarsi
 
     # --- impostazioni ----------------------------------------------------
@@ -87,7 +94,7 @@ class Archivio:
         return self.db.execute("SELECT valore FROM impostazioni WHERE chiave=?", (chiave,)).fetchone()[0]
 
     def imposta(self, chiave, valore):
-        ammessi = {"analisi": motori.ANALISI, "embedding": motori.EMBEDDING}[chiave]
+        ammessi = {"analisi": motori.ANALISI, "embedding": motori.EMBEDDING, "agente": motori.AGENTE}[chiave]
         if valore not in ammessi:
             raise ValueError(valore)
         with self.db:

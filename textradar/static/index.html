@@ -7,13 +7,13 @@
 <style>
 :root{color-scheme:light;--fondo:#f1f3f2;--carta:#fff;--riga:#d9dedc;--testo:#17211f;--testo2:#56625f;--tenue:#e7ebe9;
 --azione:#17403b;--su-azione:#fff;--scelta:#dcebe7;--bolla:#e2f0e6;--cliente:#257de0;--oggetto:#f47230;--componente:#00b894;--messaggio:#96a19e;
---alta:#b3261e;--alta-f:#fbe6e4;--barra:#257de0}
+--alta:#b3261e;--alta-f:#fbe6e4;--barra:#257de0;--alta-g:#c8362c}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--fondo:#101413;--carta:#191919;--riga:#323a38;--testo:#ecf0ee;--testo2:#a2adaa;--tenue:#262c2a;
 --azione:#a9d8ce;--su-azione:#0d201d;--scelta:#233834;--bolla:#1f3327;--cliente:#338ced;--oggetto:#e76624;--componente:#00a888;--messaggio:#74807d;
---alta:#ff9c94;--alta-f:#43211e;--barra:#338ced}}
+--alta:#ff9c94;--alta-f:#43211e;--barra:#338ced;--alta-g:#e5655a}}
 :root[data-theme=dark]{color-scheme:dark;--fondo:#101413;--carta:#191919;--riga:#323a38;--testo:#ecf0ee;--testo2:#a2adaa;--tenue:#262c2a;
 --azione:#a9d8ce;--su-azione:#0d201d;--scelta:#233834;--bolla:#1f3327;--cliente:#338ced;--oggetto:#e76624;--componente:#00a888;--messaggio:#74807d;
---alta:#ff9c94;--alta-f:#43211e;--barra:#338ced}
+--alta:#ff9c94;--alta-f:#43211e;--barra:#338ced;--alta-g:#e5655a}
 *{box-sizing:border-box}
 a{color:inherit;text-underline-offset:3px}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--fondo);color:var(--testo);font:15px/1.45 "Avenir Next","Segoe UI",Ubuntu,"Helvetica Neue",sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -26,7 +26,7 @@ input,select,textarea{border:1px solid var(--riga);background:var(--carta);borde
 h1,h2,h3{line-height:1.2;margin:0;text-wrap:balance}h2{font-size:20px}h3{font-size:15px}
 header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;padding:10px 18px;background:var(--carta);border-bottom:1px solid var(--riga)}
 header h1{font-size:19px;letter-spacing:-.01em}header h1 span{font-weight:400;color:var(--testo2);margin-left:6px;font-size:15px}
-nav{display:flex;flex-wrap:wrap;gap:2px}nav button{border:0;background:none;padding:7px 11px}nav button[aria-current=page]{background:var(--scelta);font-weight:600}
+nav{display:flex;flex-wrap:wrap;gap:2px}nav button{border:0;background:none;padding:7px 9px}nav button[aria-current=page]{background:var(--scelta);font-weight:600}
 .simula{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.simula span{color:var(--testo2);font-variant-numeric:tabular-nums}
 #avviso{padding:9px 18px;background:var(--alta-f);color:var(--alta);display:flex;gap:16px;align-items:center}#avviso[hidden]{display:none}
 main{flex:1;min-height:0;display:flex}main>section{flex:1;min-width:0;min-height:0}main>section[hidden]{display:none!important}
@@ -64,6 +64,27 @@ main{flex:1;min-height:0;display:flex}main>section{flex:1;min-width:0;min-height
 #nota{overflow:auto;padding:28px clamp(16px,4vw,48px)}#nota>*{max-width:720px}#nota li{margin-bottom:8px}#nota h3{margin:24px 0 8px;font-size:17px}#nota textarea{width:100%;min-height:110px;resize:vertical}
 .scelte{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:10px 0 28px}.scelte label{display:block;background:var(--carta);border:1px solid var(--riga);border-radius:8px;padding:12px 14px;cursor:pointer}.scelte label:has(:checked){border-color:var(--azione);box-shadow:inset 0 0 0 1px var(--azione)}.scelte p{margin:4px 0 0;color:var(--testo2);font-size:14px}
 @media (max-width:980px){.filtri{position:static}body{height:auto;min-height:100dvh}#v-messaggi,#v-grafo,#v-note{grid-template-columns:1fr}.colonna{max-height:45vh;border-right:0;border-bottom:1px solid var(--riga)}#scheda{max-height:none}#tela{height:65vh}.simula{margin-left:0}input,select,textarea{font-size:16px}button:not(.testo){min-height:44px}}
+/* dashboard e chat */
+@media (min-width:981px) and (max-width:1340px){#coda{display:none}}
+#punta{position:fixed;z-index:9;pointer-events:none;background:var(--testo);color:var(--fondo);padding:5px 9px;border-radius:5px;font-size:13px;max-width:300px}#punta[hidden]{display:none}
+#v-dashboard>*{max-width:1240px}.schede{display:flex;flex-wrap:wrap;gap:0 4px;border-bottom:1px solid var(--riga);margin-bottom:14px}.schede button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 12px}.schede button[aria-selected=true]{border-color:var(--azione);font-weight:600}
+.filtriD{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:22px}.filtriD select{max-width:230px}.spinto{margin-left:auto;font-size:13px}
+.numeriD{display:flex;flex-wrap:wrap;gap:14px 44px;margin-bottom:24px}.numeroD{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:0;background:none;padding:0;font-size:14px}.numeroD b{font-size:32px;line-height:1.15;font-weight:600}button.numeroD>span:first-child{text-decoration:underline;text-underline-offset:3px}
+.griglia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.riquadro{background:var(--carta);border:1px solid var(--riga);border-radius:8px;padding:16px 18px;min-width:0}.riquadro.largo{grid-column:1/-1}.riquadro>p.muto{margin:3px 0 12px;font-size:14px}.riquadro h3+div,.riquadro h3+.barreD{margin-top:10px}.riquadro .tabella{margin:0}
+.rigaD{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:12px;align-items:center;width:100%;border:0;background:none;padding:5px 0;text-align:left;min-height:28px}.rigaD:hover .nomeD{text-decoration:underline;text-underline-offset:3px}.nomeD{font-size:14px;line-height:1.25;overflow-wrap:anywhere}.pista{display:flex;align-items:center;gap:2px;padding-right:44px}.pista i{height:14px;flex:none;min-width:2px}.pista i:last-of-type{border-radius:0 4px 4px 0}.pista em{font-style:normal;margin-left:6px;font-size:14px;font-variant-numeric:tabular-nums}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin-bottom:10px}.legenda span{display:flex;gap:6px;align-items:center}.legenda i{width:11px;height:11px;border-radius:2px}
+.area{position:relative;height:180px;margin:8px 0 0 28px}.tacca{position:absolute;left:0;right:0;border-top:1px solid var(--riga)}.tacca span{position:absolute;right:100%;margin-right:7px;transform:translateY(-50%);font-size:12px;color:var(--testo2);font-variant-numeric:tabular-nums}
+.pali,.piedi{display:flex;gap:2px}.pali{position:absolute;inset:0}.palo{flex:1;min-width:0;min-height:0!important;height:100%;border:0;border-radius:0;background:none;padding:0;display:flex;align-items:flex-end;justify-content:center}.palo:disabled{opacity:1}.palo:not(:disabled):hover{background:var(--tenue)}.pila{display:flex;flex-direction:column;gap:2px;width:100%;max-width:26px}.pila i{min-height:2px}.pila i:first-child{border-radius:4px 4px 0 0}
+.piedi{margin:5px 0 8px 28px;font-size:12px;color:var(--testo2)}.piedi span{flex:1;min-width:0;white-space:nowrap;display:flex;justify-content:center;overflow:visible}.piedi+details,.risposta details{font-size:14px}summary{cursor:pointer;color:var(--testo2)}details .tabella{margin-top:8px;max-height:260px;overflow:auto}
+.calore table{width:auto;min-width:100%;background:none}.calore th,.calore td{border:0;padding:1px}.calore thead th{vertical-align:bottom;font-weight:400;padding:4px 6px;min-width:76px;max-width:120px;font-size:12px;line-height:1.2;text-align:center}.calore tbody th{vertical-align:middle;font-weight:400;color:var(--testo);font-size:14px;padding-right:12px;min-width:150px}.cella{display:block;width:100%;border:0;border-radius:3px;padding:7px 4px;text-align:center;font-variant-numeric:tabular-nums}button.cella:hover{outline:2px solid var(--testo2)}span.cella{opacity:.55}
+.evidenze{list-style:none;padding:0;margin:0}.evidenze li+li{border-top:1px solid var(--riga)}.evidenze button{border:0;background:none;text-align:left;padding:9px 0;width:100%}.evidenze button:hover{text-decoration:underline;text-underline-offset:3px}
+.cartine{display:grid;gap:8px}.riquadro .cartine{grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}.cartina{display:flex;flex-direction:column;gap:3px;text-align:left;width:100%;padding:9px 12px;border-radius:8px}.cartina .su{display:flex;justify-content:space-between;gap:10px}.cartina time{color:var(--testo2);font-size:13px;white-space:nowrap}.cartina>.muto{font-size:13px}.cartina .giu{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.testo-m{overflow-wrap:anywhere}
+dialog{width:min(680px,calc(100vw - 24px));max-height:min(86dvh,860px);border:1px solid var(--riga);border-radius:10px;background:var(--fondo);color:var(--testo);padding:0 18px 18px;overflow:auto}dialog::backdrop{background:#0008}dialog .cartina{margin-bottom:8px}.capo-d{position:sticky;top:0;background:var(--fondo);display:flex;justify-content:space-between;gap:14px;align-items:flex-start;padding:16px 0 10px}
+#v-chat{display:flex;flex-direction:column}.capo-chat{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:9px 18px;background:var(--carta);border-bottom:1px solid var(--riga);font-size:14px}#motore-chat{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}#pulisci{white-space:nowrap}#motore-chat select{padding:3px 6px}
+#giri{flex:1;min-height:0;overflow:auto;padding:20px clamp(16px,4vw,40px)}.giro,.benvenuto{max-width:860px;margin:0 auto 30px}.domanda{margin:0 0 12px auto;width:fit-content;max-width:85%;background:var(--bolla);border-radius:12px 12px 4px 12px;padding:9px 14px;white-space:pre-wrap;overflow-wrap:anywhere}.risposta>p{margin:0 0 8px}.risposta>ul{margin:0 0 10px;padding-left:20px}.risposta li{margin-bottom:3px}.risposta .tabella{margin:10px 0}.risposta .cartine,.grafico-c{margin:12px 0}.risposta th[scope=row]{color:var(--testo);font-weight:400;font-size:inherit}.piccolo{color:var(--testo2);font-size:13px;border-top:1px solid var(--riga);padding-top:7px;margin-top:12px}.piccolo p{margin:0 0 2px}.errore{color:var(--alta)}.cita{display:inline;min-height:0}
+.spunti{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-top:18px}.spunti button{text-align:left;padding:10px 14px}
+.pie-chat{background:var(--carta);border-top:1px solid var(--riga);padding:10px 18px 12px}.pie-chat>*{max-width:860px;margin-inline:auto}#seguiti{display:flex;flex-wrap:wrap;gap:6px}#seguiti:not(:empty){margin-bottom:8px}#seguiti button{font-size:14px;padding:4px 11px;border-radius:14px}#domanda{display:flex;gap:8px}#domanda textarea{flex:1;resize:none;height:42px}
+@media (max-width:980px){.griglia{grid-template-columns:minmax(0,1fr)}.spinto{margin-left:0;width:100%}#giri{overflow:visible}.giro{scroll-margin-top:12px}.pie-chat{position:sticky;bottom:0}.rigaD{min-height:36px!important}.cita{min-height:0!important}#seguiti{flex-wrap:nowrap;overflow-x:auto}#seguiti button{white-space:nowrap}main:has(#v-chat:not([hidden])){min-height:calc(100dvh - 170px)}}
 </style>
 </head>
 <body>
@@ -86,6 +107,9 @@ main{flex:1;min-height:0;display:flex}main>section{flex:1;min-width:0;min-height
       <form id="nuovo"><textarea aria-label="Nuovo messaggio dal contatto" placeholder="Scrivi un messaggio come se arrivasse da questo contatto"></textarea><button class="primo">Ricevi</button></form></div>
     <div id="scheda" class="colonna"></div>
   </section>
+  <section id="v-chat" hidden><div class="capo-chat"><div id="motore-chat"></div><button id="pulisci" class="testo" hidden>Nuova conversazione</button></div><div id="giri"></div>
+    <div class="pie-chat"><div id="seguiti"></div><form id="domanda"><textarea maxlength="500" aria-label="Domanda per l'agente" placeholder="Chiedi qualcosa sui messaggi"></textarea><button class="primo">Chiedi</button></form></div></section>
+  <section id="v-dashboard" class="pagina" hidden></section>
   <section id="v-problemi" class="pagina" hidden></section>
   <section id="v-cerca" class="pagina" hidden><h2>Cerca nel second brain</h2>
     <form class="cerca"><input type="search" aria-label="Cosa cerchi" placeholder="Per esempio: batterie che non partono con il freddo"><button class="primo">Cerca</button></form><div id="risultati"></div></section>
@@ -98,6 +122,9 @@ main{flex:1;min-height:0;display:flex}main>section{flex:1;min-width:0;min-height
   <section id="v-impostazioni" class="pagina" hidden></section>
 </main>
 <datalist id="d-ogg"></datalist>
+<script src="agente.js"></script>
+<script src="dashboard.js"></script>
+<script src="chat.js"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -111,9 +138,9 @@ const PRI=["alta","media","bassa"],FILTRI=["testo","cat","pri","ogg","cli","seg"
 
 function avvisa(t){$("#avviso").hidden=!t;$("#avviso span").textContent=t||""}
 $("#avviso button").onclick=()=>avvisa("");
-async function api(p,corpo){
+async function api(p,corpo,signal){
   if(window.MOTORE)return window.MOTORE(p,corpo); // versione web: il motore gira nella pagina
-  let r;try{r=await fetch(p,corpo===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corpo)})}
+  let r;try{r=await fetch(p,corpo===undefined?{}:{method:"POST",signal,headers:{"Content-Type":"application/json"},body:JSON.stringify(corpo)})}
   catch{throw new Error("TextRadar non risponde. Controlla che il programma sia ancora aperto.")}
   const d=await r.json().catch(()=>({errore:"Errore interno: guarda la finestra in cui hai avviato TextRadar."}));if(!r.ok)throw new Error(d.errore);return d}
 const prova=f=>async(...a)=>{try{return await f(...a)}catch(e){avvisa(e.message)}};
@@ -143,10 +170,10 @@ function vaiMessaggi(f){for(const i of FILTRI)$("#f-"+i).value=f[i]??"";scelto=n
 function apriMessaggio(id){for(const i of FILTRI)$("#f-"+i).value="";scelto=id;apri("messaggi")}
 
 /* navigazione */
-const VISTE={messaggi:"Messaggi",problemi:"Problemi",cerca:"Cerca",grafo:"Grafo",note:"Note",impostazioni:"Impostazioni"};
+const VISTE={messaggi:"Messaggi",chat:"Chat",dashboard:"Dashboard",problemi:"Problemi",cerca:"Cerca",grafo:"Grafo",note:"Note",impostazioni:"Impostazioni"};
 $("#nav").append(...Object.entries(VISTE).map(([k,t])=>el("button",{id:"n-"+k,onclick:()=>apri(k)},t)));
 function apri(v){vista=v;for(const k in VISTE){$("#v-"+k).hidden=k!==v;$("#n-"+k).toggleAttribute("aria-current",false);if(k===v)$("#n-"+k).setAttribute("aria-current","page")}mostra()}
-const mostra=prova(async()=>{if(vista==="messaggi")vMessaggi();if(vista==="problemi")vProblemi();if(vista==="grafo")await vGrafo();if(vista==="note")await vNote();if(vista==="impostazioni")vImpostazioni()});
+const mostra=prova(async()=>{if(vista==="messaggi")vMessaggi();if(vista==="chat")vChat();if(vista==="dashboard")vDashboard();if(vista==="problemi")vProblemi();if(vista==="grafo")await vGrafo();if(vista==="note")await vNote();if(vista==="impostazioni")vImpostazioni()});
 const etichette=m=>[m.priorita==="alta"&&el("span",{class:"et alta"},"▲ Alta"),el("span",{class:"et"},cat(m.categoria).nome),sin(m)&&el("span",{class:"et"},sin(m)),...m.oggetti.map(o=>el("span",{class:"et"},ogg(o).nome))];
 
 /* messaggi */
@@ -305,7 +332,7 @@ function vImpostazioni(){
   const conferma=el("span"),da0=el("button",{disabled:occupato||!!simulando,onclick:()=>conferma.replaceChildren("I messaggi di prova tornano in coda e le loro correzioni a mano si perdono. ",el("button",{onclick:prova(async()=>{await api("/api/simula/ricomincia",{});scelto=null;await carica();apri("messaggi")})},"Sì, ricomincia")," ",el("button",{onclick:()=>conferma.replaceChildren()},"Annulla"))},"Ricomincia la simulazione da zero");
   $("#v-impostazioni").replaceChildren(el("h2",{style:"margin-bottom:20px"},"Impostazioni"),
     ...(S.web?[el("p",{},"Questa è una demo: messaggi, clienti e problemi sono inventati e non c'è nessun collegamento a WhatsApp. Il collegamento ai dati veri si attiva su richiesta, con la licenza. L'analisi avviene in questa pagina e il testo non viene inviato a nessun servizio. Le tue modifiche restano solo in questo browser."),el("p",{class:"muto"},"La versione per computer permette di scegliere anche un modello locale o un servizio in cloud, sia per l'analisi sia per gli embedding."),el("p",{style:"margin:16px 0 30px"},ri," ",stato)]:[...scelte("analisi","Analisi dei messaggi","Chi legge il testo e decide categoria, priorità e "+S.ambiente.oggetto.plurale+"."),el("p",{style:"margin:-14px 0 30px"},ri," ",stato),
-    ...scelte("embedding","Embedding","Servono per i messaggi simili e per la ricerca per somiglianza.")]),
+    ...scelte("embedding","Embedding","Servono per i messaggi simili e per la ricerca per somiglianza."),...scelte("agente","Chat","Chi risponde alle domande nella chat.")]),
     el("h3",{},"Archivio di prova"),el("p",{},da0," ",S.in_coda?el("button",{disabled:!!simulando,onclick:prova(async()=>{await api("/api/simula/tutti",{});await carica()})},"Ricevi subito tutti"):""),el("p",{},conferma),
     el("h3",{style:"margin-top:28px"},"Esporta"),...(S.web?[el("p",{},el("button",{onclick:prova(async e=>{const b=e.currentTarget,{csv}=await api("/api/esporta.csv");try{await navigator.clipboard.writeText(csv)}catch{throw new Error("Il browser non permette di copiare da questa pagina.")}b.textContent="Copiati: incollali in un foglio di calcolo"})},"Copia i messaggi catalogati (CSV)"))]:
       [el("p",{},el("a",{href:"/api/esporta.csv"},"Scarica i messaggi catalogati (CSV)")),el("p",{},"Cartella delle note, apribile con Obsidian: ",el("code",{style:"overflow-wrap:anywhere"},S.cartella_note))]))}
@@ -315,6 +342,7 @@ function vImpostazioni(){
 async function passo(g){try{const r=await api("/api/simula/prossimo",{});if(r.id==null)return g===giro&&ferma();if(g===giro&&vista==="messaggi"&&!FILTRI.some(i=>$("#f-"+i).value))scelto=r.id;await carica();if(g!==giro)return;if(!S.in_coda)return ferma();simulando=setTimeout(passo,1500,g)}catch(e){if(g===giro)ferma();avvisa(e.message)}}
 function ferma(){giro++;clearTimeout(simulando);simulando=null;$("#simula").textContent="Simula ricezione";mostra()}
 $("#simula").onclick=prova(async()=>{if(simulando)return ferma();if(!S.in_coda){apri("impostazioni");return avvisa("I messaggi di prova sono già arrivati tutti. Per rivederli arrivare, ricomincia la simulazione qui sotto.")}simulando=1;$("#simula").textContent="Pausa";passo(++giro)});
+avviaChat();
 carica().then(()=>apri("messaggi")).catch(e=>avvisa(e.message));
 </script>
 </body>

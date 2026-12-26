@@ -5,6 +5,7 @@ Avvio:  python3 app.py            poi apri http://127.0.0.1:8765
 Prova:  python3 app.py --valuta   precisione del catalogatore sull'archivio di prova
 """
 import argparse
+import contextlib
 import csv
 import io
 import json
@@ -23,6 +24,8 @@ from cervello import Cervello
 
 QUI = Path(__file__).parent
 MAX_CORPO = 100_000
+MAX_CORPO_AGENTE = 2_000_000  # la conversazione con i risultati degli strumenti
+PAGINE_JS = ("agente.js", "chat.js", "dashboard.js")
 
 
 class Errore(Exception):
@@ -41,8 +44,9 @@ class App:
             "ambiente": {k: self.a.ambiente[k] for k in ("nome", "canale", "oggetto")},
             "nomi": motori.nomi(self.a.ambiente), "sintomi": [s["nome"] for s in self.a.ambiente.get("sintomi", [])],
             "categorie": {k: {"nome": v["nome"], "problema": v["problema"]} for k, v in self.a.ambiente["categorie"].items()},
-            "motori": {"analisi": motori.ANALISI, "embedding": motori.EMBEDDING},
-            "impostazioni": {k: self.a.impostazione(k) for k in ("analisi", "embedding")},
+            "motori": {"analisi": motori.ANALISI, "embedding": motori.EMBEDDING, "agente": motori.AGENTE},
+            "impostazioni": {k: self.a.impostazione(k) for k in ("analisi", "embedding", "agente")},
+            "lessico": self.a.lessico, "segnalatori": sorted(self.a.segnalatori),
             "cartella_note": str(self.c.cartella),
             "messaggi": self.a.messaggi(), "in_coda": self.a.in_coda(), **self.a.anagrafica(),
         }
@@ -59,6 +63,21 @@ class App:
         if percorso == "/api/simili":
             return {"simili": self.c.simili(self._intero(q.get("id", [""])[0])), "avviso": self.c.avviso}
         raise Errore(404, "Pagina non trovata.")
+
+    def agente(self, d):
+        """Un passo del modello scelto per la chat. Non tiene la serratura: la risposta può richiedere minuti."""
+        with self.serratura:
+            motore = self.a.impostazione("agente")
+        if motore == "interno":
+            raise Errore(400, "Per usare un modello sceglilo prima nelle impostazioni.")
+        testo, elenco = lambda v: isinstance(v, str), lambda v, f: isinstance(v, list) and all(isinstance(x, dict) and f(x) for x in v)
+        turno = lambda t: (t.get("ruolo") == "strumenti" and elenco(t.get("risultati"), lambda r: all(testo(r.get(k)) for k in ("id", "nome", "testo")))
+                           or t.get("ruolo") == "agente" and isinstance(t.get("grezzo"), (dict, list))
+                           or t.get("ruolo") in ("utente", "agente") and testo(t.get("testo")))
+        if not (testo(d.get("istruzioni")) and d.get("turni") and elenco(d["turni"], turno)
+                and elenco(d.get("strumenti"), lambda s: testo(s.get("nome")) and testo(s.get("descrizione")) and isinstance(s.get("schema"), dict))):
+            raise Errore(400, "Domanda non valida.")
+        return motori.turno_agente(motore, d["istruzioni"], d["strumenti"], d["turni"])
 
     def scrivi(self, percorso, d):
         if percorso == "/api/simula/prossimo":
@@ -156,13 +175,15 @@ def crea_server(app, porta):
             self.end_headers()
             self.wfile.write(dati)
 
-        def _gestisci(self, azione):
+        def _gestisci(self, azione, blocca=True):
             # Solo richieste dirette a questo computer: blocca pagine esterne e DNS rebinding.
             if self.headers.get("Host", "").rsplit(":", 1)[0] not in ("127.0.0.1", "localhost"):
                 return self._rispondi(403, {"errore": "Accesso consentito solo da questo computer."})
             try:
-                with app.serratura:
+                with app.serratura if blocca else contextlib.nullcontext():
                     azione()
+            except ConnectionError:  # chi ha chiesto ha chiuso la pagina o interrotto la risposta
+                pass
             except Errore as e:
                 self._rispondi(e.codice, {"errore": str(e)})
             except motori.ErroreMotore as e:
@@ -174,6 +195,8 @@ def crea_server(app, porta):
             def azione():
                 if u.path == "/":
                     self._rispondi(200, (QUI / "static" / "index.html").read_text(encoding="utf-8"), "text/html; charset=utf-8")
+                elif u.path[1:] in PAGINE_JS:
+                    self._rispondi(200, (QUI / "static" / u.path[1:]).read_text(encoding="utf-8"), "text/javascript; charset=utf-8")
                 elif u.path == "/api/esporta.csv":
                     self._rispondi(200, app.csv(), "text/csv; charset=utf-8",
                                    [("Content-Disposition", 'attachment; filename="messaggi_catalogati.csv"')])
@@ -182,11 +205,14 @@ def crea_server(app, porta):
             self._gestisci(azione)
 
         def do_POST(self):
+            percorso = urlparse(self.path).path
+            agente = percorso == "/api/agente"
+
             def azione():
                 if self.headers.get("Content-Type", "").split(";")[0] != "application/json":
                     raise Errore(415, "Serve un corpo JSON.")
                 lunghezza = App._intero(self.headers.get("Content-Length", 0))
-                if not 0 <= lunghezza <= MAX_CORPO:
+                if not 0 <= lunghezza <= (MAX_CORPO_AGENTE if agente else MAX_CORPO):
                     raise Errore(413, "Richiesta troppo grande.")
                 try:
                     d = json.loads(self.rfile.read(lunghezza) or b"{}")
@@ -194,8 +220,8 @@ def crea_server(app, porta):
                     raise Errore(400, "JSON non valido.") from None
                 if not isinstance(d, dict):
                     raise Errore(400, "JSON non valido.")
-                self._rispondi(200, app.scrivi(urlparse(self.path).path, d))
-            self._gestisci(azione)
+                self._rispondi(200, app.agente(d) if agente else app.scrivi(percorso, d))
+            self._gestisci(azione, blocca=not agente)
 
         def log_message(self, *_):
             pass

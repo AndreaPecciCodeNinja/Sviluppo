@@ -314,8 +314,11 @@ function creaMotore(dati, memoria) {
     "/api/stato": () => ({
       web: true, ambiente: { nome: A.nome, canale: A.canale, oggetto: A.oggetto },
       categorie: Object.fromEntries(Object.entries(A.categorie).map(([k, v]) => [k, { nome: v.nome, problema: v.problema }])),
-      motori: { analisi: { regole: { nome: "Regole dell'ambiente", dove: "locale", nota: "" } }, embedding: { parole: { nome: "Somiglianza di parole", dove: "locale", nota: "" } } },
-      impostazioni: { analisi: "regole", embedding: "parole" }, messaggi: ricevuti(), in_coda: inCoda().length, oggetti, contatti,
+      lessico: { oggetti: A.alias, nomi_ambigui: A.nomi_ambigui, tipi: A.alias_tipi || {}, sintomi: A.sintomi || [], componenti: A.componenti,
+        clienti: Object.fromEntries(dati.clienti.filter(c => c.alias?.length).map(c => [c.id, c.alias])) },
+      segnalatori: [...segnalatori].sort((a, b) => a - b),
+      motori: { agente: { interno: { nome: "Analista interno", dove: "locale", nota: "" } }, analisi: { regole: { nome: "Regole dell'ambiente", dove: "locale", nota: "" } }, embedding: { parole: { nome: "Somiglianza di parole", dove: "locale", nota: "" } } },
+      impostazioni: { agente: "interno", analisi: "regole", embedding: "parole" }, messaggi: ricevuti(), in_coda: inCoda().length, oggetti, contatti,
       clienti, nomi, sintomi: sintomi.map(s => s[0]) }),
     "/api/grafo": grafo,
     "/api/note": () => ({ note: cervello().note }),

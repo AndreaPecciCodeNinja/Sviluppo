@@ -6,6 +6,7 @@ Uso:  python3 web/costruisci.py [ambiente] [file di uscita]
 La pagina contiene l'archivio di prova dell'ambiente: chi può aprirla può leggerlo.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -37,6 +38,8 @@ window.MOTORE=creaMotore(JSON.parse(document.getElementById("dati").textContent)
         if pagina.count(prima) != 1:
             raise SystemExit(f"static/index.html è cambiata: non trovo {prima!r}")
         pagina = pagina.replace(prima, dopo)
+    # Un artifact è un file solo: gli script a parte entrano nella pagina.
+    pagina = re.sub(r'<script src="([a-z]+\.js)"></script>', lambda m: f"<script>\n{(RADICE / 'static' / m[1]).read_text(encoding='utf-8')}</script>", pagina)
     return pagina
 
 

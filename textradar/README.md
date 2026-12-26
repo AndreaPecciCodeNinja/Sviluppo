@@ -20,6 +20,8 @@ Il browser si apre su http://127.0.0.1:8765. L'app risponde solo al computer su 
 ## Cosa contiene
 
 - **Messaggi**: conversazioni, filtri, catalogazione da correggere a mano, messaggi simili. Puoi scrivere un messaggio come se arrivasse da un contatto.
+- **Chat**: domande in italiano sul second brain, con risposte che citano i messaggi. Vedi sotto.
+- **Dashboard**: panoramica, macchine, agenti commerciali, clienti e urgenze, con filtri per periodo, tipo di macchina, agente e cliente. Premendo una barra o una cella si aprono i messaggi che ci sono dietro.
 - **Problemi**: segnalazioni degli agenti commerciali (agente, cliente, tipo di macchina, macchina, problema segnalato), problemi ricorrenti (stessa macchina, stesso componente) e conteggi.
 - **Cerca**: ricerca per parole e per somiglianza, in messaggi e note.
 - **Grafo**: collegamenti tra agenti commerciali, clienti, tipi di macchina e problemi segnalati. Con le caselle aggiungi macchine, componenti e singoli messaggi. Se scegli un nodo si accende tutto quello che compare nei suoi messaggi.
@@ -35,11 +37,22 @@ Si sceglie in Impostazioni. All'inizio tutto è locale.
 | Analisi | Regole dell'ambiente | locale | niente |
 | Analisi | Modello con Ollama | locale | Ollama acceso e `ollama pull llama3.1` |
 | Analisi | Claude | cloud | `pip install anthropic`, poi `ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart` |
+| Chat | Analista interno | locale | niente |
+| Chat | Modello con Ollama | locale | come sopra, con un modello che sappia usare strumenti |
+| Chat | Claude | cloud | come sopra |
 | Embedding | Somiglianza di parole | locale | niente |
 | Embedding | Modello multilingue | locale | `pip install fastembed` (al primo uso scarica circa 240 MB) |
 | Embedding | Voyage AI | cloud | variabile `VOYAGE_API_KEY` |
 
 Con un motore in cloud il testo dei messaggi esce dal computer, e i servizi si pagano a consumo. Con gli embedding in cloud escono anche le note, compresi i tuoi appunti, e le domande che scrivi in Cerca. Per usare altri modelli: `TEXTRADAR_MODELLO_LOCALE`, `TEXTRADAR_MODELLO_CLOUD`.
+
+## Chat
+
+L'analista interno riconosce il tipo di domanda e calcola la risposta sui dati catalogati: conteggi, classifiche, incroci, confronti, andamenti, problemi ricorrenti, urgenze, riassunti. Sotto ogni risposta scrive che cosa ha capito e quali parole ha ignorato. Accetta domande che seguono la precedente, come «e per cliente?». Non ragiona e non conosce altro: se non capisce, cerca nel second brain.
+
+Un modello linguistico capisce domande più libere. Non riceve l'archivio intero: chiede i dati con sei strumenti di sola lettura (`static/agente.js`) e vede i messaggi che questi restituiscono. Può sbagliare, quindi i messaggi citati si aprono con un clic. Nella demo web aperta dentro Claude si può scegliere Claude, con l'account di chi guarda.
+
+Su 60 domande scritte prima di provarle, l'analista interno ha risposto bene a circa 7 su 10 al primo tentativo. Quasi tutti gli errori trovati sono stati corretti, ma su domande nuove aspettatevi un risultato simile. Nessun modello vero è stato ancora provato nella chat.
 
 ## Demo web
 

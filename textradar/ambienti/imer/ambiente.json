@@ -501,5 +501,64 @@
   "master",
   "miscelatori",
   "stampi"
- ]
+ ],
+ "alias_tipi": {
+  "piattaforme": [
+   "Cingolate",
+   "Forbici elettriche",
+   "Forbici diesel-elettriche",
+   "Miniscissor"
+  ],
+  "piattaforme aeree": [
+   "Cingolate",
+   "Forbici elettriche",
+   "Forbici diesel-elettriche",
+   "Miniscissor"
+  ],
+  "piattaforme cingolate": [
+   "Cingolate"
+  ],
+  "forbici": [
+   "Forbici elettriche",
+   "Forbici diesel-elettriche",
+   "Miniscissor"
+  ],
+  "betoniere": [
+   "Betonaggio"
+  ],
+  "intonacatrici": [
+   "Intonacatrici - pompe a vite eccentrica"
+  ],
+  "argani": [
+   "Elevazione"
+  ],
+  "montacarichi": [
+   "Elevazione"
+  ],
+  "dumper": [
+   "Minidumper"
+  ],
+  "generatori": [
+   "Gruppi Elettrogeni"
+  ],
+  "massetti": [
+   "Trasportatori per sottofondi"
+  ],
+  "centrali": [
+   "Impianti RMC monoblocco",
+   "Impianti RMC orizzontali",
+   "Impianti RMC verticali"
+  ],
+  "impianti di betonaggio": [
+   "Impianti RMC monoblocco",
+   "Impianti RMC orizzontali",
+   "Impianti RMC verticali"
+  ],
+  "macchine da intonaco": [
+   "Intonacatrici - pompe a vite eccentrica"
+  ],
+  "macchine per intonaco": [
+   "Intonacatrici - pompe a vite eccentrica"
+  ]
+ }
 }

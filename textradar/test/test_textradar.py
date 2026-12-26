@@ -59,6 +59,13 @@ class Base(unittest.TestCase):
             a.ricevi_tutti()
         return a, Cervello(a, self.dir / "note", self.dir / "modelli")
 
+    def hotel(self):
+        cartella = self.dir / "hotel"
+        cartella.mkdir()
+        for nome, dati in HOTEL.items():
+            (cartella / nome).write_text(json.dumps(dati), encoding="utf-8")
+        return cartella
+
     def nomi(self, a, m):
         n = {o["id"]: o["nome"] for o in a.anagrafica()["oggetti"]}
         return [n[o] for o in m["oggetti"]]
@@ -181,11 +188,7 @@ class SecondBrain(Base):
 
 class AltroAmbiente(Base):
     def test_funziona_senza_toccare_il_codice(self):
-        cartella = self.dir / "hotel"
-        cartella.mkdir()
-        for nome, dati in HOTEL.items():
-            (cartella / nome).write_text(json.dumps(dati), encoding="utf-8")
-        a, c = self.apri(cartella)
+        a, c = self.apri(self.hotel())
         uno, due = a.messaggi()
         self.assertEqual((uno["categoria"], uno["priorita"], uno["componente"], self.nomi(a, uno)),
                          ("guasto", "media", "Doccia", ["Stanza 101"]))
@@ -200,7 +203,18 @@ class ServizioFinto(BaseHTTPRequestHandler):
     def do_POST(self):
         d = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         self.ricevute.append((self.path, dict(self.headers), d))
-        if "embeddings" in self.path:
+        if d.get("tools"):  # prima chiede uno strumento, poi risponde con quello che ha ricevuto
+            fatto = any(m["role"] == "tool" or isinstance(m["content"], list) and m["content"][0]["type"] == "tool_result" for m in d["messages"])
+            testo, args = "Sono 38 [messaggio 1042]", {"priorita": "alta"}
+            if self.path == "/api/chat":
+                r = {"message": {"role": "assistant", "content": testo} if fatto else
+                     {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "conta_messaggi", "arguments": args}}]}}
+            else:
+                r = {"id": "msg_1", "type": "message", "role": "assistant", "model": d["model"], "stop_sequence": None,
+                     "usage": {"input_tokens": 1, "output_tokens": 1}, "stop_reason": "end_turn" if fatto else "tool_use",
+                     "content": [{"type": "text", "text": testo} if fatto else
+                                 {"type": "tool_use", "id": "toolu_1", "name": "conta_messaggi", "input": args}]}
+        elif "embeddings" in self.path:
             r = {"data": [{"index": i, "embedding": [1.0, i, 0]} for i in range(len(d["input"]))]}
         elif self.path == "/api/chat":
             r = {"message": {"content": json.dumps(self.risposta)}}
@@ -250,6 +264,29 @@ class Motori(Base):
         with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "finta", "ANTHROPIC_BASE_URL": self.url}):
             self._controlla("claude")
         self.assertEqual(ServizioFinto.ricevute[0][2]["output_config"]["format"]["type"], "json_schema")
+
+    def _dialogo(self, motore):
+        """Domanda, strumento chiesto dal modello, risultato, risposta."""
+        s = [{"nome": "conta_messaggi", "descrizione": "Conta", "schema": {"type": "object", "properties": {}}}]
+        turni = [{"ruolo": "utente", "testo": "prima"}, {"ruolo": "agente", "testo": "risposta"}, {"ruolo": "utente", "testo": "Quanti urgenti?"}]
+        r = motori.turno_agente(motore, "Istruzioni", s, turni)
+        self.assertEqual([(c["nome"], c["argomenti"]) for c in r["chiamate"]], [("conta_messaggi", {"priorita": "alta"})])
+        turni += [{"ruolo": "agente", "grezzo": r["grezzo"]},
+                  {"ruolo": "strumenti", "risultati": [{"id": r["chiamate"][0]["id"], "nome": "conta_messaggi", "testo": "38"}]}]
+        r = motori.turno_agente(motore, "Istruzioni", s, turni)
+        self.assertEqual((r["testo"], r["chiamate"]), ("Sono 38 [messaggio 1042]", []))
+        return ServizioFinto.ricevute[-1][2]["messages"]
+
+    def test_agente_con_ollama(self):
+        with mock.patch.object(motori, "URL_OLLAMA", self.url):
+            m = self._dialogo("ollama")
+        self.assertEqual([x["role"] for x in m], ["system", "user", "assistant", "user", "assistant", "tool"])
+
+    @unittest.skipUnless(importlib.util.find_spec("anthropic"), "pacchetto anthropic non installato")
+    def test_agente_con_claude(self):
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "finta", "ANTHROPIC_BASE_URL": self.url}):
+            m = self._dialogo("claude")
+        self.assertEqual((m[-2]["content"][0]["type"], m[-1]["content"][0]["tool_use_id"]), ("tool_use", "toolu_1"))
 
     def test_motore_spento_non_perde_e_non_salva(self):
         a, _ = self.apri(tutti=False)
@@ -326,7 +363,7 @@ class Server(Base):
             return e.code, e.read()
 
     def test_letture(self):
-        for p in ("/", "/api/stato", "/api/grafo", "/api/note", "/api/cerca?q=%22batteria%22+%2A", "/api/simili?id=1"):
+        for p in ("/", "/agente.js", "/chat.js", "/dashboard.js", "/api/stato", "/api/grafo", "/api/note", "/api/cerca?q=%22batteria%22+%2A", "/api/simili?id=1"):
             self.assertEqual(self.chiama(p)[0], 200, p)
 
     def test_rifiuti(self):
@@ -343,6 +380,15 @@ class Server(Base):
             (404, ("/api/appunti", {"id": "../../x", "testo": "a"})),
         ]:
             self.assertEqual(self.chiama(*args)[0], codice, args)
+
+    def test_agente_solo_con_un_modello_scelto(self):
+        d = {"istruzioni": "x", "strumenti": [], "turni": [{"ruolo": "utente", "testo": "ciao"}]}
+        self.assertEqual(self.chiama("/api/agente", d)[0], 400)
+        self.assertEqual(self.chiama("/api/impostazioni", {"chiave": "agente", "valore": "ollama"})[0], 200)
+        self.assertEqual(self.chiama("/api/agente", {**d, "turni": [{"ruolo": "strumenti"}]})[0], 400)
+        with mock.patch.object(motori, "URL_OLLAMA", "http://127.0.0.1:9"):
+            codice, corpo = self.chiama("/api/agente", d)
+        self.assertIn("Ollama non risponde", json.loads(corpo)["errore"], codice)
 
     def test_csv_senza_formule(self):
         self.a.scrivi(1, '=HYPERLINK("http://esempio.it")')
@@ -396,6 +442,8 @@ let salvato = null; const memoria = {leggi: () => salvato, scrivi: t => salvato 
             a = Archivio(":memory:", imer)
             a.ricevi_tutti()
             c = Cervello(a, Path(t) / "note")
+            self.assertEqual(json.loads(json.dumps(a.lessico)), f["stato"]["lessico"])
+            self.assertEqual(sorted(a.segnalatori), sorted(f["stato"]["segnalatori"]))
             campi = ("id", "categoria", "priorita", "componente", "matricole", "confidenza", "oggetti", "oggetto_dal_contesto",
                      "sintomo", "cliente_id", "segnalatore_id")
             riassunto = lambda l: [[m[k] for k in campi] for m in l]
@@ -416,6 +464,92 @@ let salvato = null; const memoria = {leggi: () => salvato, scrivi: t => salvato 
         self.assertTrue(f["dopo"][0]["corretta_a_mano"])
         self.assertEqual(f["appunti"], "nota mia")
         self.assertEqual((f["coda"], f["guasto"], f["vecchio"]), (200, 200, [200, "altro", None]))
+
+@unittest.skipUnless(shutil.which("node"), "serve Node")
+class AgenteChat(Base):
+    """L'analista interno: i numeri attesi sono ricalcolati qui, dai messaggi catalogati da Python."""
+    JS = """
+const fs = require("fs"), [, radice, ambiente] = process.argv, L = n => JSON.parse(fs.readFileSync(ambiente + "/" + n + ".json"));
+const m = require(radice + "/web/motore.js")({ambiente: L("ambiente"), oggetti: L("oggetti").oggetti, clienti: L("clienti").clienti,
+  messaggi: L("messaggi").messaggi}, {leggi: () => null, scrivi() {}});
+(async () => {
+  let S = await m("/api/stato"); const a = require(radice + "/static/agente.js")(() => S, m), f = [];
+  if (S.in_coda) { await m("/api/simula/tutti", {}); S = await m("/api/stato"); }
+  let prima; for (const d of JSON.parse(fs.readFileSync(0))) {
+    const r = await a.rispondi(d.replace(/^\\+/, ""), d[0] === "+" ? prima : undefined); prima = r.domanda;
+    f.push({intento: r.domanda.intento, testo: r.testo.join("\\n").replaceAll("**", ""), voci: r.voci?.righe || [], messaggi: r.messaggi, note: r.note.join(" ")}); }
+  const s = Object.fromEntries(a.strumenti().map(x => [x.name, x])), prova = async (n, i) => { try { return await s[n].execute(i); } catch (e) { return "Errore: " + e.message; } };
+  let passi = 0; const modello = await a.conModello(async c => passi++ ? {testo: c.turni.at(-1).risultati[0].testo, chiamate: [], grezzo: {}} :
+    {testo: "", chiamate: [{id: "1", nome: "conta_messaggi", argomenti: {priorita: "alta"}}], grezzo: {}}, [], "Quanti urgenti?", {});
+  console.log(JSON.stringify({risposte: f, modello, citati: a.citati("[messaggio 1042] e [messaggio 99999]"), sbagliato: await prova("conta_messaggi", {cliente: "Inesistente"})}));
+})();"""
+
+    def chiedi(self, domande, ambiente):
+        r = subprocess.run(["node", "-e", self.JS, str(Path(__file__).parent.parent), str(ambiente)], input=json.dumps(domande),
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    def test_domande_in_italiano(self):
+        a, _ = self.apri()
+        an = a.anagrafica()
+        ogg, cli = {o["id"]: o for o in an["oggetti"]}, {c["id"]: c for c in an["clienti"]}
+        chi = {p["id"]: p["nome"] for p in an["contatti"]}
+        tutti = a.messaggi()
+        P = [m for m in tutti if m["categoria"] in ("guasto", "sicurezza", "garanzia")]
+        n = lambda f: sum(map(f, P))
+        nome = lambda m: [ogg[i]["nome"] for i in m["oggetti"]]
+        tipo = lambda m: {ogg[i]["categoria"] for i in m["oggetti"]}
+        alta = lambda m: m["priorita"] == "alta"
+        conti = {
+            "Quanti messaggi ci sono?": len(tutti),
+            "Quanti problemi abbiamo?": len(P),
+            "Quante segnalazioni riguardano la sicurezza?": n(lambda m: m["categoria"] == "sicurezza"),
+            "Quanti problemi ha segnalato la Cutolo?": n(lambda m: chi.get(m["segnalatore_id"]) == "Rosaria Cutolo"),
+            "Quanti problemi urgenti ha Massetti Etna?": n(lambda m: alta(m) and "Massetti Etna" in (cli[m["cliente_id"]]["ragione_sociale"] or "")),
+            "Quanti problemi tra il 7 e l'11 dicembre?": n(lambda m: "2026-12-07" <= m["ricevuto_il"][:10] <= "2026-12-11"),
+            "Quanti problemi hanno avuto le forbici elettriche?": n(lambda m: "Forbici elettriche" in tipo(m)),
+            "Quante volte si è bloccato il materiale nella Koine 4 Evo?": n(lambda m: "Koine 4 Evo" in nome(m) and m["sintomo"] == "Intasamento del materiale"),
+        }
+        altre = {
+            "Qual è la macchina con più problemi?": ("classifica", "Koine 4 Evo"),
+            "+e per Rosaria Cutolo?": ("classifica", "Mover 270D Evo"),
+            "Incrocia agenti e tipi di macchina": ("incrocio", "Monica Tedeschi"),
+            "Come vanno i problemi settimana per settimana?": ("andamento", "media"),
+            "Confronta Koine 4 Evo e Koine 35 Evo": ("confronto", "17"),
+            "Quali problemi si ripetono?": ("ricorrenti", "17 problemi ricorrenti"),
+            "Quale tipo di macchina ha più urgenze in proporzione?": ("quota", "Elevazione"),
+            "Quali clienti non hanno problemi?": ("senza", "Rete commerciale Imer"),
+            "Riassumi la situazione di Koine 4 Evo": ("riassunto", "17 problemi"),
+            "Mostrami i problemi del cliente Rossi Costruzioni": (None, "Non trovo"),
+            "Chi vince il campionato?": ("ricerca", ""),
+        }
+        f = self.chiedi([*conti, *altre], AMBIENTI / "imer")
+        for (domanda, atteso), r in zip(conti.items(), f["risposte"]):
+            self.assertEqual((r["intento"], r["testo"].split()[0]), ("conta", str(atteso)), domanda)
+        for (domanda, (intento, testo)), r in zip(altre.items(), f["risposte"][len(conti):]):
+            if intento:
+                self.assertEqual(r["intento"], intento, domanda)
+            self.assertIn(testo, r["testo"], domanda)
+        self.assertIn(str(sum(map(alta, tutti))), f["modello"])
+        self.assertEqual(f["citati"], [1042])
+        self.assertIn("Errore: ", f["sbagliato"])
+
+    def test_altro_ambiente(self):
+        f = self.chiedi(["Quanti problemi ci sono?", "Quali stanze hanno più problemi?", "Riassumi", "Incrocia clienti e stanze", "Come va nel tempo?"],
+                        self.hotel())
+        self.assertTrue(all(r["testo"] for r in f["risposte"]))
+
+
+class PaginaWeb(unittest.TestCase):
+    def test_pagina_unica(self):
+        radice = Path(__file__).parent.parent
+        subprocess.run(["python3", str(radice / "web" / "costruisci.py")], check=True, capture_output=True)
+        pagina = (radice / "dati_locali" / "textradar-imer.html").read_text(encoding="utf-8")
+        self.assertNotIn("<script src", pagina)
+        for f in ("function creaAgente", "function vDashboard", "function vChat"):
+            self.assertEqual(pagina.count(f), 1, f)
+
 
 if __name__ == "__main__":
     unittest.main()

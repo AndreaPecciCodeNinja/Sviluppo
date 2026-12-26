@@ -31,6 +31,13 @@ EMBEDDING = {
     "voyage": {"nome": "Voyage AI", "dove": "cloud", "nota": "Richiede la variabile VOYAGE_API_KEY."},
 }
 
+# Chi risponde alle domande nella chat. "interno" gira nella pagina: vedi static/agente.js.
+AGENTE = {
+    "interno": {"nome": "Analista interno", "dove": "locale", "nota": "Subito pronto. Conta, confronta e cita i messaggi, ma capisce solo domande sui dati catalogati."},
+    "ollama": {"nome": f"Modello locale ({MODELLO_OLLAMA})", "dove": "locale", "nota": "Richiede Ollama acceso sul computer e un modello che sappia usare strumenti."},
+    "claude": {"nome": "Claude", "dove": "cloud", "nota": "Richiede il pacchetto anthropic e un accesso API."},
+}
+
 
 def nomi(ambiente):
     """Come si chiamano, in questo ambiente, il tipo di oggetto e chi segnala per conto di altri."""
@@ -91,30 +98,28 @@ def _testo_utente(testo, precedente):
     return f"{prima}<messaggio>{testo}</messaggio>"
 
 
-def _chiedi_ollama(istruzioni, testo, schema):
+def _ollama(attesa=120, **richiesta):
     try:
-        r = _post(f"{URL_OLLAMA}/api/chat", {
-            "model": MODELLO_OLLAMA, "stream": False, "format": schema, "options": {"temperature": 0},
-            "messages": [{"role": "system", "content": istruzioni}, {"role": "user", "content": testo}]})
-        return r["message"]["content"]
+        return _post(f"{URL_OLLAMA}/api/chat", {"model": MODELLO_OLLAMA, "stream": False, **richiesta}, attesa=attesa)["message"]
     except urllib.error.HTTPError as e:
         raise ErroreMotore(f"Ollama ha risposto con errore {e.code}. Scarica il modello con: ollama pull {MODELLO_OLLAMA}") from e
     except OSError as e:
         raise ErroreMotore(f"Ollama non risponde su {URL_OLLAMA}. Avvialo e riprova.") from e
 
 
-def _chiedi_claude(istruzioni, testo, schema):
+def _chiedi_ollama(istruzioni, testo, schema):
+    return _ollama(format=schema, options={"temperature": 0}, messages=[
+        {"role": "system", "content": istruzioni}, {"role": "user", "content": testo}])["content"]
+
+
+def _claude(**richiesta):
     try:
         import anthropic
     except ImportError as e:
         raise ErroreMotore("Manca il pacchetto anthropic. Installalo con: pip install anthropic") from e
     try:
-        r = anthropic.Anthropic().beta.messages.create(
-            model=MODELLO_CLAUDE, max_tokens=4000,
-            betas=["server-side-fallback-2026-07-01"], fallbacks="default",
-            system=[{"type": "text", "text": istruzioni, "cache_control": {"type": "ephemeral"}}],
-            messages=[{"role": "user", "content": testo}],
-            output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema}})
+        return anthropic.Anthropic().beta.messages.create(
+            model=MODELLO_CLAUDE, betas=["server-side-fallback-2026-07-01"], fallbacks="default", **richiesta)
     except anthropic.AuthenticationError as e:
         raise ErroreMotore("Accesso a Claude rifiutato: controlla la chiave API.") from e
     except anthropic.RateLimitError as e:
@@ -125,6 +130,12 @@ def _chiedi_claude(istruzioni, testo, schema):
         raise ErroreMotore("Claude non è raggiungibile: controlla la connessione.") from e
     except (anthropic.AnthropicError, TypeError) as e:  # nessuna credenziale trovata
         raise ErroreMotore("Accesso a Claude non configurato: imposta ANTHROPIC_API_KEY.") from e
+
+
+def _chiedi_claude(istruzioni, testo, schema):
+    r = _claude(max_tokens=4000, system=[{"type": "text", "text": istruzioni, "cache_control": {"type": "ephemeral"}}],
+                messages=[{"role": "user", "content": testo}],
+                output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema}})
     if r.stop_reason != "end_turn":
         raise ErroreMotore(f"Claude non ha completato la risposta ({r.stop_reason}).")
     return next(b.text for b in r.content if b.type == "text")
@@ -157,6 +168,51 @@ def analizza_con_modello(motore, ambiente, oggetti, trova_oggetti, testo, preced
         "dal_contesto": bool(ids and precedente and not trova_oggetti(testo)),
         "matricole": matricole, "confidenza": None,
     }
+
+
+# --- agente della chat ---------------------------------------------------
+
+def turno_agente(motore, istruzioni, strumenti, turni):
+    """Un solo passo del modello. Gli strumenti li esegue la pagina, che poi richiama con i risultati.
+
+    turni: {"ruolo": "utente", "testo"}, {"ruolo": "agente", "testo" oppure "grezzo"},
+           {"ruolo": "strumenti", "risultati": [{"id", "nome", "testo"}]}
+    grezzo è la risposta del modello, da rimandare senza toccarla."""
+    return {"ollama": _turno_ollama, "claude": _turno_claude}[motore](istruzioni, strumenti, turni)
+
+
+def _turno_ollama(istruzioni, strumenti, turni):
+    messaggi = [{"role": "system", "content": istruzioni}]
+    for t in turni:
+        if t["ruolo"] == "strumenti":
+            messaggi += [{"role": "tool", "tool_name": r["nome"], "content": r["testo"]} for r in t["risultati"]]
+        else:
+            messaggi.append(t.get("grezzo") or {"role": "user" if t["ruolo"] == "utente" else "assistant", "content": t["testo"]})
+    # Il contesto predefinito di Ollama può essere troppo piccolo per istruzioni e risultati.
+    m = _ollama(attesa=600, options={"temperature": 0, "num_ctx": 16384}, messages=messaggi, tools=[
+        {"type": "function", "function": {"name": s["nome"], "description": s["descrizione"], "parameters": s["schema"]}} for s in strumenti])
+    chiamate = [{"id": str(i), "nome": c["function"]["name"], "argomenti": c["function"].get("arguments") or {}}
+                for i, c in enumerate(m.get("tool_calls") or [])]
+    return {"testo": m.get("content") or "", "chiamate": chiamate, "grezzo": m}
+
+
+def _turno_claude(istruzioni, strumenti, turni):
+    messaggi = []
+    for t in turni:
+        if t["ruolo"] == "strumenti":
+            messaggi.append({"role": "user", "content": [
+                {"type": "tool_result", "tool_use_id": r["id"], "content": r["testo"], "is_error": r["testo"].startswith("Errore: ")}
+                for r in t["risultati"]]})
+        else:
+            messaggi.append({"role": "user" if t["ruolo"] == "utente" else "assistant", "content": t.get("grezzo") or t["testo"]})
+    r = _claude(max_tokens=16000, system=istruzioni, messages=messaggi, output_config={"effort": "medium"}, cache_control={"type": "ephemeral"},
+                tools=[{"name": s["nome"], "description": s["descrizione"], "input_schema": s["schema"]} for s in strumenti])
+    if r.stop_reason not in ("end_turn", "tool_use"):
+        raise ErroreMotore("Claude non ha voluto rispondere a questa domanda." if r.stop_reason == "refusal"
+                           else f"Claude non ha completato la risposta ({r.stop_reason}).")
+    return {"testo": "\n\n".join(b.text for b in r.content if b.type == "text"),
+            "chiamate": [{"id": b.id, "nome": b.name, "argomenti": b.input} for b in r.content if b.type == "tool_use"],
+            "grezzo": [b.to_dict(mode="json") for b in r.content]}
 
 
 # --- embedding -----------------------------------------------------------
