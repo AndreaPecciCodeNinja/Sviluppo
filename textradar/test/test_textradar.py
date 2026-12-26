@@ -132,6 +132,12 @@ class ArchivioImer(Base):
         self.assertEqual(len(dopo), 1)
         self.assertNotEqual(dopo[0].name, nota.name)
         self.assertIn("da richiamare", dopo[0].read_text(encoding="utf-8"))
+        # Una nota vecchia rimasta accanto a quella attuale: gli appunti si uniscono in una sola.
+        nota.write_text(dopo[0].read_text(encoding="utf-8").replace("da richiamare", "sentito il tecnico"), encoding="utf-8")
+        c.aggiorna(forza=True)
+        dopo2 = list(c.cartella.rglob("*n1058 *.md"))
+        self.assertEqual([p.name for p in dopo2], [dopo[0].name])
+        self.assertIn("da richiamare\n\nsentito il tecnico", dopo2[0].read_text(encoding="utf-8"))
 
     def test_contesto_correzione_e_ricomincia(self):
         a, _ = self.apri()

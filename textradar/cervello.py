@@ -260,14 +260,16 @@ Second brain di {self.a.ambiente['nome']}, costruito da {len(messaggi)} messaggi
         for m in messaggi:
             f = f"{cartelle['messaggio']}/{m['file']}.md"
             attesi.add(f)
-            self._sposta_nota(cartelle["messaggio"], m, f)
             legami = [link(x) for x in (m["segnalatore"], m["cliente"], *m["tipi"], *map(nome, m["oggetti"]),
                                         m["problema"] and m["sintomo"]) if x]
             if m["problema"] and m["componente"]:
                 legami.append(link(m["componente"]))
-            appunti = self._leggi_appunti(self.cartella / f)
+            vecchie = self._note_vecchie(cartelle["messaggio"], m, f)
+            appunti = "\n\n".join(dict.fromkeys(filter(None, map(self._leggi_appunti, [self.cartella / f, *vecchie]))))
             self._scrivi_file(f, f"{SEGNO}\n> {_in_linea(m['testo'])}\n\n{self.categorie[m['categoria']]['nome']}, "
                                  f"priorità {m['priorita']}. {' '.join(legami)}\n\n{TITOLO_APPUNTI}\n\n{appunti}\n")
+            for p in vecchie:  # solo dopo aver scritto quella nuova, che ne riprende gli appunti
+                p.unlink()
         self._togli_vecchie(attesi)
         with self.a.db as db:
             db.execute("DELETE FROM note")
@@ -275,14 +277,10 @@ Second brain di {self.a.ambiente['nome']}, costruito da {len(messaggi)} messaggi
         self.messaggi = messaggi
         return note, messaggi
 
-    def _sposta_nota(self, cartella, m, nuovo):
-        """Il nome del file contiene il cliente: se il cliente cambia, la nota si sposta con i suoi appunti."""
-        if (self.cartella / nuovo).exists():
-            return
-        for p in sorted((self.cartella / cartella).glob(f"{m['ricevuto_il'][:10]} n{m['id']} *.md")):
-            if p.read_text(encoding="utf-8").startswith(SEGNO):
-                p.rename(self.cartella / nuovo)
-                return
+    def _note_vecchie(self, cartella, m, attuale):
+        """Il nome del file contiene il cliente: se il cliente cambia, le note con il nome di prima restano indietro."""
+        return [p for p in sorted((self.cartella / cartella).glob(f"{m['ricevuto_il'][:10]} n{m['id']} *.md"))
+                if p != self.cartella / attuale and p.read_text(encoding="utf-8").startswith(SEGNO)]
 
     def _leggi_appunti(self, percorso):
         if not percorso.exists():
