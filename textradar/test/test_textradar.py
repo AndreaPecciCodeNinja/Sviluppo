@@ -138,6 +138,10 @@ class ArchivioImer(Base):
         dopo2 = list(c.cartella.rglob("*n1058 *.md"))
         self.assertEqual([p.name for p in dopo2], [dopo[0].name])
         self.assertIn("da richiamare\n\nsentito il tecnico", dopo2[0].read_text(encoding="utf-8"))
+        # Lo stesso file visto con un altro nome, come fa macOS con maiuscole e accenti, non è una nota vecchia.
+        m = next(m for m in c.messaggi if m["id"] == 1058)
+        nota.hardlink_to(dopo2[0])
+        self.assertEqual(c._note_vecchie(dopo2[0].parent.name, m, dopo2[0].relative_to(c.cartella)), [])
 
     def test_contesto_correzione_e_ricomincia(self):
         a, _ = self.apri()

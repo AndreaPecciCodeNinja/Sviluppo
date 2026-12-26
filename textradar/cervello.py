@@ -7,6 +7,7 @@ La parte automatica si riscrive a ogni aggiornamento. Tutto ciò che sta sotto
 import hashlib
 import re
 import time
+import unicodedata
 from array import array
 from collections import Counter, defaultdict
 
@@ -279,8 +280,10 @@ Second brain di {self.a.ambiente['nome']}, costruito da {len(messaggi)} messaggi
 
     def _note_vecchie(self, cartella, m, attuale):
         """Il nome del file contiene il cliente: se il cliente cambia, le note con il nome di prima restano indietro."""
+        # Su macOS e Windows lo stesso file può comparire con maiuscole o accenti scritti in altro modo.
+        nuova = self.cartella / attuale
         return [p for p in sorted((self.cartella / cartella).glob(f"{m['ricevuto_il'][:10]} n{m['id']} *.md"))
-                if p != self.cartella / attuale and p.read_text(encoding="utf-8").startswith(SEGNO)]
+                if not (nuova.exists() and p.samefile(nuova)) and p.read_text(encoding="utf-8").startswith(SEGNO)]
 
     def _leggi_appunti(self, percorso):
         if not percorso.exists():
@@ -295,8 +298,10 @@ Second brain di {self.a.ambiente['nome']}, costruito da {len(messaggi)} messaggi
 
     def _togli_vecchie(self, attesi):
         """Toglie solo le note generate qui, non più attuali e senza appunti dell'utente."""
+        forma = lambda f: unicodedata.normalize("NFC", f).casefold()
+        attesi = set(map(forma, attesi))
         for p in self.cartella.rglob("*.md"):
-            if p.relative_to(self.cartella).as_posix() in attesi:
+            if forma(p.relative_to(self.cartella).as_posix()) in attesi:
                 continue
             if p.read_text(encoding="utf-8").startswith(SEGNO) and not self._leggi_appunti(p):
                 p.unlink()
