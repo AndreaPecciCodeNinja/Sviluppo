@@ -39,6 +39,9 @@ function creaMotore(dati, memoria) {
     return [...new Set(trovati.sort((a, b) => a[0] - b[0]).map(x => x[1]))];
   }
 
+  const trovaComponente = (testo, categoria) =>
+    A.categorie[categoria].usa_componente ? componenti.find(([, rx]) => rx.test(normalizza(testo)))?.[0] ?? null : null;
+
   function cataloga(testo, prima) {
     const t = normalizza(testo), punti = new Map(regole.map(([c, l]) => [c, somma(l, ([p, rx]) => rx.test(t) ? p : 0)]));
     let categoria = [...punti].reduce((a, b) => b[1] > a[1] ? b : a)[0];
@@ -46,14 +49,14 @@ function creaMotore(dati, memoria) {
     const trovata = punti.get(categoria) > 0;
     if (!trovata) categoria = A.categoria_predefinita;
     const tipo = A.categorie[categoria];
-    const distacco = punti.get(categoria) - Math.max(...[...punti].filter(([c]) => c !== categoria).map(x => x[1]));
+    const distacco = punti.get(categoria) - Math.max(0, ...[...punti].filter(([c]) => c !== categoria).map(x => x[1]));
     let ogg = trovaOggetti(testo), contesto = false;
     if (!ogg.length && prima && trovata && tipo.usa_contesto) { ogg = [...prima.oggetti]; contesto = true; }
     let priorita = tipo.priorita;
     if (tipo.urgenza_possibile && ((prima && prima.priorita === "alta" && prima.ore <= 2) || urgenza.test(t))) priorita = "alta";
     return {
       categoria, priorita, oggetti: ogg, oggetto_dal_contesto: contesto,
-      componente: tipo.usa_componente ? componenti.find(([, rx]) => rx.test(t))?.[0] ?? null : null,
+      componente: trovaComponente(testo, categoria),
       matricole: [...new Set(testo.match(new RegExp(A.matricola, "g")) || [])].sort().join(", ") || null,
       confidenza: trovata ? Math.round(Math.min(.95, Math.max(.4, .5 + .1 * distacco)) * 100) / 100 : .3,
       motore: "regole", corretta_a_mano: false };
@@ -232,7 +235,7 @@ function creaMotore(dati, memoria) {
   }
 
   function csv() {
-    const cella = v => { v = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[;"\n\r]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v; };
+    const cella = v => { v = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(v) && !/^\+[\d ]+$/.test(v)) v = "'" + v; return /[;"\n\r]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v; };
     return [["id", "ricevuto_il", "cliente", "contatto", "telefono", "testo", "categoria", "priorita", "componente", A.oggetto.plurale, "matricole", "motore", "corretta_a_mano"],
       ...ricevuti().map(m => { const c = contatto.get(m.contatto_id); return [m.id, m.ricevuto_il, c.cliente, c.nome, c.telefono, m.testo, A.categorie[m.categoria].nome,
         m.priorita, m.componente, m.oggetti.map(o => nomeOggetto.get(o)).join(", "), m.matricole, m.motore, m.corretta_a_mano ? "sì" : "no"]; })]
@@ -266,7 +269,9 @@ function creaMotore(dati, memoria) {
     "/api/catalogazione": d => {
       const s = schede.get(d.id); if (!s) errore("Messaggio non trovato.");
       if (!A.categorie[d.categoria] || !PRIORITA.includes(d.priorita) || !d.oggetti.every(o => nomeOggetto.has(o))) errore("Catalogazione non valida.");
-      schede.set(d.id, { ...s, categoria: d.categoria, priorita: d.priorita, oggetti: [...new Set(d.oggetti)], corretta_a_mano: true, oggetto_dal_contesto: false }); return {}; },
+      const testo = tutti().find(m => m.id === d.id).testo;
+      const componente = A.categorie[d.categoria].usa_componente ? s.componente || trovaComponente(testo, d.categoria) : null;
+      schede.set(d.id, { ...s, componente, categoria: d.categoria, priorita: d.priorita, oggetti: [...new Set(d.oggetti)], corretta_a_mano: true, oggetto_dal_contesto: false }); return {}; },
     "/api/rianalizza": d => { const m = tutti().sort((a, b) => a.id - b.id).find(x => x.id > d.dopo && schede.has(x.id) && !schede.get(x.id).corretta_a_mano);
       if (m) ricevi(m); return { id: m?.id ?? null }; },
     "/api/appunti": d => { if (!cervello().note.some(n => n.id === d.id)) errore("Nota non trovata."); appunti[d.id] = d.testo.trim(); return {}; },

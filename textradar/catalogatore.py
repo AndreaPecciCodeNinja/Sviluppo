@@ -53,6 +53,12 @@ class Catalogatore:
                 t = t[: m.start()] + "#" * (m.end() - m.start()) + t[m.end():]
         return list(dict.fromkeys(oid for _, oid in sorted(trovati)))
 
+    def componente(self, testo, categoria):
+        if not self.categorie[categoria]["usa_componente"]:
+            return None
+        t = normalizza(testo)
+        return next((n for n, rx in self.componenti if rx.search(t)), None)
+
     def cataloga(self, testo, precedente=None):
         """precedente: ultimo messaggio recente dello stesso contatto (oggetti, priorita, ore).
         Serve per i messaggi che continuano un discorso senza ripetere di cosa parlano."""
@@ -65,7 +71,7 @@ class Catalogatore:
         if not trovata:
             categoria = self.predefinita
         tipo = self.categorie[categoria]
-        distacco = punti[categoria] - max(v for c, v in punti.items() if c != categoria)
+        distacco = punti[categoria] - max((v for c, v in punti.items() if c != categoria), default=0)
         confidenza = round(min(0.95, max(0.4, 0.5 + 0.1 * distacco)), 2) if trovata else 0.3
 
         oggetti, dal_contesto = self.oggetti(testo), False
@@ -78,11 +84,8 @@ class Catalogatore:
             if seguito or self.urgenza.search(t):
                 priorita = "alta"
 
-        componente = None
-        if tipo["usa_componente"]:
-            componente = next((n for n, rx in self.componenti if rx.search(t)), None)
         return {
-            "categoria": categoria, "priorita": priorita, "componente": componente,
+            "categoria": categoria, "priorita": priorita, "componente": self.componente(testo, categoria),
             "oggetti": oggetti, "dal_contesto": dal_contesto,
             "matricole": sorted(set(self.matricola.findall(testo))), "confidenza": confidenza,
         }

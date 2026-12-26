@@ -187,12 +187,17 @@ class Archivio:
             return cur.lastrowid
 
     def correggi(self, messaggio_id, categoria, priorita, oggetti):
+        r = self.db.execute("""SELECT m.testo, c.componente FROM messaggi m JOIN catalogazioni c
+                               ON c.messaggio_id = m.id WHERE m.id=?""", (messaggio_id,)).fetchone()
+        if not r:
+            raise KeyError(messaggio_id)
+        # Il componente segue la nuova categoria: si toglie se non serve, si cerca nel testo se manca.
+        usa = self.ambiente["categorie"][categoria]["usa_componente"]
+        componente = (r["componente"] or self.catalogatore.componente(r["testo"], categoria)) if usa else None
         with self.db:
-            cur = self.db.execute(
-                """UPDATE catalogazioni SET categoria=?, priorita=?, corretta_a_mano=1,
-                   oggetto_dal_contesto=0 WHERE messaggio_id=?""", (categoria, priorita, messaggio_id))
-            if not cur.rowcount:
-                raise KeyError(messaggio_id)
+            self.db.execute(
+                """UPDATE catalogazioni SET categoria=?, priorita=?, componente=?, corretta_a_mano=1,
+                   oggetto_dal_contesto=0 WHERE messaggio_id=?""", (categoria, priorita, componente, messaggio_id))
             self._collega(messaggio_id, oggetti)
         self.versione += 1
 

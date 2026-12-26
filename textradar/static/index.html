@@ -106,7 +106,7 @@ const el=(tag,attr={},...figli)=>{const e=document.createElement(tag);for(const[
 function inVista(z,e,sopra){if(!e)return;const a=z.getBoundingClientRect(),b=e.getBoundingClientRect();if(b.top<a.top+sopra)z.scrollTop-=a.top+sopra-b.top;else if(b.bottom>a.bottom)z.scrollTop+=Math.min(b.bottom-a.bottom,b.top-a.top-sopra)}
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const data=(iso,ora=true)=>new Date(iso).toLocaleString("it-IT",{day:"2-digit",month:"short",...(ora?{hour:"2-digit",minute:"2-digit"}:{})});
-let S,vista="messaggi",scelto=null,contatto=null,simulando=null,occupato=false;
+let S,vista="messaggi",scelto=null,contatto=null,simulando=null,giro=0,occupato=false;
 const PRI=["alta","media","bassa"];
 
 function avvisa(t){$("#avviso").hidden=!t;$("#avviso span").textContent=t||""}
@@ -210,7 +210,7 @@ async function vGrafo(){const d=await api("/api/grafo");if(vista!=="grafo")retur
 function disponi(){
   const conMsg=$("#g-msg").checked,solo=$("#g-pro").checked,prob=id=>cat(S._msg.get(id)?.categoria)?.problema;
   let L=G.dati.legami.map(l=>solo?{...l,messaggi:l.messaggi.filter(i=>S._msg.has(i)&&prob(i))}:l).filter(l=>l.messaggi.length&&(conMsg||!l.a.startsWith("messaggio:")));
-  const vivi=new Set(L.flatMap(l=>[l.da,l.a]));if(!solo&&!conMsg)for(const n of G.dati.nodi)if(n.tipo!=="messaggio")vivi.add(n.id);
+  const vivi=new Set(L.flatMap(l=>[l.da,l.a]));if(!conMsg)for(const n of G.dati.nodi)if(n.tipo!=="messaggio"&&(!solo||n.problemi))vivi.add(n.id);
   const N=G.dati.nodi.filter(n=>vivi.has(n.id)).map((n,i)=>{const peso=solo?n.problemi:n.messaggi,a=i*2.39996,r=26*Math.sqrt(i+1);return{...n,peso,r:n.tipo==="messaggio"?3.5:6+2.6*Math.sqrt(peso),x:r*Math.cos(a),y:r*Math.sin(a),vx:0,vy:0,vicini:new Set()}});
   const I=new Map(N.map(n=>[n.id,n]));L=L.map(l=>({p:I.get(l.da),q:I.get(l.a),peso:l.messaggi.length,messaggi:l.messaggi}));for(const l of L){l.p.vicini.add(l.q);l.q.vicini.add(l.p)}
   const giri=N.length>120?260:420;for(let t=0;t<giri;t++){const f=1-t/giri;
@@ -249,6 +249,7 @@ function pannello(){const z=$("#nodo"),n=G.I.get(nodoScelto);
     ...Object.entries(nomi).flatMap(([t,nome])=>{const v=G.L.filter(l=>(l.p===n||l.q===n)&&(l.p===n?l.q:l.p).tipo===t).sort((a,b)=>b.peso-a.peso);return v.length?[el("h3",{},nome),el("ul",{},v.map(l=>{const a=l.p===n?l.q:l.p;return el("li",{},el("button",{class:"testo",onclick:()=>scegliNodo(a.id)},a.nome),el("span",{class:"muto"},l.peso))}))]:[]}))}
 
 /* note */
+const BOZZE=new Map(); // appunti scritti e non ancora salvati
 let NOTE=[],notaScelta="indice:indice",filtroNote="";
 function apriNota(id){notaScelta=id;filtroNote="";apri("note")}
 async function vNote(){const r=await api("/api/note");if(vista!=="note")return;NOTE=r.note;avvisa(r.avviso);disNote()}
@@ -260,7 +261,9 @@ function disNote(){
   const q=el("input",{type:"search",placeholder:"Filtra le note","aria-label":"Filtra le note",value:filtroNote,oninput:e=>{filtroNote=e.target.value;dis()}});dis();
   $("#elenco-note").replaceChildren(q,voci);inVista($("#elenco-note"),$("#elenco-note [aria-current=true]"),12);
   const n=NOTE.find(n=>n.id===notaScelta);if(!n)return $("#nota").replaceChildren(el("p",{class:"muto"},"Nessuna nota."));
-  const area=el("textarea",{id:"appunti",value:n.appunti}),salva=el("button",{class:"primo",disabled:true,onclick:prova(async()=>{await api("/api/appunti",{id:n.id,testo:area.value});await vNote()})},"Salva appunti");area.oninput=()=>salva.disabled=area.value===n.appunti;
+  if(document.activeElement?.id==="appunti"&&document.activeElement.dataset.nota===n.id)return; // non interrompe chi sta scrivendo
+  const area=el("textarea",{id:"appunti","data-nota":n.id,value:BOZZE.get(n.id)??n.appunti}),segna=()=>{salva.disabled=area.value===n.appunti;salva.disabled?BOZZE.delete(n.id):BOZZE.set(n.id,area.value)};
+  const salva=el("button",{class:"primo",onclick:prova(async()=>{const testo=area.value;await api("/api/appunti",{id:n.id,testo});n.appunti=testo;segna();await vNote()})},"Salva appunti");area.oninput=segna;segna();
   $("#nota").replaceChildren(el("h2",{},n.titolo),...md(n.corpo),el("h3",{},el("label",{htmlFor:"appunti"},"Appunti")),el("p",{class:"muto"},"Restano anche quando la nota si aggiorna."),area,el("p",{},salva));$("#nota").scrollTop=0}
 function inLinea(t){const f=[],rx=/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]|\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g;let i=0,m;while(m=rx.exec(t)){f.push(t.slice(i,m.index));i=rx.lastIndex;
     if(m[4])f.push(el("a",{href:m[4],target:"_blank",rel:"noopener"},m[3]));else{const dove=m[1],n=NOTE.find(n=>nomeFile(n)===dove),num=dove.match(/^\d{4}-\d\d-\d\d n(\d+) /);f.push(n?el("button",{class:"testo",onclick:()=>{notaScelta=n.id;disNote()}},m[2]||n.titolo):num?el("button",{class:"testo",onclick:()=>apriMessaggio(+num[1])},m[2]||dove):m[2]||dove)}}f.push(t.slice(i));return f}
@@ -279,9 +282,10 @@ function vImpostazioni(){
       [el("p",{},el("a",{href:"/api/esporta.csv"},"Scarica i messaggi catalogati (CSV)")),el("p",{},"Cartella delle note, apribile con Obsidian: ",el("code",{style:"overflow-wrap:anywhere"},S.cartella_note))]))}
 
 /* simulazione */
-async function passo(){try{const r=await api("/api/simula/prossimo",{});if(r.id==null)return ferma();if(vista==="messaggi"&&!["testo","cat","pri","ogg","cli"].some(i=>$("#f-"+i).value))scelto=r.id;await carica();if(!S.in_coda)return ferma();if(simulando)simulando=setTimeout(passo,1500)}catch(e){ferma();avvisa(e.message)}}
-function ferma(){clearTimeout(simulando);simulando=null;$("#simula").textContent="Simula ricezione";mostra()}
-$("#simula").onclick=prova(async()=>{if(simulando)return ferma();if(!S.in_coda){apri("impostazioni");return avvisa("I messaggi di prova sono già arrivati tutti. Per rivederli arrivare, ricomincia la simulazione qui sotto.")}simulando=1;$("#simula").textContent="Pausa";passo()});
+// giro cambia a ogni pausa: un passo rimasto a metà non fa ripartire una seconda simulazione.
+async function passo(g){try{const r=await api("/api/simula/prossimo",{});if(r.id==null)return g===giro&&ferma();if(g===giro&&vista==="messaggi"&&!["testo","cat","pri","ogg","cli"].some(i=>$("#f-"+i).value))scelto=r.id;await carica();if(g!==giro)return;if(!S.in_coda)return ferma();simulando=setTimeout(passo,1500,g)}catch(e){if(g===giro)ferma();avvisa(e.message)}}
+function ferma(){giro++;clearTimeout(simulando);simulando=null;$("#simula").textContent="Simula ricezione";mostra()}
+$("#simula").onclick=prova(async()=>{if(simulando)return ferma();if(!S.in_coda){apri("impostazioni");return avvisa("I messaggi di prova sono già arrivati tutti. Per rivederli arrivare, ricomincia la simulazione qui sotto.")}simulando=1;$("#simula").textContent="Pausa";passo(++giro)});
 carica().then(()=>apri("messaggi")).catch(e=>avvisa(e.message));
 </script>
 </body>

@@ -6,6 +6,7 @@ La parte automatica si riscrive a ogni aggiornamento. Tutto ciò che sta sotto
 """
 import hashlib
 import re
+import time
 from array import array
 from collections import Counter, defaultdict
 
@@ -16,6 +17,7 @@ TITOLO_APPUNTI = "## Appunti"
 CARTELLE = {"oggetto": None, "cliente": "Clienti", "componente": "Componenti",
             "problema": "Problemi ricorrenti", "messaggio": "Messaggi", "indice": ""}
 SOGLIA_PROBLEMA = 2
+ATTESA_EMBEDDING = 30  # secondi prima di riprovare un motore di embedding che non risponde
 
 
 def _nome_file(titolo):
@@ -43,21 +45,29 @@ class Cervello:
         self.cartella_modelli = cartella_modelli or cartella.parent / "modelli"
         self._fatta = None
         self.avviso = None
+        self._riprova = 0
 
     # --- costruzione -----------------------------------------------------
 
     def aggiorna(self, forza=False):
-        """Rifà note, indice ed embedding se i dati sono cambiati."""
-        if self._fatta == self.a.versione and not forza:
+        """Rifà note, indice ed embedding se i dati sono cambiati.
+        Se mancano solo gli embedding, li riprova dopo una breve attesa."""
+        if self._fatta != self.a.versione or forza:
+            note, messaggi = self._scrivi_note()
+            self._indicizza(note, messaggi)
+            self._fatta = self.a.versione
+        elif not self.avviso or time.monotonic() < self._riprova:
             return
-        note, messaggi = self._scrivi_note()
-        self._indicizza(note, messaggi)
-        self.avviso = None
         try:
             self._incorpora()
+            self.avviso = None
         except motori.ErroreMotore as e:
-            self.avviso = str(e)  # note e ricerca per parole funzionano comunque
-        self._fatta = self.a.versione
+            self._senza_embedding(e)
+
+    def _senza_embedding(self, errore):
+        """Note e ricerca per parole funzionano comunque."""
+        self.avviso = str(errore)
+        self._riprova = time.monotonic() + ATTESA_EMBEDDING
 
     def _dati(self):
         an = self.a.anagrafica()
@@ -282,8 +292,13 @@ Second brain di {self.a.ambiente['nome']}, costruito da {len(messaggi)} messaggi
             punti[(r["tipo"], r["rif"])] += 1 / (60 + i)
             motivi[(r["tipo"], r["rif"])].add("parole")
         if not self.avviso:
-            v = motori.incorpora(self.a.impostazione("embedding"), [domanda], self.cartella_modelli, "query")[0]
-            for i, (somiglianza, k) in enumerate(self._vicini(v, self.vettori, 40)):
+            try:
+                v = motori.incorpora(self.a.impostazione("embedding"), [domanda], self.cartella_modelli, "query")[0]
+                vicini = self._vicini(v, self.vettori, 40)
+            except motori.ErroreMotore as e:
+                self._senza_embedding(e)
+                vicini = []
+            for i, (somiglianza, k) in enumerate(vicini):
                 if somiglianza > 0.15:
                     punti[k] += 1 / (60 + i)
                     motivi[k].add("somiglianza")

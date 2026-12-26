@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import motori  # noqa: E402
 from app import App, crea_server  # noqa: E402
 from archivio import AMBIENTI, Archivio, valuta  # noqa: E402
+from catalogatore import Catalogatore
 from cervello import Cervello  # noqa: E402
 
 HOTEL = {
@@ -86,6 +87,21 @@ class ArchivioImer(Base):
         self.assertEqual([m["id"] for m in a.messaggi()], [mio])
         self.assertEqual(a.in_coda(), 100)
         self.assertEqual(a.ricevi_tutti(), 100)
+
+    def test_il_componente_segue_la_correzione(self):
+        a, c = self.apri(tutti=False)
+        i = a.scrivi(1, "Mover 270D: volevo il listino delle batterie")
+        leggi = lambda: next(m for m in a.messaggi() if m["id"] == i)
+        a.correggi(i, "altro", "bassa", leggi()["oggetti"])
+        self.assertIsNone(leggi()["componente"])
+        a.correggi(i, "guasto", "alta", leggi()["oggetti"])
+        self.assertTrue(leggi()["componente"])
+        self.assertIn(f"componente:{leggi()['componente']}", {n["id"] for n in c.note()})
+
+    def test_una_sola_categoria(self):
+        a, _ = self.apri(tutti=False)
+        una = dict(a.ambiente, categorie={"guasto": a.ambiente["categorie"]["guasto"]}, categoria_predefinita="guasto")
+        self.assertEqual(Catalogatore(una, []).cataloga("la macchina non parte")["categoria"], "guasto")
 
 
 class SecondBrain(Base):
@@ -240,6 +256,20 @@ class Motori(Base):
             r = c.cerca("stabilizzatori")
         self.assertTrue(r and c.avviso)
 
+    def test_embedding_si_riprende_da_solo(self):
+        a, c = self.apri()
+        c.aggiorna()
+        with mock.patch.object(motori, "incorpora", side_effect=motori.ErroreMotore("spento")):
+            self.assertTrue(c.cerca("stabilizzatori"))  # cade solo la domanda: restano le parole
+            self.assertEqual(c.avviso, "spento")
+            a.scrivi(1, "buongiorno")
+            c.aggiorna()
+        self.assertEqual(c.simili(1), [])  # subito dopo non insiste
+        c._riprova = 0
+        c.aggiorna()
+        self.assertIsNone(c.avviso)
+        self.assertIn(("messaggio", "101"), c.vettori)
+
 
 class Server(Base):
     def setUp(self):
@@ -283,7 +313,9 @@ class Server(Base):
     def test_csv_senza_formule(self):
         self.a.scrivi(1, '=HYPERLINK("http://esempio.it")')
         _, corpo = self.chiama("/api/esporta.csv")
-        self.assertIn("'=HYPERLINK", corpo.decode("utf-8-sig"))
+        testo = corpo.decode("utf-8-sig")
+        self.assertIn("'=HYPERLINK", testo)
+        self.assertIn(";+39 000 000 0001;", testo)
 
 
 @unittest.skipUnless(shutil.which("node"), "serve Node")
@@ -329,6 +361,8 @@ let salvato = null; const memoria = {leggi: () => salvato, scrivi: t => salvato 
         self.assertTrue(f["cerca"])
         self.assertEqual(f["nuovo"], 101)
         self.assertIn("\"'=1+1; la mover", f["csv"])
+        self.assertIn(";+39 000 000 0001;", f["csv"])
+        self.assertEqual([m["componente"] for m in f["dopo"] if m["id"] == 1], [None])
         self.assertEqual(len(f["dopo"]), 101)
         self.assertTrue(f["dopo"][0]["corretta_a_mano"])
         self.assertEqual(f["appunti"], "nota mia")

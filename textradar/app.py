@@ -8,6 +8,7 @@ import argparse
 import csv
 import io
 import json
+import re
 import sys
 import threading
 import webbrowser
@@ -110,6 +111,13 @@ class App:
         except (TypeError, ValueError):
             raise Errore(400, "Numero non valido.") from None
 
+    @staticmethod
+    def _cella(v):
+        """Un testo ricevuto non deve diventare una formula in Excel. I numeri di telefono restano come sono."""
+        if isinstance(v, str) and v and v[0] in "=+-@\t\r" and not re.fullmatch(r"\+[0-9 ]+", v):
+            return "'" + v
+        return v
+
     def csv(self):
         an = self.a.anagrafica()
         contatti = {c["id"]: c for c in an["contatti"]}
@@ -124,8 +132,7 @@ class App:
                     self.a.ambiente["categorie"][m["categoria"]]["nome"], m["priorita"], m["componente"],
                     ", ".join(nomi[o] for o in m["oggetti"]), m["matricole"], m["motore"],
                     "sì" if m["corretta_a_mano"] else "no"]
-            # Un testo ricevuto non deve diventare una formula quando si apre il file in Excel.
-            w.writerow(["'" + v if isinstance(v, str) and v[:1] in "=+-@\t\r" and v else v for v in riga])
+            w.writerow([self._cella(v) for v in riga])
         return "\ufeff" + f.getvalue()
 
 
